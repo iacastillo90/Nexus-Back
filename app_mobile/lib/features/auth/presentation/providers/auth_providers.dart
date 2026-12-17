@@ -172,6 +172,16 @@ class AuthController extends _$AuthController {
   /// 🚪 **Cerrar Sesión**
   ///
   /// Limpia el estado y el almacenamiento local.
+  /// Vuelve a pedir el usuario al servidor (por ejemplo, tras una compra).
+  Future<UserEntity?> refreshUser() async {
+    final result = await ref.read(authRepositoryProvider).getCurrentUser();
+    return result.fold((_) => state.value, (user) {
+      _remember(user);
+      state = AsyncData(user);
+      return user;
+    });
+  }
+
   Future<void> logout() async {
     await ref.read(authRepositoryProvider).logout();
     await _endSession();

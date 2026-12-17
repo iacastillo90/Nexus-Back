@@ -2,7 +2,7 @@ const { Sequelize } = require('sequelize');
 const logger = require('../utils/logger');
 require('dotenv').config();
 
-const { cleanEnv, str, port, num } = require('envalid');
+const { cleanEnv, str, port, num, url } = require('envalid');
 
 // Variables obligatorias en producción. En desarrollo y tests, `devDefault`
 // permite arrancar sin servicios externos configurados.
@@ -39,8 +39,16 @@ const env = cleanEnv(process.env, {
   SMTP_PORT: num({ default: 587 }),
   SMTP_USER: str({ default: 'apikey' }),
   SMTP_PASS: str({ default: '' }),
-  MAIL_FROM: str({ default: '"Nexus Social" <noreply@nexus-social.com>' }),
-  APP_PUBLIC_URL: str({ default: 'https://nexus-social.com' }),
+  MAIL_FROM: str({ devDefault: '"Nexus" <noreply@localhost>' }),
+  // Obligatoria en producción: los enlaces de correo y los compartidos apuntan aquí.
+  APP_PUBLIC_URL: url({ devDefault: 'http://localhost:3000' }),
+  // Enlaces que abren la app (App Links / Universal Links).
+  MOBILE_APP_ID: str({ default: 'com.nexus.app' }),
+  // Huellas SHA-256 del certificado de firma de Android, separadas por coma.
+  ANDROID_CERT_SHA256: str({ default: '' }),
+  APPLE_TEAM_ID: str({ default: '' }),
+  ANDROID_STORE_URL: str({ default: '' }),
+  IOS_STORE_URL: str({ default: '' }),
   AI_PROVIDER: str({ default: 'openai' }),
   AI_AUDIO_PROVIDER: str({ default: 'openai' }),
   // Orígenes web permitidos, separados por coma. La app móvil no usa CORS.
@@ -95,6 +103,13 @@ const config = {
     openaiTextModel: env.OPENAI_TEXT_MODEL,
     provider: env.AI_PROVIDER,
     audioProvider: env.AI_AUDIO_PROVIDER,
+  },
+  mobile: {
+    appId: env.MOBILE_APP_ID,
+    androidCertSha256: env.ANDROID_CERT_SHA256.split(',').map((s) => s.trim()).filter(Boolean),
+    appleTeamId: env.APPLE_TEAM_ID,
+    androidStoreUrl: env.ANDROID_STORE_URL,
+    iosStoreUrl: env.IOS_STORE_URL,
   },
   media: {
     cloudName: env.CLOUDINARY_CLOUD_NAME,

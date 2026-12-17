@@ -113,7 +113,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         'Si ese correo tiene una cuenta, te llegará el enlace en unos minutos.',
       );
     } catch (e) {
-      if (mounted) showMessage(context, friendlyError(e), isError: true);
+      if (mounted) showError(context, e);
     }
   }
 

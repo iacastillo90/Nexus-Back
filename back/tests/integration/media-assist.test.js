@@ -142,7 +142,9 @@ describe('Subidas firmadas, ayudas de IA y archivos', () => {
 
     describe('plan-based features', () => {
         it('blocks voice cloning on the free plan with 403', async () => {
-            await request(app).post('/api/v1/voice/clone').set('Authorization', `Bearer ${token}`).expect(403);
+            const res = await request(app).post('/api/v1/voice/clone').set('Authorization', `Bearer ${token}`).expect(403);
+            expect(res.body.code).toBe('PREMIUM_REQUIRED');
+            expect(res.body.stack).toBeUndefined();
         });
 
         it('uses the plan stored in the database, not the token', async () => {

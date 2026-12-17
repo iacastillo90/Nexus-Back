@@ -173,9 +173,18 @@ async function getPostsByLocation(lat, lng, radiusInMeters = 1000, { layer = nul
 
     // Distancia real en metros sobre la esfera; POINT va como (lng, lat).
     const distance = sequelize.fn('ST_Distance_Sphere', sequelize.col('geolocation'), sequelize.fn('POINT', lng, lat));
+    // Recuadro alrededor del punto: usa el índice idx_posts_geo antes de
+    // calcular la distancia exacta.
+    const dLat = radiusInMeters / 111320;
+    const dLng = radiusInMeters / (111320 * Math.max(Math.cos((lat * Math.PI) / 180), 0.01));
+    const box = [sequelize.where(sequelize.col('Post.geo_lat'), { [Op.between]: [lat - dLat, lat + dLat] })];
+    if (lng - dLng >= -180 && lng + dLng <= 180) {
+        box.push(sequelize.where(sequelize.col('Post.geo_lng'), { [Op.between]: [lng - dLng, lng + dLng] }));
+    }
     const where = {
         [Op.and]: [
             { geolocation: { [Op.ne]: null } },
+            ...box,
             sequelize.where(distance, { [Op.lte]: radiusInMeters }),
             ...(layer && layer !== 'all' ? [{ realityLayer: layer }] : []),
         ],

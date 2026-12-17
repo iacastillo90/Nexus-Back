@@ -32,6 +32,7 @@ import '../../features/reality_layers/presentation/screens/ar_view_screen.dart';
 import '../../features/reality_layers/presentation/screens/nearby_screen.dart';
 import '../../features/search/presentation/screens/search_screen.dart';
 import '../../features/settings/presentation/screens/account_security_screen.dart';
+import '../../features/monetization/presentation/premium_screen.dart';
 import '../../features/settings/presentation/screens/settings_screen.dart';
 import '../../features/verify/domain/entities/verification_result_entity.dart';
 import '../../features/verify/presentation/screens/digital_certificate_screen.dart';
@@ -158,6 +159,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         path: '/notifications',
         builder: (_, _) => const NotificationsScreen(),
       ),
+      GoRoute(path: '/premium', builder: (_, _) => const PremiumScreen()),
       GoRoute(
         path: '/layers',
         builder: (_, _) => const NearbyScreen(),

@@ -156,7 +156,7 @@ class _VoiceCloningScreenState extends ConsumerState<VoiceCloningScreen> {
       ref.invalidate(voiceProfileProvider);
       showMessage(context, 'Tu voz está lista. Pruébala abajo.');
     } catch (e) {
-      if (mounted) showMessage(context, friendlyError(e), isError: true);
+      if (mounted) showError(context, e);
     } finally {
       if (mounted) setState(() => _uploading = false);
     }
@@ -174,7 +174,7 @@ class _VoiceCloningScreenState extends ConsumerState<VoiceCloningScreen> {
       await _player.stop();
       await _player.play(DeviceFileSource(file.path));
     } catch (e) {
-      if (mounted) showMessage(context, friendlyError(e), isError: true);
+      if (mounted) showError(context, e);
     } finally {
       if (mounted) setState(() => _speaking = false);
     }

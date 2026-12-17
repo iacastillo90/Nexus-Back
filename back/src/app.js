@@ -37,10 +37,9 @@ app.use(
 app.use(express.json({ limit: '100kb' }));
 app.use(express.urlencoded({ extended: true, limit: '100kb' }));
 
-// Archivos estáticos (deep links)
+// Archivos estáticos
 const publicDir = path.join(__dirname, '..', 'public');
 app.use('/public', express.static(publicDir));
-app.use('/.well-known', express.static(path.join(publicDir, '.well-known')));
 
 // Log de cada petición sin query string (puede llevar tokens)
 app.use((req, res, next) => {
@@ -52,15 +51,35 @@ app.use('/api/v1', apiLimiter);
 
 // Páginas de los enlaces del correo (recuperar contraseña, verificar correo)
 app.use(require('./modules/auth/account.pages'));
+app.use(require('./modules/share/share.pages'));
 
 // --- Rutas de la Aplicación ---
 
-// Endpoint de Health Check (para saber si la API está viva)
-app.get('/api/v1/health', (req, res) => {
-  res.status(200).json({
-    status: 'ok',
-    message: 'Nexus-Back API is alive and kicking! 🚀',
-  });
+// Estado del servicio para el monitoreo: 200 si la base de datos y Redis
+// responden, 503 si alguno falla. No expone detalles de los errores.
+const withTimeout = (promise, ms) => Promise.race([
+  promise,
+  new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms)),
+]);
+
+app.get('/api/v1/health', async (req, res) => {
+  const { sequelize } = require('./models');
+  const { getRedisClient } = require('./config/redis');
+  const check = async (fn) => {
+    try {
+      await withTimeout(fn(), 2000);
+      return 'ok';
+    } catch {
+      return 'error';
+    }
+  };
+  const [database, redis] = await Promise.all([
+    check(() => sequelize.authenticate()),
+    check(async () => (await getRedisClient()).ping()),
+  ]);
+  const ok = database === 'ok' && redis === 'ok';
+  res.set('Cache-Control', 'no-store');
+  res.status(ok ? 200 : 503).json({ status: ok ? 'ok' : 'degraded', database, redis });
 });
 
 app.use('/api/v1', mainRouter);

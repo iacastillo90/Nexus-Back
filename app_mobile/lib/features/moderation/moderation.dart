@@ -153,7 +153,7 @@ Future<void> showReportSheet(
         );
     if (context.mounted) showMessage(context, 'Gracias. Revisaremos el reporte.');
   } catch (e) {
-    if (context.mounted) showMessage(context, friendlyError(e), isError: true);
+    if (context.mounted) showError(context, e);
   }
 }
 
@@ -195,7 +195,7 @@ Future<bool> confirmBlock(
     if (context.mounted) showMessage(context, 'Bloqueaste a @$username.');
     return true;
   } catch (e) {
-    if (context.mounted) showMessage(context, friendlyError(e), isError: true);
+    if (context.mounted) showError(context, e);
     return false;
   }
 }

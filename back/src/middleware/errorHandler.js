@@ -32,8 +32,12 @@ function errorHandler(err, req, res, next) {
         error: err.name || 'Error',
         message: message,
         ...(err.details && { details: err.details }),
-        // En desarrollo, podemos enviar más detalles
-        ...(process.env.NODE_ENV !== 'production' && { stack: err.stack }),
+        // Código estable para que la app reaccione (por ejemplo, ofrecer
+        // Premium). Solo en errores del cliente: un 500 puede traer códigos
+        // internos de la base de datos.
+        ...(statusCode < 500 && typeof err.code === 'string' && { code: err.code }),
+        // La traza solo en desarrollo local, nunca en un servidor público.
+        ...(process.env.NODE_ENV === 'development' && { stack: err.stack }),
     });
 }
 

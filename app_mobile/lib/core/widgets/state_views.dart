@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import '../network/api_error.dart';
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_dimensions.dart';
 import '../../app/theme/app_typography.dart';
@@ -102,4 +104,23 @@ void showMessage(BuildContext context, String text, {bool isError = false}) {
       content: Text(text),
       backgroundColor: isError ? AppColors.errorFlare : AppColors.darkMatter,
     ));
+}
+
+/// Muestra el error de una acción. Si la acción es de Nexus Premium, ofrece
+/// ver los planes.
+void showError(BuildContext context, Object error) {
+  if (error is ApiException && error.needsPremium) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        content: Text(error.message),
+        backgroundColor: AppColors.darkMatter,
+        action: SnackBarAction(
+          label: 'Ver Premium',
+          onPressed: () => context.push('/premium'),
+        ),
+      ));
+    return;
+  }
+  showMessage(context, friendlyError(error), isError: true);
 }

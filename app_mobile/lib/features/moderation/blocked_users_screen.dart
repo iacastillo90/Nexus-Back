@@ -18,7 +18,7 @@ class BlockedUsersScreen extends ConsumerWidget {
         ref.invalidate(blockedUsersProvider);
         if (context.mounted) showMessage(context, 'Desbloqueaste a @${user.username}.');
       } catch (e) {
-        if (context.mounted) showMessage(context, friendlyError(e), isError: true);
+        if (context.mounted) showError(context, e);
       }
     }
 
