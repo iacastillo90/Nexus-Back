@@ -1,6 +1,6 @@
 const request = require('supertest');
 const { User, Dream, DreamContribution } = require('../../src/models');
-const jwt = require('jsonwebtoken');
+const { signTestToken } = require('../helpers/auth');
 
 // Mock AIFactory
 jest.mock('../../src/services/ai/ai.factory', () => ({
@@ -21,7 +21,7 @@ jest.mock('../../src/config/socket', () => ({
 const app = require('../../src/app');
 
 const generateToken = (user) => {
-    return jwt.sign(
+    return signTestToken(
         { id: user.id, username: user.username, role: user.role },
         process.env.JWT_SECRET || 'default_secret_do_not_use_in_prod',
         { expiresIn: '1h' }

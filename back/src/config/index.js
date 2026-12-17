@@ -19,7 +19,9 @@ const env = cleanEnv(process.env, {
   GRAPH_WORKER_TIMEOUT: num({ default: 30000 }),
   MAX_GRAPH_WORKERS: num({ default: 4 }),
   JWT_SECRET: str({ devDefault: 'dev-only-insecure-secret-change-me' }),
-  JWT_EXPIRES_IN: str({ default: '24h' }),
+  // Token de acceso corto; la sesión se mantiene con el token de refresco.
+  JWT_EXPIRES_IN: str({ default: '15m' }),
+  REFRESH_TOKEN_TTL_DAYS: num({ default: 30 }),
   STRIPE_SECRET_KEY: str({ default: '' }),
   PAYPAL_CLIENT_ID: str({ default: '' }),
   PAYPAL_CLIENT_SECRET: str({ default: '' }),
@@ -36,7 +38,13 @@ const env = cleanEnv(process.env, {
   APP_PUBLIC_URL: str({ default: 'https://nexus-social.com' }),
   AI_PROVIDER: str({ default: 'openai' }),
   AI_AUDIO_PROVIDER: str({ default: 'openai' }),
+  // Orígenes web permitidos, separados por coma. La app móvil no usa CORS.
   CORS_ORIGIN: str({ default: 'http://localhost:3000' }),
+  // Saltos de proxy de confianza (1 detrás de Nginx) para leer la IP real.
+  TRUST_PROXY: num({ default: 0 }),
+  // Peticiones por IP cada 15 minutos (general y en login/registro/recuperación)
+  RATE_LIMIT_MAX: num({ default: 300 }),
+  AUTH_RATE_LIMIT_MAX: num({ default: 20 }),
   // Firma las huellas de contenido (Content DNA). Obligatorio en producción.
   CONTENT_DNA_SECRET: str({ devDefault: 'dev-only-content-dna-secret' }),
   AUDIO_CACHE_DIR: str({ default: '' }),
@@ -68,6 +76,7 @@ const config = {
   jwt: {
     secret: env.JWT_SECRET,
     expiresIn: env.JWT_EXPIRES_IN,
+    refreshTtlDays: env.REFRESH_TOKEN_TTL_DAYS,
   },
   payments: {
     stripeSecret: env.STRIPE_SECRET_KEY,
@@ -82,7 +91,9 @@ const config = {
     provider: env.AI_PROVIDER,
     audioProvider: env.AI_AUDIO_PROVIDER,
   },
-  corsOrigin: env.CORS_ORIGIN,
+  corsOrigins: env.CORS_ORIGIN.split(',').map((o) => o.trim()).filter(Boolean),
+  trustProxy: env.TRUST_PROXY,
+  rateLimit: { max: env.RATE_LIMIT_MAX, authMax: env.AUTH_RATE_LIMIT_MAX },
   isDevelopment: env.NODE_ENV !== 'production'
 };
 

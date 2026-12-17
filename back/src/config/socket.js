@@ -17,7 +17,7 @@ async function initSocketIO(httpServer) {
 
     io = new Server(httpServer, {
         cors: {
-            origin: config.corsOrigin,
+            origin: config.corsOrigins,
             methods: ['GET', 'POST'],
             credentials: true
         },

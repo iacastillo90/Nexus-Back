@@ -1,208 +1,246 @@
+/**
+ * @fileoverview Lógica de negocio de usuarios y sesiones.
+ * @module modules/users/userService
+ */
 const bcrypt = require('bcrypt');
 const userRepository = require('../../repositories/userRepository');
 const roleRepository = require('../../repositories/roleRepository');
+const tokenService = require('../auth/token.service');
 const logger = require('../../utils/logger');
-const { ConflictError, NotFoundError } = require('../../utils/errors');
-const jwt = require('jsonwebtoken');
-const { config } = require('../../config');
+const {
+    ConflictError,
+    NotFoundError,
+    UnauthorizedError,
+    ForbiddenError,
+} = require('../../utils/errors');
 
-const SALT_ROUNDS = 10;
+const SALT_ROUNDS = 12;
+// Hash fijo para comparar cuando el correo no existe: el login tarda lo mismo
+// exista o no la cuenta, así no se puede averiguar qué correos están registrados.
+const DUMMY_HASH = bcrypt.hashSync('nexus-dummy-password', 10);
+
+const PUBLIC_FIELDS = ['id', 'username', 'firstName', 'lastName', 'avatarUrl', 'karmaPoints', 'isPremium', 'createdAt'];
+const PRIVATE_FIELDS = [...PUBLIC_FIELDS, 'email', 'isVerified', 'emailVerifiedAt', 'echoEnabled', 'echoPlan', 'lastLoginAt'];
 
 /**
- * @fileoverview Servicio para la lógica de negocio de Usuarios.
- * @module services/userService
+ * Datos de un usuario que se pueden mostrar.
+ * @param {Object} user - Instancia o JSON del usuario.
+ * @param {boolean} isSelf - true para el propio usuario o un admin (incluye correo y plan).
  */
+function toUserDTO(user, isSelf = false) {
+    const data = typeof user.toJSON === 'function' ? user.toJSON() : user;
+    const fields = isSelf ? PRIVATE_FIELDS : PUBLIC_FIELDS;
+    const dto = {};
+    for (const field of fields) {
+        if (data[field] !== undefined) dto[field] = data[field];
+    }
+    if (isSelf) {
+        dto.role = typeof data.role === 'string' ? data.role : data.role?.name || 'user';
+    }
+    return dto;
+}
+
+async function sendVerification(user) {
+    try {
+        const mailerService = require('../auth/mailer.service');
+        const token = tokenService.signPurposeToken('verification', user, '24h');
+        await mailerService.sendVerificationEmail(user.email, token);
+    } catch (error) {
+        // El registro no falla si el correo no sale; se puede pedir de nuevo.
+        logger.error(`[UserService] No se pudo enviar la verificación: ${error.message}`);
+    }
+}
 
 /**
- * Registra un nuevo usuario en el sistema.
- *
- * 1. Valida que email/username no existan.
- * 2. Hashea la contraseña.
- * 3. Busca el rol por defecto ('user').
- * 4. Crea el usuario en la BD.
- *
- * @param {Object} userData - Datos del usuario desde el controlador.
- * @param {string} userData.email
- * @param {string} userData.username
- * @param {string} userData.password - Contraseña en texto plano.
- * @param {string} [userData.firstName]
- * @param {string} [userData.lastName]
- * @returns {Promise<Object>} El nuevo usuario (sin datos sensibles).
+ * Registra un usuario, envía el correo de verificación y abre su sesión.
+ * @returns {Promise<{user: Object, token: string, refreshToken: string}>}
  * @throws {ConflictError} Si el email o username ya están en uso.
- * @throws {NotFoundError} Si el rol 'user' por defecto no se encuentra.
- * @throws {Error} Si hay un error de base de datos.
  */
 async function registerUser({ email, username, password, firstName, lastName }) {
-    try {
-        logger.info(`[UserService] Registrando nuevo usuario: ${username} `);
-
-        // 1. Validar existencia
-        const existingUser = await userRepository.findByEmailOrUsername({ email, username, });
-        if (existingUser) {
-            const field = existingUser.email === email ? 'Email' : 'Username';
-            throw new ConflictError(`${field} esta en uso.`);
-        }
-
-        // 2. Hashear contraseña
-        const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
-        logger.debug(`[UserService] contraseña hasheada para usuario: ${username} `);
-
-        // 3. Buscar rol por defecto
-        const defaultRole = await roleRepository.findByName('user');
-        if (!defaultRole) {
-            throw new NotFoundError("Rol por defecto 'user' no encontrado.");
-        }
-
-        // 4. Crear usuario
-        const newUser = await userRepository.createUser({
-            email,
-            username,
-            passwordHash,
-            roleId: defaultRole.id,
-            firstName: firstName || null,
-            lastName: lastName || null,
-        });
-
-        // 5. Retornar DTO (Data Transfer Object)
-        return newUser.toJSON();
-    } catch (error) {
-        logger.error(`[UserService] Error registering user: ${error.message}`);
-        throw error;
+    const existingUser = await userRepository.findByEmailOrUsername({ email, username });
+    if (existingUser) {
+        const field = existingUser.email === email ? 'Email' : 'Username';
+        throw new ConflictError(`${field} está en uso.`);
     }
+
+    const defaultRole = await roleRepository.findByName('user');
+    if (!defaultRole) {
+        throw new NotFoundError("Rol por defecto 'user' no encontrado.");
+    }
+
+    const created = await userRepository.createUser({
+        email,
+        username,
+        passwordHash: await bcrypt.hash(password, SALT_ROUNDS),
+        roleId: defaultRole.id,
+        firstName: firstName || null,
+        lastName: lastName || null,
+    });
+
+    await sendVerification(created);
+
+    const user = { ...created.toJSON(), role: defaultRole.name };
+    const session = await tokenService.issueSession(user);
+    logger.info(`[UserService] Usuario registrado: ${created.id}`);
+    return { user: toUserDTO(user, true), ...session };
 }
 
 /**
- * Elimina un usuario por su ID.
- * @param {string} userId - ID del usuario a eliminar.
- * @returns {Promise<number>} Número de filas eliminadas.
- */
-async function deleteUser(userId) {
-    try {
-        logger.info(`[UserService] Eliminando usuario con ID: ${userId} `);
-        return await userRepository.deleteUser(userId);
-    } catch (error) {
-        logger.error(`[UserService] Error deleting user: ${error.message}`);
-        throw error;
-    }
-}
-
-/**
- * Obtiene un usuario por su ID.
- * @param {string} userId - ID del usuario.
- * @returns {Promise<Object>} El usuario encontrado.
- * @throws {NotFoundError} Si el usuario no existe.
- */
-async function getUserById(userId) {
-    try {
-        const user = await userRepository.findById(userId);
-        if (!user) {
-            throw new NotFoundError('Usuario no encontrado.');
-        }
-        return user.toJSON();
-    } catch (error) {
-        logger.error(`[UserService] Error getting user by ID: ${error.message}`);
-        throw error;
-    }
-}
-
-/**
- * Actualiza un usuario.
- * @param {string} userId - ID del usuario.
- * @param {Object} updateData - Datos a actualizar.
- * @returns {Promise<Object>} El usuario actualizado.
- * @throws {NotFoundError} Si el usuario no existe.
- * @throws {ConflictError} Si el email o username ya están en uso.
- */
-async function updateUser(userId, updateData) {
-    try {
-        logger.info(`[UserService] Actualizando usuario con ID: ${userId}`);
-
-        // Si se intenta actualizar password, hashearla
-        if (updateData.password) {
-            updateData.passwordHash = await bcrypt.hash(updateData.password, SALT_ROUNDS);
-            delete updateData.password;
-        }
-
-        // Verificar si el usuario existe
-        const user = await userRepository.findById(userId);
-        if (!user) {
-            throw new NotFoundError('Usuario no encontrado.');
-        }
-
-        // Verificar unicidad de email/username si se actualizan
-        if (updateData.email || updateData.username) {
-            const existingUser = await userRepository.findByEmailOrUsername({
-                email: updateData.email,
-                username: updateData.username
-            });
-
-            // Si existe y no es el mismo usuario
-            if (existingUser && existingUser.id !== parseInt(userId)) {
-                throw new ConflictError('Email o Username ya están en uso.');
-            }
-        }
-
-        await userRepository.update(userId, updateData);
-        return await getUserById(userId);
-    } catch (error) {
-        logger.error(`[UserService] Error updating user: ${error.message}`);
-        throw error;
-    }
-}
-
-/**
- * Autentica un usuario y genera un token JWT.
- * @param {Object} credentials - Credenciales del usuario.
- * @param {string} credentials.email
- * @param {string} credentials.password
- * @returns {Promise<Object>} Objeto con el token y datos del usuario.
- * @throws {NotFoundError} Si el usuario no existe.
- * @throws {Error} Si la contraseña es incorrecta (se lanza como Error genérico para seguridad).
+ * Inicia sesión.
+ * @throws {UnauthorizedError} Credenciales inválidas (mismo mensaje exista o no el correo).
+ * @throws {ForbiddenError} Cuenta desactivada.
  */
 async function loginUser({ email, password }) {
-    try {
-        logger.info(`[UserService] Intentando login para: ${email}`);
-
-        // 1. Buscar usuario por email (incluye asociación con Role)
-        const user = await userRepository.findByEmailOrUsername({ email });
-        if (!user) {
-            throw new NotFoundError('Credenciales inválidas.');
-        }
-
-        // 2. Verificar contraseña
-        const isPasswordValid = await bcrypt.compare(password, user.passwordHash);
-        if (!isPasswordValid) {
-            throw new Error('Credenciales inválidas.');
-        }
-
-        // 3. Generar Token JWT con el nombre del rol
-        const token = jwt.sign(
-            {
-                id: user.id,
-                role: user.role?.name || 'user' // Usar nombre del rol en lugar de UUID
-            },
-            config.jwt.secret,
-            { expiresIn: config.jwt.expiresIn }
-        );
-
-        // 4. Retornar usuario (sin password) y token
-        const userJson = user.toJSON();
-        delete userJson.passwordHash;
-
-        return {
-            user: userJson,
-            token,
-        };
-    } catch (error) {
-        logger.error(`[UserService] Error en login: ${error.message}`);
-        throw error;
+    const user = await userRepository.findByEmailOrUsername({ email });
+    const isPasswordValid = await bcrypt.compare(password, user ? user.passwordHash : DUMMY_HASH);
+    if (!user || !isPasswordValid) {
+        throw new UnauthorizedError('Credenciales inválidas.');
     }
+    if (user.isActive === false) {
+        throw new ForbiddenError('La cuenta está desactivada.');
+    }
+
+    await userRepository.update(user.id, { lastLoginAt: new Date() });
+    const session = await tokenService.issueSession(user);
+    return { user: toUserDTO(user, true), ...session };
+}
+
+/**
+ * Obtiene un usuario. Con `isSelf` incluye datos privados.
+ * @throws {NotFoundError}
+ */
+async function getUserById(userId, { isSelf = false } = {}) {
+    const user = await userRepository.findById(userId);
+    if (!user) throw new NotFoundError('Usuario no encontrado.');
+    return toUserDTO(user, isSelf);
+}
+
+/**
+ * Actualiza el perfil. Solo acepta los campos que ya filtró el validador.
+ * Cambiar el correo lo deja sin verificar y envía una verificación nueva.
+ * @throws {NotFoundError|ConflictError}
+ */
+async function updateUser(userId, updateData) {
+    const user = await userRepository.findById(userId);
+    if (!user) throw new NotFoundError('Usuario no encontrado.');
+
+    const changes = { ...updateData };
+    const emailChanged = changes.email && changes.email !== user.email;
+    const usernameChanged = changes.username && changes.username !== user.username;
+
+    if (emailChanged || usernameChanged) {
+        const existingUser = await userRepository.findByEmailOrUsername({
+            email: emailChanged ? changes.email : undefined,
+            username: usernameChanged ? changes.username : undefined,
+        });
+        if (existingUser && existingUser.id !== userId) {
+            throw new ConflictError('Email o username ya están en uso.');
+        }
+    }
+    if (emailChanged) {
+        changes.isVerified = false;
+        changes.emailVerifiedAt = null;
+    }
+
+    await userRepository.update(userId, changes);
+    const updated = await userRepository.findById(userId);
+    if (emailChanged) await sendVerification(updated);
+    return toUserDTO(updated, true);
+}
+
+/**
+ * Cambia la contraseña pidiendo la actual, y cierra las demás sesiones.
+ * @throws {UnauthorizedError} Si la contraseña actual no coincide.
+ */
+async function changePassword(userId, { currentPassword, newPassword }) {
+    const { User } = require('../../models');
+    const user = await User.unscoped().findByPk(userId);
+    if (!user) throw new NotFoundError('Usuario no encontrado.');
+    if (!(await bcrypt.compare(currentPassword, user.passwordHash))) {
+        throw new UnauthorizedError('La contraseña actual no es correcta.');
+    }
+    await userRepository.update(userId, { passwordHash: await bcrypt.hash(newPassword, SALT_ROUNDS) });
+    await tokenService.revokeAllForUser(userId);
+}
+
+/**
+ * Cambia la contraseña con un enlace de recuperación (un solo uso).
+ * @throws {UnauthorizedError} Si el enlace venció, ya se usó o no es válido.
+ */
+async function resetPassword(token, newPassword) {
+    const { User } = require('../../models');
+    let decoded;
+    try {
+        decoded = tokenService.verifyPurposeToken('recovery', token);
+    } catch {
+        throw new UnauthorizedError('El enlace no es válido o ya venció.');
+    }
+    const user = await User.unscoped().findByPk(decoded.id);
+    if (!user || decoded.pwf !== tokenService.passwordFingerprint(user.passwordHash)) {
+        throw new UnauthorizedError('El enlace no es válido o ya venció.');
+    }
+    await userRepository.update(user.id, { passwordHash: await bcrypt.hash(newPassword, SALT_ROUNDS) });
+    await tokenService.revokeAllForUser(user.id);
+}
+
+/**
+ * Envía el enlace de recuperación si la cuenta existe. No revela si existe.
+ */
+async function requestPasswordRecovery(email) {
+    const user = await userRepository.findByEmailOrUsername({ email });
+    if (!user || user.isActive === false) return;
+    const mailerService = require('../auth/mailer.service');
+    const token = tokenService.signPurposeToken('recovery', user, '15m');
+    await mailerService.sendPasswordRecoveryEmail(user.email, token);
+}
+
+/**
+ * Marca el correo como verificado. El token debe ser del correo actual.
+ * @throws {UnauthorizedError}
+ */
+async function verifyEmail(token) {
+    let decoded;
+    try {
+        decoded = tokenService.verifyPurposeToken('verification', token);
+    } catch {
+        throw new UnauthorizedError('El enlace no es válido o ya venció.');
+    }
+    const user = await userRepository.findById(decoded.id);
+    if (!user || user.email !== decoded.email) {
+        throw new UnauthorizedError('El enlace no es válido o ya venció.');
+    }
+    if (!user.isVerified) {
+        await userRepository.update(user.id, { isVerified: true, emailVerifiedAt: new Date() });
+    }
+}
+
+/** Reenvía la verificación al usuario con sesión. */
+async function resendVerification(userId) {
+    const user = await userRepository.findById(userId);
+    if (!user) throw new NotFoundError('Usuario no encontrado.');
+    if (!user.isVerified) await sendVerification(user);
+}
+
+/**
+ * Elimina (borrado lógico) un usuario y cierra sus sesiones.
+ * @returns {Promise<number>} Filas eliminadas.
+ */
+async function deleteUser(userId) {
+    const deleted = await userRepository.deleteUser(userId);
+    if (deleted > 0) await tokenService.revokeAllForUser(userId);
+    return deleted;
 }
 
 module.exports = {
+    toUserDTO,
     registerUser,
-    deleteUser,
+    loginUser,
     getUserById,
     updateUser,
-    loginUser,
+    changePassword,
+    resetPassword,
+    requestPasswordRecovery,
+    verifyEmail,
+    resendVerification,
+    deleteUser,
 };

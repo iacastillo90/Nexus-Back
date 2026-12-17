@@ -1,5 +1,5 @@
 const request = require('supertest');
-const jwt = require('jsonwebtoken');
+const { signTestToken } = require('../helpers/auth');
 const app = require('../../src/app');
 const { sequelize } = require('../../src/models');
 
@@ -55,7 +55,7 @@ describe('Cache Integration', () => {
         });
         userId = user.id;
 
-        token = jwt.sign({ id: userId, username: 'testuser' }, process.env.JWT_SECRET || 'default_secret_do_not_use_in_prod');
+        token = signTestToken({ id: userId, username: 'testuser' }, process.env.JWT_SECRET || 'default_secret_do_not_use_in_prod');
 
         mockRedis = await getRedisClient();
     }, 30000); // Increase timeout to 30s

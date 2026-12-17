@@ -16,7 +16,7 @@ const logger = require('../utils/logger');
  * @returns {Promise<User|null>} El modelo del usuario o null.
  */
 async function findByEmailOrUsername({ email, username }) {
-    logger.debug(`[UserRepository] Buscando usuario por email: ${email} o username: ${username}`);
+    logger.debug('[UserRepository] Buscando usuario por email o username');
     try {
         const conditions = [];
         if (email) conditions.push({ email });
@@ -54,7 +54,7 @@ async function findByEmailOrUsername({ email, username }) {
  * @returns {Promise<User>} El usuario recién creado.
  */
 async function createUser(userData) {
-    logger.debug(`[UserRepository] Creando usuario con email: ${userData.email}`);
+    logger.debug('[UserRepository] Creando usuario');
     try {
         const newUser = await User.create(userData);
         return newUser;
@@ -90,8 +90,10 @@ async function deleteUser(userId) {
 async function findById(id) {
     logger.debug(`[UserRepository] Buscando usuario por ID: ${id}`);
     try {
+        const { Role } = require('../models');
         const user = await User.findByPk(id, {
             attributes: { exclude: ['passwordHash'] },
+            include: [{ model: Role, as: 'role', attributes: ['id', 'name'] }],
         });
         return user;
     } catch (error) {

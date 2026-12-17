@@ -1,5 +1,5 @@
 const request = require('supertest');
-const jwt = require('jsonwebtoken');
+const { signTestToken } = require('../helpers/auth');
 const logger = require('../../src/utils/logger');
 
 const mockProvider = {
@@ -35,7 +35,7 @@ describe('Echo Features Integration', () => {
             isActive: true,
             isVerified: true
         });
-        authToken = jwt.sign(
+        authToken = signTestToken(
             { id: user.id, username: user.username, role: user.role },
             process.env.JWT_SECRET,
             { expiresIn: '1h' }

@@ -1,37 +1,98 @@
 /**
- * @fileoverview Esquemas de validación para usuarios usando Zod.
+ * @fileoverview Esquemas de validación para usuarios y autenticación (Zod).
+ * Los esquemas de body son estrictos en el sentido de que el middleware `validate`
+ * deja pasar solo los campos declarados.
  * @module middleware/validators/userValidator
  */
-
 const { z } = require('zod');
 
-/**
- * Esquema de validación para la creación de usuarios.
- * @type {import('zod').ZodObject}
- */
+const email = z.string().trim().toLowerCase().email('Email inválido').max(255);
+const password = z
+    .string()
+    .min(8, 'La contraseña debe tener al menos 8 caracteres')
+    .max(128, 'La contraseña es demasiado larga');
+const username = z
+    .string()
+    .trim()
+    .min(3, 'El nombre de usuario debe tener al menos 3 caracteres')
+    .max(30, 'El nombre de usuario puede tener hasta 30 caracteres')
+    .regex(/^[a-zA-Z0-9_.]+$/, 'El nombre de usuario solo puede tener letras, números, punto y guion bajo');
+const name = z.string().trim().max(50);
+
 const createUserSchema = z.object({
     body: z.object({
-        email: z.string().email('Email inválido'),
-        username: z.string().min(3, 'El nombre de usuario debe tener al menos 3 caracteres'),
-        password: z.string().min(6, 'La contraseña debe tener al menos 6 caracteres'),
-        firstName: z.string().optional(),
-        lastName: z.string().optional(),
-    })
+        email,
+        username,
+        password,
+        firstName: name.optional(),
+        lastName: name.optional(),
+    }),
 });
 
-/**
- * Esquema de validación para el inicio de sesión.
- * @type {import('zod').ZodObject}
- */
 const loginUserSchema = z.object({
     body: z.object({
-        email: z.string().email('Email inválido'),
-        password: z.string().min(1, 'La contraseña es requerida'),
-    })
+        email,
+        password: z.string().min(1, 'La contraseña es requerida').max(128),
+    }),
+});
+
+/** Campos que el propio usuario puede cambiar en su perfil. */
+const updateUserSchema = z.object({
+    body: z
+        .object({
+            username: username.optional(),
+            email: email.optional(),
+            firstName: name.nullable().optional(),
+            lastName: name.nullable().optional(),
+            avatarUrl: z.string().url().max(500).startsWith('https://').nullable().optional(),
+        })
+        .refine((data) => Object.keys(data).length > 0, 'No hay cambios para guardar'),
+    params: z.object({ userId: z.string().uuid() }),
+});
+
+const userIdParamSchema = z.object({
+    params: z.object({ userId: z.string().uuid() }),
+});
+
+const changePasswordSchema = z.object({
+    body: z.object({
+        currentPassword: z.string().min(1).max(128),
+        newPassword: password,
+    }),
+});
+
+const recoverPasswordSchema = z.object({
+    body: z.object({ email }),
+});
+
+const resetPasswordSchema = z.object({
+    body: z.object({
+        token: z.string().min(10).max(2000),
+        newPassword: password,
+    }),
+});
+
+const tokenBodySchema = z.object({
+    body: z.object({ token: z.string().min(10).max(2000) }),
+});
+
+const refreshSchema = z.object({
+    body: z.object({ refreshToken: z.string().min(20).max(200) }),
+});
+
+const logoutSchema = z.object({
+    body: z.object({ refreshToken: z.string().max(200).optional() }),
 });
 
 module.exports = {
     createUserSchema,
     loginUserSchema,
+    updateUserSchema,
+    userIdParamSchema,
+    changePasswordSchema,
+    recoverPasswordSchema,
+    resetPasswordSchema,
+    tokenBodySchema,
+    refreshSchema,
+    logoutSchema,
 };
-
