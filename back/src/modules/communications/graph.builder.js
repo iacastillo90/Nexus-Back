@@ -10,19 +10,14 @@ async function buildGraphFromDB(limit = 100) {
     logger.info(`[GraphBuilder] Starting graph build with limit ${limit}`);
 
     try {
-        // Obtener usuarios
+        // Solo cuentas activas, y solo los follows entre ellas: antes se
+        // leían todos los follows de la base en cada construcción.
         const users = await User.findAll({
             attributes: ['id', 'username'],
+            where: { isActive: true },
+            order: [['createdAt', 'ASC']],
             limit,
-            include: [{
-                model: Follow,
-                as: 'followers',
-                attributes: ['followerId']
-            }, {
-                model: Follow,
-                as: 'following',
-                attributes: ['followingId']
-            }]
+            raw: true,
         });
 
         if (!users || users.length === 0) {
@@ -30,18 +25,27 @@ async function buildGraphFromDB(limit = 100) {
             return { nodes: [], edges: [] };
         }
 
-        // Obtener todas las relaciones de follow
-        const follows = await Follow.findAll({
-            attributes: ['followerId', 'followingId']
-        });
+        const ids = users.map((u) => u.id);
+        const [follows, followerCounts, followingCounts] = await Promise.all([
+            Follow.findAll({
+                attributes: ['followerId', 'followingId'],
+                where: { followerId: ids, followingId: ids },
+                raw: true,
+            }),
+            Follow.count({ where: { followingId: ids }, group: ['followingId'] }),
+            Follow.count({ where: { followerId: ids }, group: ['followerId'] }),
+        ]);
+        const countMap = (rows, key) => new Map(rows.map((r) => [r[key], Number(r.count)]));
+        const followers = countMap(followerCounts, 'followingId');
+        const following = countMap(followingCounts, 'followerId');
 
         // Construir grafo básico
         const nodes = users.map(user => ({
             id: user.id,
             label: user.username,
             metadata: {
-                followers: user.followers ? user.followers.length : 0,
-                following: user.following ? user.following.length : 0
+                followers: followers.get(user.id) || 0,
+                following: following.get(user.id) || 0
             }
         }));
 

@@ -2,6 +2,8 @@ const audioService = require('./audio.service');
 const ttsService = require('./tts.service');
 const logger = require('../../utils/logger');
 const fs = require('fs');
+const QuotaService = require('../../services/quota.service');
+const { currentPlan } = require('../../middleware/quota.middleware');
 
 /**
  * Genera y streamea audio para un post.
@@ -18,6 +20,13 @@ async function streamPostAudio(req, res, next) {
                 error: 'Invalid voice',
                 availableVoices
             });
+        }
+
+        // Escuchar un audio ya generado es libre; generarlo usa el proveedor
+        // de voz y descuenta la cuota diaria (Premium).
+        if (!(await audioService.isPostAudioCached(postId, voice))) {
+            const plan = await currentPlan(req.user.id);
+            await QuotaService.checkQuota(req.user.id, plan, 'TTS_GENERATION');
         }
 
         logger.info(`[AudioController] Streaming audio for post ${postId} with voice ${voice}`);

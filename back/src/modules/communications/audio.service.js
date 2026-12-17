@@ -4,9 +4,14 @@ const crypto = require('crypto');
 const ttsService = require('./tts.service');
 const postRepository = require('../../repositories/post.repository');
 const logger = require('../../utils/logger');
-const { NotFoundError } = require('../../utils/errors');
+const { NotFoundError, ValidationError } = require('../../utils/errors');
 
-const AUDIO_DIR = path.join(__dirname, '../../public/audio');
+// Junto al audio de voz clonada, en el volumen de uploads, para que la
+// caché no viva dentro del código ni se pierda en cada despliegue.
+const AUDIO_DIR = path.join(
+    require('../../config').env.AUDIO_CACHE_DIR || path.join(__dirname, '../../../uploads/audio_cache'),
+    'posts'
+);
 const CACHE_TTL_DAYS = 7;
 
 /**
@@ -68,7 +73,7 @@ async function generatePostAudio(postId, options = {}) {
         }
 
         if (!post.content || post.content.trim().length === 0) {
-            throw new Error('Post has no content to convert to audio');
+            throw new ValidationError('La publicación no tiene texto para leer en voz alta.');
         }
 
         logger.info(`[AudioService] Generating new audio for post ${postId}`);
@@ -88,6 +93,17 @@ async function generatePostAudio(postId, options = {}) {
         logger.error(`[AudioService] Error generating post audio: ${error.message}`);
         throw error;
     }
+}
+
+/**
+ * ¿Ya hay audio guardado para esta publicación y voz? Sirve para cobrar la
+ * cuota solo cuando hay que generarlo.
+ * @param {string} postId
+ * @param {string} [voice='alloy']
+ * @returns {Promise<boolean>}
+ */
+async function isPostAudioCached(postId, voice = 'alloy') {
+    return isCached(getAudioFilename(postId, voice));
 }
 
 /**
@@ -155,6 +171,7 @@ async function cleanExpiredAudio() {
 }
 
 module.exports = {
+    isPostAudioCached,
     generatePostAudio,
     getPostAudio,
     deletePostAudio,

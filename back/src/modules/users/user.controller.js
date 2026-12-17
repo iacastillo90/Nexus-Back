@@ -24,7 +24,10 @@ async function updateUser(req, res, next) {
         if (!isSelfOrAdmin(req, userId)) {
             return res.status(403).json({ message: 'No autorizado para actualizar este perfil.' });
         }
-        const updatedUser = await userService.updateUser(userId, req.body);
+        // Un admin no conoce la contraseña de la persona; el propio usuario sí.
+        const updatedUser = await userService.updateUser(userId, req.body, {
+            requirePasswordForEmail: req.user.id === userId,
+        });
         res.status(200).json(updatedUser);
     } catch (error) {
         next(error);

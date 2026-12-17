@@ -45,8 +45,14 @@ const updateUserSchema = z.object({
             firstName: name.nullable().optional(),
             lastName: name.nullable().optional(),
             avatarUrl: z.string().url().max(500).startsWith('https://').nullable().optional(),
+            // Se pide para cambiar el correo: con una sesión robada no se
+            // puede tomar la cuenta cambiando el correo de recuperación.
+            currentPassword: z.string().min(1).max(128).optional(),
         })
-        .refine((data) => Object.keys(data).length > 0, 'No hay cambios para guardar'),
+        .refine(
+            (data) => Object.keys(data).some((k) => k !== 'currentPassword'),
+            'No hay cambios para guardar'
+        ),
     params: z.object({ userId: z.string().uuid() }),
 });
 
