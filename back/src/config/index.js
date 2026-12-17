@@ -26,12 +26,20 @@ const env = cleanEnv(process.env, {
   OPENAI_API_KEY: str({ default: '' }),
   ELEVENLABS_API_KEY: str({ default: '' }),
   GEMINI_API_KEY: str({ default: '' }),
+  // Modelos de texto. gemini-pro ya no existe; elige el que tengas habilitado.
+  GEMINI_TEXT_MODEL: str({ default: 'gemini-2.5-flash' }),
+  OPENAI_TEXT_MODEL: str({ default: 'gpt-4o-mini' }),
+  CLOUDINARY_CLOUD_NAME: str({ default: '' }),
+  CLOUDINARY_API_KEY: str({ default: '' }),
+  CLOUDINARY_API_SECRET: str({ default: '' }),
+  MEDIA_MAX_BYTES: num({ default: 50 * 1024 * 1024 }),
   PINECONE_API_KEY: str({ default: '' }),
   PINECONE_INDEX: str({ default: 'nexus-ai-memory' }),
   SMTP_HOST: str({ default: 'smtp.sendgrid.net' }),
   SMTP_PORT: num({ default: 587 }),
   SMTP_USER: str({ default: 'apikey' }),
   SMTP_PASS: str({ default: '' }),
+  MAIL_FROM: str({ default: '"Nexus Social" <noreply@nexus-social.com>' }),
   APP_PUBLIC_URL: str({ default: 'https://nexus-social.com' }),
   AI_PROVIDER: str({ default: 'openai' }),
   AI_AUDIO_PROVIDER: str({ default: 'openai' }),
@@ -45,6 +53,7 @@ const env = cleanEnv(process.env, {
   // Firma las huellas de contenido (Content DNA). Obligatorio en producción.
   CONTENT_DNA_SECRET: str({ devDefault: 'dev-only-content-dna-secret' }),
   AUDIO_CACHE_DIR: str({ default: '' }),
+  UPLOAD_DIR: str({ default: '' }),
 });
 
 if (env.NODE_ENV === 'production' && env.JWT_SECRET.length < 32) {
@@ -82,8 +91,16 @@ const config = {
     openaiKey: env.OPENAI_API_KEY,
     elevenlabsKey: env.ELEVENLABS_API_KEY,
     geminiKey: env.GEMINI_API_KEY,
+    geminiTextModel: env.GEMINI_TEXT_MODEL,
+    openaiTextModel: env.OPENAI_TEXT_MODEL,
     provider: env.AI_PROVIDER,
     audioProvider: env.AI_AUDIO_PROVIDER,
+  },
+  media: {
+    cloudName: env.CLOUDINARY_CLOUD_NAME,
+    apiKey: env.CLOUDINARY_API_KEY,
+    apiSecret: env.CLOUDINARY_API_SECRET,
+    maxBytes: env.MEDIA_MAX_BYTES,
   },
   corsOrigins: env.CORS_ORIGIN.split(',').map((o) => o.trim()).filter(Boolean),
   trustProxy: env.TRUST_PROXY,

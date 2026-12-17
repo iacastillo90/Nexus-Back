@@ -1,7 +1,7 @@
 const { getRedisClient } = require('../config/redis');
 const LIMITS = require('../config/limits');
 const logger = require('../utils/logger');
-const { RateLimitError } = require('../utils/errors');
+const { RateLimitError, ForbiddenError } = require('../utils/errors');
 
 class QuotaService {
     /**
@@ -18,7 +18,7 @@ class QuotaService {
 
         // If limit is undefined or 0, feature is not available
         if (limit === undefined || limit === 0) {
-            throw new RateLimitError(`This feature is not available in your ${userPlan} plan.Upgrade to Premium!`);
+            throw new ForbiddenError(`This feature is not available in your ${userPlan} plan. Upgrade to Premium.`);
         }
 
         // If limit is -1 or very high, it's unlimited (though we use high numbers in config)
@@ -45,7 +45,7 @@ class QuotaService {
             }
         } catch (error) {
             // Re-throw RateLimitError as it's a business logic error
-            if (error instanceof RateLimitError) {
+            if (error instanceof RateLimitError || error instanceof ForbiddenError) {
                 throw error;
             }
 

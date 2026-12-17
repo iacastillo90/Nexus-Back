@@ -102,7 +102,7 @@ class OpenAIProvider extends AIProviderInterface {
         try {
             const { config } = require('../../../config');
             const response = await this.client.chat.completions.create({
-                model: 'gpt-4o-mini',
+                model: config.ai.openaiTextModel,
                 messages: [
                     { role: 'system', content: systemPrompt },
                     { role: 'user', content: userPrompt }

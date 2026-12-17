@@ -8,6 +8,7 @@ class GeminiProvider extends AIProviderInterface {
         super();
         const { config } = require('../../../config');
         this.genAI = new GoogleGenerativeAI(config.ai.geminiKey);
+        this.textModel = config.ai.geminiTextModel;
     }
 
     /**
@@ -51,10 +52,8 @@ class GeminiProvider extends AIProviderInterface {
      */
     async generateText(systemPrompt, userPrompt) {
         try {
-            const model = this.genAI.getGenerativeModel({ model: "gemini-pro" });
-            // Gemini maneja system prompts un poco diferente, pero podemos concatenar o usar instrucciones
-            const prompt = `${systemPrompt}\n\nUser: ${userPrompt}`;
-            const result = await model.generateContent(prompt);
+            const model = this.genAI.getGenerativeModel({ model: this.textModel, systemInstruction: systemPrompt });
+            const result = await model.generateContent(userPrompt);
             const response = await result.response;
             return response.text();
         } catch (error) {

@@ -14,7 +14,7 @@ class VoiceController {
      */
     async cloneVoice(req, res, next) {
         try {
-            const { name } = req.body;
+            const { name } = req.body || {};
             const userId = req.user.id;
 
             // Assuming files are uploaded via multer and available in req.files
@@ -24,7 +24,8 @@ class VoiceController {
                 return res.status(400).json({ error: 'No audio samples provided' });
             }
 
-            const profile = await voiceService.createVoiceProfile(userId, name || 'My Voice', samplePaths);
+            const voiceName = typeof name === 'string' && name.trim() ? name.trim().slice(0, 50) : 'My Voice';
+            const profile = await voiceService.createVoiceProfile(userId, voiceName, samplePaths);
 
             res.status(200).json({
                 success: true,

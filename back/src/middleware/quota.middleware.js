@@ -1,30 +1,34 @@
 const QuotaService = require('../services/quota.service');
-const logger = require('../utils/logger');
+const { User } = require('../models');
 
 /**
- * Middleware factory to check quota for a specific action.
- * @param {string} action - The action key from LIMITS config (e.g. 'ECHO_PREDICTIONS')
+ * Plan vigente del usuario, leído de la base en cada pedido para que un
+ * vencimiento o una baja (webhook de RevenueCat) se aplique al instante.
+ * @param {string} userId
+ * @returns {Promise<'free'|'premium'|'creator'>}
  */
-const checkQuota = (action) => {
-    return async (req, res, next) => {
-        try {
-            const userId = req.user.id;
-            // Assuming user plan is populated in req.user, or we fetch it.
-            // Ideally req.user from auth middleware has the plan.
-            // If not, we might need to fetch it or default to 'free'.
-            // Let's assume req.user.echoPlan or req.user.plan exists.
-            // Based on the prompt, we added 'echoPlan' to User model.
-            // We need to ensure auth middleware populates this.
+async function currentPlan(userId) {
+    const user = await User.findByPk(userId, {
+        attributes: ['echoPlan', 'isPremium', 'premiumExpiresAt', 'isActive'],
+    });
+    if (!user || !user.isActive || !user.isPremium) return 'free';
+    if (user.premiumExpiresAt && new Date(user.premiumExpiresAt) < new Date()) return 'free';
+    return user.echoPlan === 'creator' ? 'creator' : 'premium';
+}
 
-            const userPlan = req.user.echoPlan || 'free';
-
-            await QuotaService.checkQuota(userId, userPlan, action);
-            next();
-        } catch (error) {
-            next(error);
-        }
-    };
+/**
+ * Comprueba y descuenta la cuota diaria de una acción.
+ * @param {string} action - Clave de LIMITS (por ejemplo 'ECHO_PREDICTIONS').
+ */
+const checkQuota = (action) => async (req, res, next) => {
+    try {
+        const plan = await currentPlan(req.user.id);
+        req.user.plan = plan;
+        await QuotaService.checkQuota(req.user.id, plan, action);
+        next();
+    } catch (error) {
+        next(error);
+    }
 };
 
-module.exports = { checkQuota };
-
+module.exports = { checkQuota, currentPlan };

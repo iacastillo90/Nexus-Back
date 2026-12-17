@@ -65,4 +65,10 @@ router.use('/verify', verificationRoutes);
 // Rutas para Pagos (Stripe, PayPal, RevenueCat)
 router.use('/payments', paymentRoutes);
 
+// Subidas firmadas a Cloudinary
+router.use('/media', require('../modules/media/media.routes'));
+
+// Ayudas de IA (respuestas sugeridas, tono)
+router.use('/assist', require('../modules/assist/assist.routes'));
+
 module.exports = router;

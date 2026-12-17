@@ -191,7 +191,12 @@ async function requestPasswordRecovery(email) {
     if (!user || user.isActive === false) return;
     const mailerService = require('../auth/mailer.service');
     const token = tokenService.signPurposeToken('recovery', user, '15m');
-    await mailerService.sendPasswordRecoveryEmail(user.email, token);
+    try {
+        await mailerService.sendPasswordRecoveryEmail(user.email, token);
+    } catch (error) {
+        // Misma respuesta exista o no la cuenta: el fallo solo queda en el registro.
+        logger.error(`[UserService] No se pudo enviar la recuperación: ${error.message}`);
+    }
 }
 
 /**

@@ -1,7 +1,7 @@
 const express = require('express');
 const verificationController = require('./verification.controller');
 const authMiddleware = require('../../middleware/auth');
-const upload = require('../../middleware/upload'); // Multer config
+const { mediaUpload, handle, cleanupUploads } = require('../../middleware/upload');
 const { cacheMiddleware } = require('../../middleware/cache');
 
 const router = express.Router();
@@ -23,7 +23,8 @@ router.get('/:dnaHash',
  */
 router.post('/media',
     authMiddleware.authenticate,
-    upload.single('media'),
+    cleanupUploads,
+    handle(mediaUpload, 'single', 'media'),
     verificationController.checkMediaDuplicate
 );
 
