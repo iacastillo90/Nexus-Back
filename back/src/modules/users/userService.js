@@ -121,12 +121,19 @@ async function getUserById(userId, { isSelf = false } = {}) {
  * Cambiar el correo lo deja sin verificar y envía una verificación nueva.
  * @throws {NotFoundError|ConflictError}
  */
-async function updateUser(userId, updateData) {
+async function updateUser(userId, updateData, { requirePasswordForEmail = false } = {}) {
     const user = await userRepository.findById(userId);
     if (!user) throw new NotFoundError('Usuario no encontrado.');
 
-    const changes = { ...updateData };
+    const { currentPassword, ...changes } = updateData;
     const emailChanged = changes.email && changes.email !== user.email;
+    if (emailChanged && requirePasswordForEmail) {
+        const { User } = require('../../models');
+        const withHash = await User.unscoped().findByPk(userId, { attributes: ['passwordHash'] });
+        if (!currentPassword || !(await bcrypt.compare(currentPassword, withHash.passwordHash))) {
+            throw new ValidationError('Para cambiar el correo, escribe tu contraseña actual.');
+        }
+    }
     const usernameChanged = changes.username && changes.username !== user.username;
 
     if (emailChanged || usernameChanged) {

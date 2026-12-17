@@ -120,9 +120,10 @@ class _AccountSecurityScreenState extends ConsumerState<AccountSecurityScreen> {
     if (user == null) return;
     final ok = await _confirm(
       title: 'Eliminar tu cuenta',
-      message: 'Tu perfil y tus publicaciones dejarán de verse y se cerrarán '
-          'todas tus sesiones. Para recuperar la cuenta tendrás que escribir '
-          'a soporte.',
+      message: 'Se borrarán para siempre tu perfil, tus publicaciones, '
+          'comentarios y mensajes, y se cerrarán todas tus sesiones. '
+          'No se puede deshacer. Si tienes Premium, cancela la suscripción '
+          'en la tienda de tu teléfono.',
       action: 'Eliminar cuenta',
       danger: true,
     );

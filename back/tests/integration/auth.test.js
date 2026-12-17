@@ -187,6 +187,23 @@ describe('Auth and user security', () => {
             expect(stored.karmaPoints).toBe(0);
         });
 
+        it('pide la contraseña actual para cambiar el correo', async () => {
+            const url = `/api/v1/users/${bobSession.user.id}`;
+            const auth = { Authorization: `Bearer ${bobSession.token}` };
+            const newEmail = `bob_new_${unique}@example.com`;
+            await request(app).put(url).set(auth).send({ email: newEmail }).expect(400);
+            await request(app).put(url).set(auth).send({ email: newEmail, currentPassword: 'wrong-pass-1' }).expect(400);
+            expect((await User.findByPk(bobSession.user.id)).email).toBe(bob.email);
+            // Solo la contraseña, sin otro cambio, no es una actualización.
+            await request(app).put(url).set(auth).send({ currentPassword: bob.password }).expect(400);
+
+            await request(app).put(url).set(auth).send({ email: newEmail, currentPassword: bob.password }).expect(200);
+            const stored = await User.findByPk(bobSession.user.id);
+            expect(stored.email).toBe(newEmail);
+            expect(stored.isVerified).toBe(false);
+            await stored.update({ email: bob.email });
+        });
+
         it('does not let a user delete someone else', async () => {
             await request(app)
                 .delete(`/api/v1/users/${aliceSession.user.id}`)
@@ -196,12 +213,18 @@ describe('Auth and user security', () => {
         });
 
         it('lets a user delete their own account and closes their sessions', async () => {
+            const { Post } = require('../../src/models');
+            await Post.create({ userId: bobSession.user.id, content: 'Se borra con la cuenta' });
             const login = await request(app).post('/api/v1/auth/login').send({ email: bob.email, password: bob.password }).expect(200);
             await request(app)
                 .delete(`/api/v1/users/${bobSession.user.id}`)
                 .set('Authorization', `Bearer ${login.body.token}`)
                 .expect(200);
             await request(app).post('/api/v1/auth/refresh').send({ refreshToken: login.body.refreshToken }).expect(401);
+            // Se borra de verdad, con sus publicaciones, y el correo queda libre.
+            expect(await User.unscoped().findByPk(bobSession.user.id, { paranoid: false })).toBeNull();
+            expect(await Post.count({ where: { userId: bobSession.user.id }, paranoid: false })).toBe(0);
+            await request(app).post('/api/v1/auth/register').send(bob).expect(201);
         });
     });
 });

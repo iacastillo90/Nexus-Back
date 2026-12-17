@@ -99,7 +99,7 @@ async function getNetworkGraph(options = {}) {
  */
 async function getInfluentialUsers(limit = 10) {
     try {
-        const graph = await getNetworkGraph({ limit: 1000 }); // Analizar más usuarios
+        const graph = await getNetworkGraph({ limit: 500 }); // El mismo tope que la ruta
         const scores = pageRank(graph);
 
         // Ordenar por PageRank

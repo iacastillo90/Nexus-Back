@@ -90,10 +90,31 @@ describe('Graph Integration', () => {
     afterAll(async () => {
     });
 
+    it('pide sesión', async () => {
+        await request(app).get('/api/v1/graph/network').expect(401);
+        await request(app).get('/api/v1/graph/influencers').expect(401);
+    });
+
+    it('rechaza parámetros fuera del tope', async () => {
+        const auth = { Authorization: `Bearer ${token}` };
+        await request(app).get('/api/v1/graph/network?limit=100000').set(auth).expect(400);
+        await request(app).get(`/api/v1/graph/user/${user1Id}/neighborhood?depth=9`).set(auth).expect(400);
+        await request(app).get('/api/v1/graph/user/no-es-un-id/neighborhood').set(auth).expect(400);
+        await request(app).get('/api/v1/graph/influencers?limit=5000').set(auth).expect(400);
+    });
+
     it('should get network graph', async () => {
         const res = await request(app)
             .get('/api/v1/graph/network')
+            .set('Authorization', `Bearer ${token}`)
             .expect(200);
+
+        // Los tres follows entre las tres cuentas, y cada una con 1 seguidor.
+        expect(res.body.data.edges).toHaveLength(3);
+        for (const node of res.body.data.nodes) {
+            expect(node.metadata.followers).toBe(1);
+            expect(node.metadata.following).toBe(1);
+        }
 
         expect(res.body.data.nodes).toBeInstanceOf(Array);
         expect(res.body.data.edges).toBeInstanceOf(Array);
@@ -104,6 +125,7 @@ describe('Graph Integration', () => {
     it('should get user neighborhood', async () => {
         const res = await request(app)
             .get(`/api/v1/graph/user/${user1Id}/neighborhood?depth=2`)
+            .set('Authorization', `Bearer ${token}`)
             .expect(200);
 
         expect(res.body.data.nodes).toBeInstanceOf(Array);
@@ -114,6 +136,7 @@ describe('Graph Integration', () => {
     it('should get influential users', async () => {
         const res = await request(app)
             .get('/api/v1/graph/influencers?limit=5')
+            .set('Authorization', `Bearer ${token}`)
             .expect(200);
 
         expect(res.body.data).toBeInstanceOf(Array);

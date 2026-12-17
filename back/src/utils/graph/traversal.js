@@ -6,16 +6,18 @@ const logger = require('../logger');
  * Obtiene el vecindario de un usuario (subgrafo).
  * @param {string} userId - ID del usuario
  * @param {number} depth - Profundidad (niveles de conexiones)
+ * @param {number} [maxNodes=200] - Tope de nodos, para que una cuenta con
+ *   muchos seguidores no dispare miles de consultas.
  * @returns {Promise<Object>} { nodes, edges, metadata }
  */
-async function getUserNeighborhood(userId, depth = 2) {
+async function getUserNeighborhood(userId, depth = 2, maxNodes = 200) {
     try {
         const visited = new Set();
         const nodesToProcess = [{ id: userId, level: 0 }];
         const nodes = [];
         const edges = [];
 
-        while (nodesToProcess.length > 0) {
+        while (nodesToProcess.length > 0 && visited.size < maxNodes) {
             const { id, level } = nodesToProcess.shift();
 
             if (visited.has(id) || level > depth) continue;

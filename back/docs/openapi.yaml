@@ -1466,6 +1466,26 @@ paths:
       tags:
         - Grafo social
       summary: Mi red
+      parameters:
+        - name: limit
+          in: query
+          description: Cuentas activas a incluir.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 500
+        - name: minInfluence
+          in: query
+          description: Influencia mínima de cada nodo.
+          schema:
+            type: number
+            minimum: 0
+            maximum: 1
+        - name: community
+          in: query
+          schema:
+            type: integer
+            minimum: 0
       responses:
         '200':
           description: Correcto
@@ -1492,6 +1512,14 @@ paths:
           required: true
           schema:
             type: string
+            format: uuid
+        - name: depth
+          in: query
+          description: Niveles de conexiones (hasta 200 cuentas).
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 2
       responses:
         '200':
           description: Correcto
@@ -1514,6 +1542,14 @@ paths:
       tags:
         - Grafo social
       summary: Personas con más influencia
+      parameters:
+        - name: limit
+          in: query
+          description: Cuántas personas devolver.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
       responses:
         '200':
           description: Correcto
@@ -3032,6 +3068,7 @@ components:
         email:
           type: string
           format: email
+          description: Al cambiarlo, la cuenta vuelve a quedar sin verificar.
         firstName:
           type: string
           nullable: true
@@ -3043,6 +3080,10 @@ components:
           format: uri
           description: Solo https
           nullable: true
+        currentPassword:
+          type: string
+          format: password
+          description: Obligatoria cuando la propia persona cambia su correo.
     UserSummary:
       type: object
       properties:

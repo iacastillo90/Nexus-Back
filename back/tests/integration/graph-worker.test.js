@@ -98,6 +98,7 @@ describe('Graph Worker Integration', () => {
     it('should calculate graph metrics using worker thread', async () => {
         const res = await request(app)
             .get('/api/v1/graph/network')
+            .set('Authorization', `Bearer ${token}`)
             .expect(200);
 
         expect(res.body.data.nodes).toBeInstanceOf(Array);

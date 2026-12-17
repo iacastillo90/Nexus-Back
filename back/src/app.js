@@ -2,7 +2,6 @@
  * @fileoverview Configuración de Express: seguridad, parsers, rutas y errores.
  * @module app
  */
-const path = require('path');
 const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');
@@ -36,10 +35,6 @@ app.use(
 
 app.use(express.json({ limit: '100kb' }));
 app.use(express.urlencoded({ extended: true, limit: '100kb' }));
-
-// Archivos estáticos
-const publicDir = path.join(__dirname, '..', 'public');
-app.use('/public', express.static(publicDir));
 
 // Log de cada petición sin query string (puede llevar tokens)
 app.use((req, res, next) => {

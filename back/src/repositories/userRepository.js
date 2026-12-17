@@ -72,8 +72,12 @@ async function createUser(userData) {
 async function deleteUser(userId) {
     logger.info(`[UserRepository] Eliminando usuario con ID: ${userId}`);
     try {
+        // Borrado definitivo: la base elimina en cascada publicaciones,
+        // comentarios, mensajes y el resto de datos de la cuenta. Las tiendas
+        // exigen que "eliminar cuenta" borre los datos, no solo los oculte.
         const deletedRows = await User.destroy({
-            where: { id: userId }
+            where: { id: userId },
+            force: true,
         });
         return deletedRows;
     } catch (error) {

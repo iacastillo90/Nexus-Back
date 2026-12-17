@@ -100,7 +100,23 @@ describe('Audio Integration', () => {
         expect(res.body.default).toBe('alloy');
     });
 
+    it('rechaza un id que no es UUID', async () => {
+        await request(app)
+            .get('/api/v1/audio/post/..%2F..%2Fconfig')
+            .set('Authorization', `Bearer ${token}`)
+            .expect(400);
+    });
+
+    it('generar audio es parte de Premium', async () => {
+        const res = await request(app)
+            .get(`/api/v1/audio/post/${postId}`)
+            .set('Authorization', `Bearer ${token}`)
+            .expect(403);
+        expect(res.body.code).toBe('PREMIUM_REQUIRED');
+    });
+
     it('should generate and stream audio for a post', async () => {
+        await user.update({ isPremium: true, premiumExpiresAt: new Date(Date.now() + 86400000) });
         const res = await request(app)
             .get(`/api/v1/audio/post/${postId}`)
             .set('Authorization', `Bearer ${token}`)
@@ -109,6 +125,15 @@ describe('Audio Integration', () => {
         expect(res.headers['content-type']).toBe('audio/mpeg');
         expect(res.headers['cache-control']).toContain('private');
     }, 15000);
+
+    it('escuchar un audio ya generado no pide Premium', async () => {
+        await user.update({ isPremium: false, premiumExpiresAt: null });
+        const res = await request(app)
+            .get(`/api/v1/audio/post/${postId}`)
+            .set('Authorization', `Bearer ${token}`)
+            .expect(200);
+        expect(res.headers['content-type']).toBe('audio/mpeg');
+    });
 
     it('should reject invalid voice', async () => {
         const res = await request(app)

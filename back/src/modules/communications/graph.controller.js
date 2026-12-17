@@ -6,8 +6,9 @@ const logger = require('../../utils/logger');
  */
 async function getNetworkGraph(req, res, next) {
     try {
-        const limit = parseInt(req.query.limit) || 100;
-        const minInfluence = parseFloat(req.query.minInfluence) || 0;
+        // Los valores ya pasaron por graph.routes (números con tope).
+        const limit = Number(req.query.limit ?? 100);
+        const minInfluence = Number(req.query.minInfluence ?? 0);
         const community = req.query.community;
 
         logger.info(`[GraphController] Getting network graph (limit: ${limit})`);
@@ -30,7 +31,7 @@ async function getNetworkGraph(req, res, next) {
 async function getUserNeighborhood(req, res, next) {
     try {
         const { userId } = req.params;
-        const depth = parseInt(req.query.depth) || 2;
+        const depth = Number(req.query.depth ?? 2);
 
         logger.info(`[GraphController] Getting neighborhood for user ${userId} (depth: ${depth})`);
 
@@ -47,7 +48,7 @@ async function getUserNeighborhood(req, res, next) {
  */
 async function getInfluentialUsers(req, res, next) {
     try {
-        const limit = parseInt(req.query.limit) || 10;
+        const limit = Number(req.query.limit ?? 10);
 
         logger.info(`[GraphController] Getting top ${limit} influential users`);
 
