@@ -15,13 +15,13 @@ part 'chat_providers.g.dart';
 
 /// ☁️ **Proveedor de DataSource REST (Chat)**
 @riverpod
-ChatDataSource chatDataSource(ChatDataSourceRef ref) {
+ChatDataSource chatDataSource(Ref ref) {
   return ChatDataSource(ref.watch(networkDioProvider));
 }
 
 /// 🧠 **Proveedor de DataSource de Mentores**
 @riverpod
-MentorDataSource mentorDataSource(MentorDataSourceRef ref) {
+MentorDataSource mentorDataSource(Ref ref) {
   return MentorDataSource();
 }
 
@@ -30,8 +30,7 @@ MentorDataSource mentorDataSource(MentorDataSourceRef ref) {
 /// Mantiene la conexión persistente del chat.
 /// Se conecta automáticamente cuando el usuario se autentica.
 @Riverpod(keepAlive: true)
-ChatWebSocketDataSource chatWebSocketDataSource(
-  ChatWebSocketDataSourceRef ref,
+ChatWebSocketDataSource chatWebSocketDataSource(Ref ref,
 ) {
   final socketService = ref.watch(socketServiceProvider);
   final dataSource = ChatWebSocketDataSource(socketService);
@@ -54,7 +53,7 @@ ChatWebSocketDataSource chatWebSocketDataSource(
 
 /// 🔌 **Estado de Conexión del Socket**
 @riverpod
-Stream<bool> socketStatus(SocketStatusRef ref) {
+Stream<bool> socketStatus(Ref ref) {
   return ref.watch(socketServiceProvider).connectionStatusStream;
 }
 
@@ -62,7 +61,7 @@ Stream<bool> socketStatus(SocketStatusRef ref) {
 ///
 /// Combina REST y WebSockets.
 @riverpod
-ChatRepository chatRepository(ChatRepositoryRef ref) {
+ChatRepository chatRepository(Ref ref) {
   return ChatRepositoryImpl(
     chatDataSource: ref.watch(chatDataSourceProvider),
     webSocketDataSource: ref.watch(chatWebSocketDataSourceProvider),
@@ -108,30 +107,24 @@ class ChatMessages extends _$ChatMessages {
       (conversation) async {
         _conversationId = conversation.id;
 
-        // 2. Listen for new messages
-        ref.listen(
-          chatRepositoryProvider.select((repo) => repo.onNewMessage),
-          (previous, next) {
-            next.listen((message) {
-              if (message.conversationId == _conversationId) {
-                // Add new message to state
-                state.whenData((messages) {
-                  state = AsyncData([...messages, message]);
-                });
-              }
-            });
-          },
-        );
+        final conversationId = conversation.id;
 
-        // 3. Join conversation
-        ref.read(chatWebSocketDataSourceProvider).joinConversation(_conversationId!);
+        // 2. Mensajes nuevos en tiempo real (sin duplicar los propios).
+        final subscription = ref.read(chatRepositoryProvider).onNewMessage.listen((message) {
+          if (message.conversationId != conversationId) return;
+          final messages = state.value;
+          if (messages == null || messages.any((m) => m.id == message.id)) return;
+          state = AsyncData([...messages, message]);
+        });
 
-        // Cleanup on dispose
+        // 3. Unirse a la sala de la conversación.
+        final socket = ref.read(chatWebSocketDataSourceProvider);
+        socket.joinConversation(conversationId);
+
         ref.onDispose(() {
+          subscription.cancel();
           _typingTimer?.cancel();
-          if (_conversationId != null) {
-            ref.read(chatWebSocketDataSourceProvider).leaveConversation(_conversationId!);
-          }
+          socket.leaveConversation(conversationId);
         });
 
         // 4. Load initial messages
@@ -242,15 +235,10 @@ class ChatMessages extends _$ChatMessages {
 class TypingIndicator extends _$TypingIndicator {
   @override
   Map<String, bool> build() {
-    // Listen for typing events
-    ref.listen(
-      chatRepositoryProvider.select((repo) => repo.onUserTyping),
-      (previous, next) {
-        next.listen((typingMap) {
-          state = {...state, ...typingMap};
-        });
-      },
-    );
+    final subscription = ref.read(chatRepositoryProvider).onUserTyping.listen((typingMap) {
+      state = {...state, ...typingMap};
+    });
+    ref.onDispose(subscription.cancel);
 
     return {};
   }

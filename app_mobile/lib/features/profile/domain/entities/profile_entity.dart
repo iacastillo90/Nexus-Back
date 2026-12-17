@@ -17,7 +17,7 @@ part 'profile_entity.freezed.dart';
 /// **Referencias:**
 /// - Backend: `src/controllers/profile.controller.js` (getProfile).
 @freezed
-class ProfileEntity with _$ProfileEntity {
+abstract class ProfileEntity with _$ProfileEntity {
   const factory ProfileEntity({
     /// ID del usuario.
     required String id,

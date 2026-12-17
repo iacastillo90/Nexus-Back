@@ -81,14 +81,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         ),
       );
     } else {
-      // Success (state is AsyncData(null))
+      // La sesión ya está abierta: el router lleva al inicio.
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Account created! Please log in.'),
+          content: Text('Account created! Check your email to verify it.'),
           backgroundColor: AppColors.successGlow,
         ),
       );
-      context.go('/auth/login');
     }
   }
 

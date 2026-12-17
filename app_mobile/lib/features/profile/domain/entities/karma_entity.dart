@@ -15,7 +15,7 @@ part 'karma_entity.freezed.dart';
 /// **Referencias:**
 /// - Backend: `src/services/karma.service.js`
 @freezed
-class KarmaEntity with _$KarmaEntity {
+abstract class KarmaEntity with _$KarmaEntity {
   const factory KarmaEntity({
     /// Puntuación total acumulada (0 - 1000+).
     required int totalScore,

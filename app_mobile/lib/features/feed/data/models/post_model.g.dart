@@ -6,30 +6,29 @@ part of 'post_model.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$PostModelImpl _$$PostModelImplFromJson(Map<String, dynamic> json) =>
-    _$PostModelImpl(
-      id: json['id'] as String,
-      userId: json['userId'] as String,
-      username: json['username'] as String?,
-      userAvatar: json['userAvatar'] as String?,
-      content: json['content'] as String,
-      mediaUrls: (json['mediaUrls'] as List<dynamic>?)
-          ?.map((e) => e as String)
-          .toList(),
-      mediaType: json['mediaType'] as String?,
-      likesCount: (json['likesCount'] as num?)?.toInt() ?? 0,
-      commentsCount: (json['commentsCount'] as num?)?.toInt() ?? 0,
-      sharesCount: (json['sharesCount'] as num?)?.toInt() ?? 0,
-      isLiked: json['isLiked'] as bool? ?? false,
-      isBookmarked: json['isBookmarked'] as bool? ?? false,
-      contentDNA: json['contentDNA'] as String?,
-      realityLayer: json['realityLayer'] as String?,
-      metadata: json['metadata'] as Map<String, dynamic>?,
-      createdAt: DateTime.parse(json['createdAt'] as String),
-      updatedAt: DateTime.parse(json['updatedAt'] as String),
-    );
+_PostModel _$PostModelFromJson(Map<String, dynamic> json) => _PostModel(
+  id: json['id'] as String,
+  userId: json['userId'] as String,
+  username: json['username'] as String?,
+  userAvatar: json['userAvatar'] as String?,
+  content: json['content'] as String,
+  mediaUrls: (json['mediaUrls'] as List<dynamic>?)
+      ?.map((e) => e as String)
+      .toList(),
+  mediaType: json['mediaType'] as String?,
+  likesCount: (json['likesCount'] as num?)?.toInt() ?? 0,
+  commentsCount: (json['commentsCount'] as num?)?.toInt() ?? 0,
+  sharesCount: (json['sharesCount'] as num?)?.toInt() ?? 0,
+  isLiked: json['isLiked'] as bool? ?? false,
+  isBookmarked: json['isBookmarked'] as bool? ?? false,
+  contentDNA: json['contentDNA'] as String?,
+  realityLayer: json['realityLayer'] as String?,
+  metadata: json['metadata'] as Map<String, dynamic>?,
+  createdAt: DateTime.parse(json['createdAt'] as String),
+  updatedAt: DateTime.parse(json['updatedAt'] as String),
+);
 
-Map<String, dynamic> _$$PostModelImplToJson(_$PostModelImpl instance) =>
+Map<String, dynamic> _$PostModelToJson(_PostModel instance) =>
     <String, dynamic>{
       'id': instance.id,
       'userId': instance.userId,

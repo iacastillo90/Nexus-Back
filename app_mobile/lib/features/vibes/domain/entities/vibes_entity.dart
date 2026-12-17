@@ -16,7 +16,7 @@ part 'vibes_entity.freezed.dart';
 /// **Referencias:**
 /// - Servicio: `lib/core/services/local_ai_service.dart`
 @freezed
-class VibesEntity with _$VibesEntity {
+abstract class VibesEntity with _$VibesEntity {
   const factory VibesEntity({
     /// ID del usuario analizado.
     required String userId,

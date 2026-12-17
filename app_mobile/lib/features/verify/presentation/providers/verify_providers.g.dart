@@ -6,233 +6,266 @@ part of 'verify_providers.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$verifyDataSourceHash() => r'5bad5e92a276c4494fb445319cadc483aa6a4e86';
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, type=warning
+/// Verify datasource provider
+
+@ProviderFor(verifyDataSource)
+final verifyDataSourceProvider = VerifyDataSourceProvider._();
 
 /// Verify datasource provider
-///
-/// Copied from [verifyDataSource].
-@ProviderFor(verifyDataSource)
-final verifyDataSourceProvider = AutoDisposeProvider<VerifyDataSource>.internal(
-  verifyDataSource,
-  name: r'verifyDataSourceProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$verifyDataSourceHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
 
-typedef VerifyDataSourceRef = AutoDisposeProviderRef<VerifyDataSource>;
-String _$verifyRepositoryHash() => r'6659d5d4cc92389d1ec5c7f27d5e73b9e59267cf';
+final class VerifyDataSourceProvider
+    extends
+        $FunctionalProvider<
+          VerifyDataSource,
+          VerifyDataSource,
+          VerifyDataSource
+        >
+    with $Provider<VerifyDataSource> {
+  /// Verify datasource provider
+  VerifyDataSourceProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'verifyDataSourceProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$verifyDataSourceHash();
+
+  @$internal
+  @override
+  $ProviderElement<VerifyDataSource> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  VerifyDataSource create(Ref ref) {
+    return verifyDataSource(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(VerifyDataSource value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<VerifyDataSource>(value),
+    );
+  }
+}
+
+String _$verifyDataSourceHash() => r'53c8be900ccdcd2e2130ae4311b1d8a0656b72be';
 
 /// Verify repository provider
-///
-/// Copied from [verifyRepository].
-@ProviderFor(verifyRepository)
-final verifyRepositoryProvider = AutoDisposeProvider<VerifyRepository>.internal(
-  verifyRepository,
-  name: r'verifyRepositoryProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$verifyRepositoryHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
 
-typedef VerifyRepositoryRef = AutoDisposeProviderRef<VerifyRepository>;
+@ProviderFor(verifyRepository)
+final verifyRepositoryProvider = VerifyRepositoryProvider._();
+
+/// Verify repository provider
+
+final class VerifyRepositoryProvider
+    extends
+        $FunctionalProvider<
+          VerifyRepository,
+          VerifyRepository,
+          VerifyRepository
+        >
+    with $Provider<VerifyRepository> {
+  /// Verify repository provider
+  VerifyRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'verifyRepositoryProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$verifyRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<VerifyRepository> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  VerifyRepository create(Ref ref) {
+    return verifyRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(VerifyRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<VerifyRepository>(value),
+    );
+  }
+}
+
+String _$verifyRepositoryHash() => r'8834773c83136a2a645dfb54108695c9d5a1bac3';
+
+/// Verification result provider
+
+@ProviderFor(VerificationResult)
+final verificationResultProvider = VerificationResultProvider._();
+
+/// Verification result provider
+final class VerificationResultProvider
+    extends
+        $AsyncNotifierProvider<VerificationResult, VerificationResultEntity?> {
+  /// Verification result provider
+  VerificationResultProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'verificationResultProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$verificationResultHash();
+
+  @$internal
+  @override
+  VerificationResult create() => VerificationResult();
+}
+
 String _$verificationResultHash() =>
     r'd4bc4bb4d2df133760a63a1b87cf25d54f235a17';
 
 /// Verification result provider
-///
-/// Copied from [VerificationResult].
-@ProviderFor(VerificationResult)
-final verificationResultProvider = AutoDisposeAsyncNotifierProvider<
-    VerificationResult, VerificationResultEntity?>.internal(
-  VerificationResult.new,
-  name: r'verificationResultProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$verificationResultHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
 
-typedef _$VerificationResult
-    = AutoDisposeAsyncNotifier<VerificationResultEntity?>;
-String _$contentDNAHash() => r'd6d72918789b8a05845bd81e51e52fa778975e21';
-
-/// Copied from Dart SDK
-class _SystemHash {
-  _SystemHash._();
-
-  static int combine(int hash, int value) {
-    // ignore: parameter_assignments
-    hash = 0x1fffffff & (hash + value);
-    // ignore: parameter_assignments
-    hash = 0x1fffffff & (hash + ((0x0007ffff & hash) << 10));
-    return hash ^ (hash >> 6);
+abstract class _$VerificationResult
+    extends $AsyncNotifier<VerificationResultEntity?> {
+  FutureOr<VerificationResultEntity?> build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref =
+        this.ref
+            as $Ref<
+              AsyncValue<VerificationResultEntity?>,
+              VerificationResultEntity?
+            >;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<
+                AsyncValue<VerificationResultEntity?>,
+                VerificationResultEntity?
+              >,
+              AsyncValue<VerificationResultEntity?>,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
   }
-
-  static int finish(int hash) {
-    // ignore: parameter_assignments
-    hash = 0x1fffffff & (hash + ((0x03ffffff & hash) << 3));
-    // ignore: parameter_assignments
-    hash = hash ^ (hash >> 11);
-    return 0x1fffffff & (hash + ((0x00003fff & hash) << 15));
-  }
-}
-
-abstract class _$ContentDNA extends BuildlessAutoDisposeAsyncNotifier<String?> {
-  late final String contentId;
-
-  FutureOr<String?> build(
-    String contentId,
-  );
 }
 
 /// Content DNA provider
-///
-/// Copied from [ContentDNA].
+
 @ProviderFor(ContentDNA)
-const contentDNAProvider = ContentDNAFamily();
+final contentDNAProvider = ContentDNAFamily._();
 
 /// Content DNA provider
-///
-/// Copied from [ContentDNA].
-class ContentDNAFamily extends Family<AsyncValue<String?>> {
+final class ContentDNAProvider
+    extends $AsyncNotifierProvider<ContentDNA, String?> {
   /// Content DNA provider
-  ///
-  /// Copied from [ContentDNA].
-  const ContentDNAFamily();
+  ContentDNAProvider._({
+    required ContentDNAFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'contentDNAProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
 
-  /// Content DNA provider
-  ///
-  /// Copied from [ContentDNA].
-  ContentDNAProvider call(
-    String contentId,
-  ) {
-    return ContentDNAProvider(
-      contentId,
-    );
+  @override
+  String debugGetCreateSourceHash() => _$contentDNAHash();
+
+  @override
+  String toString() {
+    return r'contentDNAProvider'
+        ''
+        '($argument)';
   }
 
+  @$internal
   @override
-  ContentDNAProvider getProviderOverride(
-    covariant ContentDNAProvider provider,
-  ) {
-    return call(
-      provider.contentId,
-    );
-  }
-
-  static const Iterable<ProviderOrFamily>? _dependencies = null;
-
-  @override
-  Iterable<ProviderOrFamily>? get dependencies => _dependencies;
-
-  static const Iterable<ProviderOrFamily>? _allTransitiveDependencies = null;
-
-  @override
-  Iterable<ProviderOrFamily>? get allTransitiveDependencies =>
-      _allTransitiveDependencies;
-
-  @override
-  String? get name => r'contentDNAProvider';
-}
-
-/// Content DNA provider
-///
-/// Copied from [ContentDNA].
-class ContentDNAProvider
-    extends AutoDisposeAsyncNotifierProviderImpl<ContentDNA, String?> {
-  /// Content DNA provider
-  ///
-  /// Copied from [ContentDNA].
-  ContentDNAProvider(
-    String contentId,
-  ) : this._internal(
-          () => ContentDNA()..contentId = contentId,
-          from: contentDNAProvider,
-          name: r'contentDNAProvider',
-          debugGetCreateSourceHash:
-              const bool.fromEnvironment('dart.vm.product')
-                  ? null
-                  : _$contentDNAHash,
-          dependencies: ContentDNAFamily._dependencies,
-          allTransitiveDependencies:
-              ContentDNAFamily._allTransitiveDependencies,
-          contentId: contentId,
-        );
-
-  ContentDNAProvider._internal(
-    super._createNotifier, {
-    required super.name,
-    required super.dependencies,
-    required super.allTransitiveDependencies,
-    required super.debugGetCreateSourceHash,
-    required super.from,
-    required this.contentId,
-  }) : super.internal();
-
-  final String contentId;
-
-  @override
-  FutureOr<String?> runNotifierBuild(
-    covariant ContentDNA notifier,
-  ) {
-    return notifier.build(
-      contentId,
-    );
-  }
-
-  @override
-  Override overrideWith(ContentDNA Function() create) {
-    return ProviderOverride(
-      origin: this,
-      override: ContentDNAProvider._internal(
-        () => create()..contentId = contentId,
-        from: from,
-        name: null,
-        dependencies: null,
-        allTransitiveDependencies: null,
-        debugGetCreateSourceHash: null,
-        contentId: contentId,
-      ),
-    );
-  }
-
-  @override
-  AutoDisposeAsyncNotifierProviderElement<ContentDNA, String?> createElement() {
-    return _ContentDNAProviderElement(this);
-  }
+  ContentDNA create() => ContentDNA();
 
   @override
   bool operator ==(Object other) {
-    return other is ContentDNAProvider && other.contentId == contentId;
+    return other is ContentDNAProvider && other.argument == argument;
   }
 
   @override
   int get hashCode {
-    var hash = _SystemHash.combine(0, runtimeType.hashCode);
-    hash = _SystemHash.combine(hash, contentId.hashCode);
-
-    return _SystemHash.finish(hash);
+    return argument.hashCode;
   }
 }
 
-mixin ContentDNARef on AutoDisposeAsyncNotifierProviderRef<String?> {
-  /// The parameter `contentId` of this provider.
-  String get contentId;
-}
+String _$contentDNAHash() => r'd6d72918789b8a05845bd81e51e52fa778975e21';
 
-class _ContentDNAProviderElement
-    extends AutoDisposeAsyncNotifierProviderElement<ContentDNA, String?>
-    with ContentDNARef {
-  _ContentDNAProviderElement(super.provider);
+/// Content DNA provider
+
+final class ContentDNAFamily extends $Family
+    with
+        $ClassFamilyOverride<
+          ContentDNA,
+          AsyncValue<String?>,
+          String?,
+          FutureOr<String?>,
+          String
+        > {
+  ContentDNAFamily._()
+    : super(
+        retry: null,
+        name: r'contentDNAProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Content DNA provider
+
+  ContentDNAProvider call(String contentId) =>
+      ContentDNAProvider._(argument: contentId, from: this);
 
   @override
-  String get contentId => (origin as ContentDNAProvider).contentId;
+  String toString() => r'contentDNAProvider';
 }
-// ignore_for_file: type=lint
-// ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member
+
+/// Content DNA provider
+
+abstract class _$ContentDNA extends $AsyncNotifier<String?> {
+  late final _$args = ref.$arg as String;
+  String get contentId => _$args;
+
+  FutureOr<String?> build(String contentId);
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<AsyncValue<String?>, String?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<AsyncValue<String?>, String?>,
+              AsyncValue<String?>,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, () => build(_$args));
+  }
+}

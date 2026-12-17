@@ -6,19 +6,18 @@ part of 'badge_model.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$BadgeModelImpl _$$BadgeModelImplFromJson(Map<String, dynamic> json) =>
-    _$BadgeModelImpl(
-      id: json['id'] as String,
-      name: json['name'] as String,
-      description: json['description'] as String,
-      iconUrl: json['iconUrl'] as String,
-      category: json['category'] as String,
-      earnedAt: DateTime.parse(json['earnedAt'] as String),
-      level: (json['level'] as num?)?.toInt(),
-      isRare: json['isRare'] as bool?,
-    );
+_BadgeModel _$BadgeModelFromJson(Map<String, dynamic> json) => _BadgeModel(
+  id: json['id'] as String,
+  name: json['name'] as String,
+  description: json['description'] as String,
+  iconUrl: json['iconUrl'] as String,
+  category: json['category'] as String,
+  earnedAt: DateTime.parse(json['earnedAt'] as String),
+  level: (json['level'] as num?)?.toInt(),
+  isRare: json['isRare'] as bool?,
+);
 
-Map<String, dynamic> _$$BadgeModelImplToJson(_$BadgeModelImpl instance) =>
+Map<String, dynamic> _$BadgeModelToJson(_BadgeModel instance) =>
     <String, dynamic>{
       'id': instance.id,
       'name': instance.name,

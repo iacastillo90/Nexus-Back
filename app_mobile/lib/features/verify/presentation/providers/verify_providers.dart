@@ -9,13 +9,13 @@ part 'verify_providers.g.dart';
 
 /// Verify datasource provider
 @riverpod
-VerifyDataSource verifyDataSource(VerifyDataSourceRef ref) {
+VerifyDataSource verifyDataSource(Ref ref) {
   return VerifyDataSource(ref.watch(networkDioProvider));
 }
 
 /// Verify repository provider
 @riverpod
-VerifyRepository verifyRepository(VerifyRepositoryRef ref) {
+VerifyRepository verifyRepository(Ref ref) {
   return VerifyRepositoryImpl(
     dataSource: ref.watch(verifyDataSourceProvider),
   );

@@ -13,25 +13,25 @@ part 'layer_providers.g.dart';
 
 /// Layer datasource provider
 @riverpod
-LayerDataSource layerDataSource(LayerDataSourceRef ref) {
+LayerDataSource layerDataSource(Ref ref) {
   return LayerDataSource();
 }
 
 /// Geo post datasource provider
 @riverpod
-GeoPostDataSource geoPostDataSource(GeoPostDataSourceRef ref) {
+GeoPostDataSource geoPostDataSource(Ref ref) {
   return GeoPostDataSource(ref.watch(networkDioProvider));
 }
 
 /// Location datasource provider
 @riverpod
-LocationDataSource locationDataSource(LocationDataSourceRef ref) {
+LocationDataSource locationDataSource(Ref ref) {
   return LocationDataSource();
 }
 
 /// Layer repository provider
 @riverpod
-LayerRepository layerRepository(LayerRepositoryRef ref) {
+LayerRepository layerRepository(Ref ref) {
   return LayerRepositoryImpl(
     layerDataSource: ref.watch(layerDataSourceProvider),
     geoPostDataSource: ref.watch(geoPostDataSourceProvider),

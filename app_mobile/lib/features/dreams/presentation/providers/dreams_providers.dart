@@ -10,13 +10,13 @@ part 'dreams_providers.g.dart';
 
 /// Dreams datasource provider
 @riverpod
-DreamsDataSource dreamsDataSource(DreamsDataSourceRef ref) {
+DreamsDataSource dreamsDataSource(Ref ref) {
   return DreamsDataSource(ref.watch(networkDioProvider));
 }
 
 /// Dreams repository provider
 @riverpod
-DreamsRepository dreamsRepository(DreamsRepositoryRef ref) {
+DreamsRepository dreamsRepository(Ref ref) {
   return DreamsRepositoryImpl(
     dataSource: ref.watch(dreamsDataSourceProvider),
   );

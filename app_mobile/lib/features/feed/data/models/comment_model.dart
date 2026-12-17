@@ -15,7 +15,7 @@ part 'comment_model.g.dart';
 /// **Referencias:**
 /// - Backend: `src/models/comment.model.js`
 @freezed
-class CommentModel with _$CommentModel {
+abstract class CommentModel with _$CommentModel {
   const factory CommentModel({
     /// ID único del comentario.
     required String id,

@@ -12,7 +12,7 @@ part 'media_entity.freezed.dart';
 /// - Proveer metadatos técnicos (dimensiones, duración, tamaño).
 /// - Facilitar la renderización en la UI (thumbnails).
 @freezed
-class MediaEntity with _$MediaEntity {
+abstract class MediaEntity with _$MediaEntity {
   const factory MediaEntity({
     /// URL pública del archivo (CDN o S3).
     required String url,

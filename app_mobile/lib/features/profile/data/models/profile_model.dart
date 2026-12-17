@@ -8,7 +8,7 @@ part 'profile_model.g.dart';
 
 /// Profile model for JSON serialization
 @freezed
-class ProfileModel with _$ProfileModel {
+abstract class ProfileModel with _$ProfileModel {
   const factory ProfileModel({
     required String id,
     required String username,

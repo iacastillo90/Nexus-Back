@@ -11,7 +11,7 @@ part 'dream_contribution_entity.freezed.dart';
 /// - Mantener el orden secuencial de la narrativa.
 /// - Vincular al autor con el sueño padre.
 @freezed
-class DreamContributionEntity with _$DreamContributionEntity {
+abstract class DreamContributionEntity with _$DreamContributionEntity {
   const factory DreamContributionEntity({
     /// ID único de la contribución.
     required String id,

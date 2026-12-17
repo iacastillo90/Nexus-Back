@@ -1,52 +1,64 @@
-import 'package:freerasp/freerasp.dart';
-import 'package:flutter/foundation.dart';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
+import 'package:freerasp/freerasp.dart';
+
+import '../config/app_config.dart';
+
+/// Protección en tiempo de ejecución (FreeRASP).
+///
+/// Solo cierra la app ante amenazas graves en la versión publicada: la app
+/// modificada o con código inyectado. El resto (sin código de bloqueo, root,
+/// emulador, tienda no oficial) se registra sin bloquear al usuario.
 class FreeRaspService {
+  const FreeRaspService._();
+
   static void initialize() {
-    // Configuration for FreeRASP
-    final config = TalsecConfig(
-      androidConfig: AndroidConfig(
-        packageName: 'com.nexus.app',
-        signingCertHashes: ['YOUR_BASE64_ENCODED_CERT_HASH'],
-        supportedAlternativeStores: ['com.sec.android.app.samsungapps'],
-      ),
-      iosConfig: IOSConfig(
-        bundleIds: ['com.nexus.app'],
-        teamId: 'YOUR_TEAM_ID',
-      ),
-      watcherMail: 'security@nexus.app',
-      isProd: kReleaseMode,
-    );
+    // Sin la huella del certificado de firma la comprobación de integridad
+    // fallaría siempre, así que no se activa.
+    if (AppConfig.signingCertHash.isEmpty) {
+      debugPrint('FreeRASP desactivado: falta SIGNING_CERT_HASH');
+      return;
+    }
 
-    // Setting up callbacks for threat detection
-    final callback = ThreatCallback(
-      onAppIntegrity: () => _handleThreat('App Integrity compromised'),
-      onObfuscationIssues: () => _handleThreat('Obfuscation issues detected'),
-      onDebug: () => _handleThreat('Debugging detected'),
-      onDeviceBinding: () => _handleThreat('Device binding failed'),
-      onDeviceID: () => _handleThreat('Device ID cloned'),
-      onHooks: () => _handleThreat('Hooks detected'),
-      onPasscode: () => _handleThreat('No passcode set'),
-      onPrivilegedAccess: () => _handleThreat('Privileged access (Root/Jailbreak) detected'),
-      onSecureHardwareNotAvailable: () => _handleThreat('Secure hardware not available'),
-      onSimulator: () => _handleThreat('Simulator detected'),
-      onUnofficialStore: () => _handleThreat('Unofficial store detected'),
-    );
+    try {
+      final config = TalsecConfig(
+        androidConfig: AndroidConfig(
+          packageName: AppConfig.appId,
+          certificateHashes: [AppConfig.signingCertHash],
+        ),
+        iosConfig: AppConfig.appleTeamId.isEmpty
+            ? null
+            : IOSConfig(appBundleIds: [AppConfig.appId], appTeamId: AppConfig.appleTeamId),
+        watcherMail: AppConfig.securityEmail,
+        isProd: kReleaseMode,
+      );
 
-    // Initialize Talsec
-    Talsec.instance.start(config);
-    Talsec.instance.attachListener(callback);
+      final callback = ThreatCallback(
+        onAppIntegrity: () => _block('integridad de la app'),
+        onHooks: () => _block('código inyectado'),
+        onObfuscationIssues: () => _log('ofuscación'),
+        onDebug: () => _log('depurador'),
+        onDeviceBinding: () => _log('vínculo del dispositivo'),
+        onDeviceID: () => _log('id de dispositivo'),
+        onPasscode: () => _log('sin código de bloqueo'),
+        onPrivilegedAccess: () => _log('root o jailbreak'),
+        onSecureHardwareNotAvailable: () => _log('sin hardware seguro'),
+        onSimulator: () => _log('emulador'),
+        onUnofficialStore: () => _log('tienda no oficial'),
+      );
+
+      Talsec.instance.attachListener(callback);
+      Talsec.instance.start(config);
+    } catch (e) {
+      debugPrint('FreeRASP no pudo iniciar: $e');
+    }
   }
 
-  static void _handleThreat(String threatMessage) {
-    debugPrint('🚨 [FreeRASP] Threat Detected: $threatMessage');
-    
-    if (kReleaseMode) {
-      // In production, we force exit the app on critical threats
-      // Note: Exit app might not be recommended on iOS due to Apple guidelines,
-      // but typically we can navigate to a "Blocked" screen.
-      exit(0);
-    }
+  static void _log(String threat) => debugPrint('[FreeRASP] $threat');
+
+  static void _block(String threat) {
+    _log(threat);
+    if (kReleaseMode) exit(0);
   }
 }

@@ -14,7 +14,7 @@ part 'comment_entity.freezed.dart';
 /// **Referencias:**
 /// - Backend: `src/models/comment.model.js`
 @freezed
-class CommentEntity with _$CommentEntity {
+abstract class CommentEntity with _$CommentEntity {
   const factory CommentEntity({
     /// ID único del comentario (UUID v4).
     required String id,

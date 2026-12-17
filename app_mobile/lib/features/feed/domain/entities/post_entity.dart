@@ -17,7 +17,7 @@ part 'post_entity.freezed.dart';
 /// - Backend: `src/models/post.model.js`
 /// - Base de Datos Local: `lib/core/local/schemas/post_schema.dart`
 @freezed
-class PostEntity with _$PostEntity {
+abstract class PostEntity with _$PostEntity {
   const factory PostEntity({
     /// ID único de la publicación (UUID v4).
     required String id,

@@ -13,19 +13,19 @@ part 'content_providers.g.dart';
 
 /// Media upload datasource provider
 @riverpod
-MediaUploadDataSource mediaUploadDataSource(MediaUploadDataSourceRef ref) {
+MediaUploadDataSource mediaUploadDataSource(Ref ref) {
   return MediaUploadDataSource(ref.watch(networkDioProvider));
 }
 
 /// Post creation datasource provider
 @riverpod
-PostCreationDataSource postCreationDataSource(PostCreationDataSourceRef ref) {
+PostCreationDataSource postCreationDataSource(Ref ref) {
   return PostCreationDataSource(ref.watch(networkDioProvider));
 }
 
 /// Content repository provider
 @riverpod
-ContentRepository contentRepository(ContentRepositoryRef ref) {
+ContentRepository contentRepository(Ref ref) {
   return ContentRepositoryImpl(
     mediaUploadDataSource: ref.watch(mediaUploadDataSourceProvider),
     postCreationDataSource: ref.watch(postCreationDataSourceProvider),

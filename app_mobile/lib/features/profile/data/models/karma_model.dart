@@ -6,7 +6,7 @@ part 'karma_model.g.dart';
 
 /// Karma model for JSON serialization
 @freezed
-class KarmaModel with _$KarmaModel {
+abstract class KarmaModel with _$KarmaModel {
   const factory KarmaModel({
     required int totalScore,
     required int authenticityScore,

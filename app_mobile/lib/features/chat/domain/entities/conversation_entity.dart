@@ -15,7 +15,7 @@ part 'conversation_entity.freezed.dart';
 /// **Referencias:**
 /// - Backend: `src/models/conversation.model.js`
 @freezed
-class ConversationEntity with _$ConversationEntity {
+abstract class ConversationEntity with _$ConversationEntity {
   const factory ConversationEntity({
     /// ID único de la conversación (UUID v4).
     required String id,

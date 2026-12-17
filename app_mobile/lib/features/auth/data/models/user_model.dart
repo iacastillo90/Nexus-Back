@@ -15,7 +15,7 @@ part 'user_model.g.dart';
 /// **Referencias:**
 /// - Backend: `src/models/user.model.js`
 @freezed
-class UserModel with _$UserModel {
+abstract class UserModel with _$UserModel {
   const factory UserModel({
     /// ID único (UUID).
     required String id,
@@ -33,13 +33,13 @@ class UserModel with _$UserModel {
     String? lastName,
 
     /// Si la cuenta está activa.
-    required bool isActive,
+    @Default(true) bool isActive,
 
     /// Si el email/identidad está verificada.
-    required bool isVerified,
+    @Default(false) bool isVerified,
 
     /// Si tiene activado el asistente Echo.
-    required bool echoEnabled,
+    @Default(false) bool echoEnabled,
 
     /// Plan de suscripción ('free', 'premium').
     @Default('free') String echoPlan,
@@ -47,11 +47,20 @@ class UserModel with _$UserModel {
     /// Configuración del gemelo digital.
     Map<String, dynamic>? echoConfig,
 
+    /// Foto de perfil.
+    String? avatarUrl,
+
+    /// Rol ('user' o 'admin').
+    @Default('user') String role,
+
+    /// Puntos de karma.
+    @Default(0) int karmaPoints,
+
     /// Fecha de creación.
     required DateTime createdAt,
 
     /// Fecha de última actualización.
-    required DateTime updatedAt,
+    DateTime? updatedAt,
   }) = _UserModel;
 
   const UserModel._();
@@ -73,6 +82,9 @@ class UserModel with _$UserModel {
       echoEnabled: echoEnabled,
       echoPlan: echoPlan,
       echoConfig: echoConfig,
+      avatarUrl: avatarUrl,
+      role: role,
+      karmaPoints: karmaPoints,
       createdAt: createdAt,
       updatedAt: updatedAt,
     );
@@ -91,6 +103,9 @@ class UserModel with _$UserModel {
       echoEnabled: entity.echoEnabled,
       echoPlan: entity.echoPlan,
       echoConfig: entity.echoConfig,
+      avatarUrl: entity.avatarUrl,
+      role: entity.role,
+      karmaPoints: entity.karmaPoints,
       createdAt: entity.createdAt,
       updatedAt: entity.updatedAt,
     );

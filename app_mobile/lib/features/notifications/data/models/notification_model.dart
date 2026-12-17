@@ -6,7 +6,7 @@ part 'notification_model.g.dart';
 
 /// Notification model for JSON serialization
 @freezed
-class NotificationModel with _$NotificationModel {
+abstract class NotificationModel with _$NotificationModel {
   const factory NotificationModel({
     required String id,
     required String userId,

@@ -24,7 +24,7 @@ enum NotificationType {
 /// **Referencias:**
 /// - Backend: `src/models/notification.model.js`
 @freezed
-class NotificationEntity with _$NotificationEntity {
+abstract class NotificationEntity with _$NotificationEntity {
   const factory NotificationEntity({
     /// ID único de la notificación.
     required String id,

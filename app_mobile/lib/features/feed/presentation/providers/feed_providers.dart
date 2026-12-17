@@ -1,7 +1,7 @@
 import 'package:nexus_mobile/core/network/dio_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
-import '../../../../core/services/offline_service.dart';
+import '../../../../core/storage/cache_service.dart';
 import '../../data/datasources/feed_remote_datasource.dart';
 import '../../data/repositories/feed_repository_impl.dart';
 import '../../domain/repositories/feed_repository.dart';
@@ -12,7 +12,7 @@ part 'feed_providers.g.dart';
 
 /// ☁️ **Proveedor de DataSource Remoto (Feed)**
 @riverpod
-FeedRemoteDataSource feedRemoteDataSource(FeedRemoteDataSourceRef ref) {
+FeedRemoteDataSource feedRemoteDataSource(Ref ref) {
   return FeedRemoteDataSource(ref.watch(networkDioProvider));
 }
 
@@ -20,10 +20,10 @@ FeedRemoteDataSource feedRemoteDataSource(FeedRemoteDataSourceRef ref) {
 ///
 /// Inyecta la estrategia Offline-First (Remote + Local DB).
 @riverpod
-FeedRepository feedRepository(FeedRepositoryRef ref) {
+FeedRepository feedRepository(Ref ref) {
   return FeedRepositoryImpl(
     remoteDataSource: ref.watch(feedRemoteDataSourceProvider),
-    offlineService: ref.watch(offlineServiceProvider),
+    cache: ref.watch(cacheServiceProvider),
   );
 }
 

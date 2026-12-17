@@ -6,7 +6,7 @@ part 'dream_model.g.dart';
 
 /// Dream model for JSON serialization
 @freezed
-class DreamModel with _$DreamModel {
+abstract class DreamModel with _$DreamModel {
   const factory DreamModel({
     required String id,
     required String title,

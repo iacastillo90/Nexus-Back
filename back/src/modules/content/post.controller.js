@@ -76,6 +76,7 @@ function toGeo(p, distance) {
         likeCount: p.likesCount,
         commentCount: p.commentsCount,
         isLiked: p.isLiked,
+        contentDNA: p.contentDNA || null,
         distance: distance !== undefined ? Math.round(Number(distance)) : null,
     };
 }

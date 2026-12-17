@@ -6,7 +6,7 @@ part 'geo_post_model.g.dart';
 
 /// Geo post model for JSON serialization
 @freezed
-class GeoPostModel with _$GeoPostModel {
+abstract class GeoPostModel with _$GeoPostModel {
   const factory GeoPostModel({
     required String id,
     required String authorId,
@@ -18,6 +18,9 @@ class GeoPostModel with _$GeoPostModel {
     required double latitude,
     required double longitude,
     String? locationName,
+
+    /// Huella de autenticidad del contenido, si fue verificado.
+    String? contentDNA,
     required DateTime createdAt,
     @Default(0) int likeCount,
     @Default(0) int commentCount,
@@ -44,6 +47,7 @@ class GeoPostModel with _$GeoPostModel {
       latitude: latitude,
       longitude: longitude,
       locationName: locationName,
+      contentDNA: contentDNA,
       createdAt: createdAt,
       likeCount: likeCount,
       commentCount: commentCount,

@@ -24,7 +24,7 @@ enum VerificationStatus {
 /// **Referencias:**
 /// - Backend: `src/services/verification.service.js`
 @freezed
-class VerificationResultEntity with _$VerificationResultEntity {
+abstract class VerificationResultEntity with _$VerificationResultEntity {
   const factory VerificationResultEntity({
     /// ID del contenido analizado.
     required String contentId,

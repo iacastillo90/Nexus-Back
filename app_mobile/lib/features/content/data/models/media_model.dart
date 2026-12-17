@@ -6,7 +6,7 @@ part 'media_model.g.dart';
 
 /// Media model for JSON serialization
 @freezed
-class MediaModel with _$MediaModel {
+abstract class MediaModel with _$MediaModel {
   const factory MediaModel({
     required String url,
     required String type,

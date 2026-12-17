@@ -1,6 +1,6 @@
-// coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
-// ignore_for_file: type=lint
+// coverage:ignore-file
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'create_post_request.dart';
@@ -9,305 +9,308 @@ part of 'create_post_request.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format off
 T _$identity<T>(T value) => value;
-
-final _privateConstructorUsedError = UnsupportedError(
-    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
-
 /// @nodoc
 mixin _$CreatePostRequest {
-  String get content => throw _privateConstructorUsedError;
-  List<String>? get mediaUrls => throw _privateConstructorUsedError;
-  String? get mediaType => throw _privateConstructorUsedError;
-  String? get realityLayer =>
-      throw _privateConstructorUsedError; // 'physical', 'digital', 'hybrid'
-  double? get latitude => throw _privateConstructorUsedError;
-  double? get longitude => throw _privateConstructorUsedError;
-  String? get locationName => throw _privateConstructorUsedError;
-  Map<String, dynamic>? get metadata => throw _privateConstructorUsedError;
 
-  @JsonKey(ignore: true)
-  $CreatePostRequestCopyWith<CreatePostRequest> get copyWith =>
-      throw _privateConstructorUsedError;
+ String get content; List<String>? get mediaUrls; String? get mediaType; String? get realityLayer; double? get latitude; double? get longitude; String? get locationName; Map<String, dynamic>? get metadata;
+/// Create a copy of CreatePostRequest
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$CreatePostRequestCopyWith<CreatePostRequest> get copyWith => _$CreatePostRequestCopyWithImpl<CreatePostRequest>(this as CreatePostRequest, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as CreatePostRequest;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CreatePostRequest&&(identical(other.content, _this.content) || other.content == _this.content)&&const DeepCollectionEquality().equals(other.mediaUrls, _this.mediaUrls)&&(identical(other.mediaType, _this.mediaType) || other.mediaType == _this.mediaType)&&(identical(other.realityLayer, _this.realityLayer) || other.realityLayer == _this.realityLayer)&&(identical(other.latitude, _this.latitude) || other.latitude == _this.latitude)&&(identical(other.longitude, _this.longitude) || other.longitude == _this.longitude)&&(identical(other.locationName, _this.locationName) || other.locationName == _this.locationName)&&const DeepCollectionEquality().equals(other.metadata, _this.metadata));
+}
+
+
+@override
+int get hashCode {
+  final _this = this as CreatePostRequest;
+  return Object.hash(runtimeType,_this.content,const DeepCollectionEquality().hash(_this.mediaUrls),_this.mediaType,_this.realityLayer,_this.latitude,_this.longitude,_this.locationName,const DeepCollectionEquality().hash(_this.metadata));
+}
+
+@override
+String toString() {
+  final _this = this as CreatePostRequest;
+  return 'CreatePostRequest(content: ${_this.content}, mediaUrls: ${_this.mediaUrls}, mediaType: ${_this.mediaType}, realityLayer: ${_this.realityLayer}, latitude: ${_this.latitude}, longitude: ${_this.longitude}, locationName: ${_this.locationName}, metadata: ${_this.metadata})';
+}
+
+
 }
 
 /// @nodoc
-abstract class $CreatePostRequestCopyWith<$Res> {
-  factory $CreatePostRequestCopyWith(
-          CreatePostRequest value, $Res Function(CreatePostRequest) then) =
-      _$CreatePostRequestCopyWithImpl<$Res, CreatePostRequest>;
-  @useResult
-  $Res call(
-      {String content,
-      List<String>? mediaUrls,
-      String? mediaType,
-      String? realityLayer,
-      double? latitude,
-      double? longitude,
-      String? locationName,
-      Map<String, dynamic>? metadata});
-}
+abstract mixin class $CreatePostRequestCopyWith<$Res>  {
+  factory $CreatePostRequestCopyWith(CreatePostRequest value, $Res Function(CreatePostRequest) _then) = _$CreatePostRequestCopyWithImpl;
+@useResult
+$Res call({
+ String content, List<String>? mediaUrls, String? mediaType, String? realityLayer, double? latitude, double? longitude, String? locationName, Map<String, dynamic>? metadata
+});
 
+
+
+
+}
 /// @nodoc
-class _$CreatePostRequestCopyWithImpl<$Res, $Val extends CreatePostRequest>
+class _$CreatePostRequestCopyWithImpl<$Res>
     implements $CreatePostRequestCopyWith<$Res> {
-  _$CreatePostRequestCopyWithImpl(this._value, this._then);
+  _$CreatePostRequestCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final CreatePostRequest _self;
+  final $Res Function(CreatePostRequest) _then;
 
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? content = null,
-    Object? mediaUrls = freezed,
-    Object? mediaType = freezed,
-    Object? realityLayer = freezed,
-    Object? latitude = freezed,
-    Object? longitude = freezed,
-    Object? locationName = freezed,
-    Object? metadata = freezed,
-  }) {
-    return _then(_value.copyWith(
-      content: null == content
-          ? _value.content
-          : content // ignore: cast_nullable_to_non_nullable
-              as String,
-      mediaUrls: freezed == mediaUrls
-          ? _value.mediaUrls
-          : mediaUrls // ignore: cast_nullable_to_non_nullable
-              as List<String>?,
-      mediaType: freezed == mediaType
-          ? _value.mediaType
-          : mediaType // ignore: cast_nullable_to_non_nullable
-              as String?,
-      realityLayer: freezed == realityLayer
-          ? _value.realityLayer
-          : realityLayer // ignore: cast_nullable_to_non_nullable
-              as String?,
-      latitude: freezed == latitude
-          ? _value.latitude
-          : latitude // ignore: cast_nullable_to_non_nullable
-              as double?,
-      longitude: freezed == longitude
-          ? _value.longitude
-          : longitude // ignore: cast_nullable_to_non_nullable
-              as double?,
-      locationName: freezed == locationName
-          ? _value.locationName
-          : locationName // ignore: cast_nullable_to_non_nullable
-              as String?,
-      metadata: freezed == metadata
-          ? _value.metadata
-          : metadata // ignore: cast_nullable_to_non_nullable
-              as Map<String, dynamic>?,
-    ) as $Val);
-  }
+/// Create a copy of CreatePostRequest
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? content = null,Object? mediaUrls = freezed,Object? mediaType = freezed,Object? realityLayer = freezed,Object? latitude = freezed,Object? longitude = freezed,Object? locationName = freezed,Object? metadata = freezed,}) {
+  return _then(CreatePostRequest(
+content: null == content ? _self.content : content // ignore: cast_nullable_to_non_nullable
+as String,mediaUrls: freezed == mediaUrls ? _self.mediaUrls : mediaUrls // ignore: cast_nullable_to_non_nullable
+as List<String>?,mediaType: freezed == mediaType ? _self.mediaType : mediaType // ignore: cast_nullable_to_non_nullable
+as String?,realityLayer: freezed == realityLayer ? _self.realityLayer : realityLayer // ignore: cast_nullable_to_non_nullable
+as String?,latitude: freezed == latitude ? _self.latitude : latitude // ignore: cast_nullable_to_non_nullable
+as double?,longitude: freezed == longitude ? _self.longitude : longitude // ignore: cast_nullable_to_non_nullable
+as double?,locationName: freezed == locationName ? _self.locationName : locationName // ignore: cast_nullable_to_non_nullable
+as String?,metadata: freezed == metadata ? _self.metadata : metadata // ignore: cast_nullable_to_non_nullable
+as Map<String, dynamic>?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [CreatePostRequest].
+extension CreatePostRequestPatterns on CreatePostRequest {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _CreatePostRequest value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _CreatePostRequest() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _CreatePostRequest value)  $default,){
+final _that = this;
+switch (_that) {
+case _CreatePostRequest():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _CreatePostRequest value)?  $default,){
+final _that = this;
+switch (_that) {
+case _CreatePostRequest() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String content,  List<String>? mediaUrls,  String? mediaType,  String? realityLayer,  double? latitude,  double? longitude,  String? locationName,  Map<String, dynamic>? metadata)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _CreatePostRequest() when $default != null:
+return $default(_that.content,_that.mediaUrls,_that.mediaType,_that.realityLayer,_that.latitude,_that.longitude,_that.locationName,_that.metadata);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String content,  List<String>? mediaUrls,  String? mediaType,  String? realityLayer,  double? latitude,  double? longitude,  String? locationName,  Map<String, dynamic>? metadata)  $default,) {final _that = this;
+switch (_that) {
+case _CreatePostRequest():
+return $default(_that.content,_that.mediaUrls,_that.mediaType,_that.realityLayer,_that.latitude,_that.longitude,_that.locationName,_that.metadata);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String content,  List<String>? mediaUrls,  String? mediaType,  String? realityLayer,  double? latitude,  double? longitude,  String? locationName,  Map<String, dynamic>? metadata)?  $default,) {final _that = this;
+switch (_that) {
+case _CreatePostRequest() when $default != null:
+return $default(_that.content,_that.mediaUrls,_that.mediaType,_that.realityLayer,_that.latitude,_that.longitude,_that.locationName,_that.metadata);case _:
+  return null;
+
+}
+}
+
 }
 
 /// @nodoc
-abstract class _$$CreatePostRequestImplCopyWith<$Res>
-    implements $CreatePostRequestCopyWith<$Res> {
-  factory _$$CreatePostRequestImplCopyWith(_$CreatePostRequestImpl value,
-          $Res Function(_$CreatePostRequestImpl) then) =
-      __$$CreatePostRequestImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call(
-      {String content,
-      List<String>? mediaUrls,
-      String? mediaType,
-      String? realityLayer,
-      double? latitude,
-      double? longitude,
-      String? locationName,
-      Map<String, dynamic>? metadata});
+
+
+class _CreatePostRequest extends CreatePostRequest {
+  const _CreatePostRequest({required this.content,  List<String>? mediaUrls, this.mediaType, this.realityLayer, this.latitude, this.longitude, this.locationName,  Map<String, dynamic>? metadata}): _mediaUrls = mediaUrls,_metadata = metadata,super._();
+  
+
+@override final  String content;
+ final  List<String>? _mediaUrls;
+@override List<String>? get mediaUrls {
+  final value = _mediaUrls;
+  if (value == null) return null;
+  if (_mediaUrls is EqualUnmodifiableListView) return _mediaUrls;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(value);
 }
 
-/// @nodoc
-class __$$CreatePostRequestImplCopyWithImpl<$Res>
-    extends _$CreatePostRequestCopyWithImpl<$Res, _$CreatePostRequestImpl>
-    implements _$$CreatePostRequestImplCopyWith<$Res> {
-  __$$CreatePostRequestImplCopyWithImpl(_$CreatePostRequestImpl _value,
-      $Res Function(_$CreatePostRequestImpl) _then)
-      : super(_value, _then);
-
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? content = null,
-    Object? mediaUrls = freezed,
-    Object? mediaType = freezed,
-    Object? realityLayer = freezed,
-    Object? latitude = freezed,
-    Object? longitude = freezed,
-    Object? locationName = freezed,
-    Object? metadata = freezed,
-  }) {
-    return _then(_$CreatePostRequestImpl(
-      content: null == content
-          ? _value.content
-          : content // ignore: cast_nullable_to_non_nullable
-              as String,
-      mediaUrls: freezed == mediaUrls
-          ? _value._mediaUrls
-          : mediaUrls // ignore: cast_nullable_to_non_nullable
-              as List<String>?,
-      mediaType: freezed == mediaType
-          ? _value.mediaType
-          : mediaType // ignore: cast_nullable_to_non_nullable
-              as String?,
-      realityLayer: freezed == realityLayer
-          ? _value.realityLayer
-          : realityLayer // ignore: cast_nullable_to_non_nullable
-              as String?,
-      latitude: freezed == latitude
-          ? _value.latitude
-          : latitude // ignore: cast_nullable_to_non_nullable
-              as double?,
-      longitude: freezed == longitude
-          ? _value.longitude
-          : longitude // ignore: cast_nullable_to_non_nullable
-              as double?,
-      locationName: freezed == locationName
-          ? _value.locationName
-          : locationName // ignore: cast_nullable_to_non_nullable
-              as String?,
-      metadata: freezed == metadata
-          ? _value._metadata
-          : metadata // ignore: cast_nullable_to_non_nullable
-              as Map<String, dynamic>?,
-    ));
-  }
+@override final  String? mediaType;
+@override final  String? realityLayer;
+@override final  double? latitude;
+@override final  double? longitude;
+@override final  String? locationName;
+ final  Map<String, dynamic>? _metadata;
+@override Map<String, dynamic>? get metadata {
+  final value = _metadata;
+  if (value == null) return null;
+  if (_metadata is EqualUnmodifiableMapView) return _metadata;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(value);
 }
 
-/// @nodoc
 
-class _$CreatePostRequestImpl extends _CreatePostRequest {
-  const _$CreatePostRequestImpl(
-      {required this.content,
-      final List<String>? mediaUrls,
-      this.mediaType,
-      this.realityLayer,
-      this.latitude,
-      this.longitude,
-      this.locationName,
-      final Map<String, dynamic>? metadata})
-      : _mediaUrls = mediaUrls,
-        _metadata = metadata,
-        super._();
+/// Create a copy of CreatePostRequest
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$CreatePostRequestCopyWith<_CreatePostRequest> get copyWith => __$CreatePostRequestCopyWithImpl<_CreatePostRequest>(this, _$identity);
 
-  @override
-  final String content;
-  final List<String>? _mediaUrls;
-  @override
-  List<String>? get mediaUrls {
-    final value = _mediaUrls;
-    if (value == null) return null;
-    if (_mediaUrls is EqualUnmodifiableListView) return _mediaUrls;
-    // ignore: implicit_dynamic_type
-    return EqualUnmodifiableListView(value);
-  }
 
-  @override
-  final String? mediaType;
-  @override
-  final String? realityLayer;
-// 'physical', 'digital', 'hybrid'
-  @override
-  final double? latitude;
-  @override
-  final double? longitude;
-  @override
-  final String? locationName;
-  final Map<String, dynamic>? _metadata;
-  @override
-  Map<String, dynamic>? get metadata {
-    final value = _metadata;
-    if (value == null) return null;
-    if (_metadata is EqualUnmodifiableMapView) return _metadata;
-    // ignore: implicit_dynamic_type
-    return EqualUnmodifiableMapView(value);
-  }
 
-  @override
-  String toString() {
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CreatePostRequest&&(identical(other.content, content) || other.content == content)&&const DeepCollectionEquality().equals(other.mediaUrls, _mediaUrls)&&(identical(other.mediaType, mediaType) || other.mediaType == mediaType)&&(identical(other.realityLayer, realityLayer) || other.realityLayer == realityLayer)&&(identical(other.latitude, latitude) || other.latitude == latitude)&&(identical(other.longitude, longitude) || other.longitude == longitude)&&(identical(other.locationName, locationName) || other.locationName == locationName)&&const DeepCollectionEquality().equals(other.metadata, _metadata));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,content,const DeepCollectionEquality().hash(_mediaUrls),mediaType,realityLayer,latitude,longitude,locationName,const DeepCollectionEquality().hash(_metadata));
+}
+
+@override
+String toString() {
     return 'CreatePostRequest(content: $content, mediaUrls: $mediaUrls, mediaType: $mediaType, realityLayer: $realityLayer, latitude: $latitude, longitude: $longitude, locationName: $locationName, metadata: $metadata)';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$CreatePostRequestImpl &&
-            (identical(other.content, content) || other.content == content) &&
-            const DeepCollectionEquality()
-                .equals(other._mediaUrls, _mediaUrls) &&
-            (identical(other.mediaType, mediaType) ||
-                other.mediaType == mediaType) &&
-            (identical(other.realityLayer, realityLayer) ||
-                other.realityLayer == realityLayer) &&
-            (identical(other.latitude, latitude) ||
-                other.latitude == latitude) &&
-            (identical(other.longitude, longitude) ||
-                other.longitude == longitude) &&
-            (identical(other.locationName, locationName) ||
-                other.locationName == locationName) &&
-            const DeepCollectionEquality().equals(other._metadata, _metadata));
-  }
-
-  @override
-  int get hashCode => Object.hash(
-      runtimeType,
-      content,
-      const DeepCollectionEquality().hash(_mediaUrls),
-      mediaType,
-      realityLayer,
-      latitude,
-      longitude,
-      locationName,
-      const DeepCollectionEquality().hash(_metadata));
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$CreatePostRequestImplCopyWith<_$CreatePostRequestImpl> get copyWith =>
-      __$$CreatePostRequestImplCopyWithImpl<_$CreatePostRequestImpl>(
-          this, _$identity);
 }
 
-abstract class _CreatePostRequest extends CreatePostRequest {
-  const factory _CreatePostRequest(
-      {required final String content,
-      final List<String>? mediaUrls,
-      final String? mediaType,
-      final String? realityLayer,
-      final double? latitude,
-      final double? longitude,
-      final String? locationName,
-      final Map<String, dynamic>? metadata}) = _$CreatePostRequestImpl;
-  const _CreatePostRequest._() : super._();
 
-  @override
-  String get content;
-  @override
-  List<String>? get mediaUrls;
-  @override
-  String? get mediaType;
-  @override
-  String? get realityLayer;
-  @override // 'physical', 'digital', 'hybrid'
-  double? get latitude;
-  @override
-  double? get longitude;
-  @override
-  String? get locationName;
-  @override
-  Map<String, dynamic>? get metadata;
-  @override
-  @JsonKey(ignore: true)
-  _$$CreatePostRequestImplCopyWith<_$CreatePostRequestImpl> get copyWith =>
-      throw _privateConstructorUsedError;
 }
+
+/// @nodoc
+abstract mixin class _$CreatePostRequestCopyWith<$Res> implements $CreatePostRequestCopyWith<$Res> {
+  factory _$CreatePostRequestCopyWith(_CreatePostRequest value, $Res Function(_CreatePostRequest) _then) = __$CreatePostRequestCopyWithImpl;
+@override @useResult
+$Res call({
+ String content, List<String>? mediaUrls, String? mediaType, String? realityLayer, double? latitude, double? longitude, String? locationName, Map<String, dynamic>? metadata
+});
+
+
+
+
+}
+/// @nodoc
+class __$CreatePostRequestCopyWithImpl<$Res>
+    implements _$CreatePostRequestCopyWith<$Res> {
+  __$CreatePostRequestCopyWithImpl(this._self, this._then);
+
+  final _CreatePostRequest _self;
+  final $Res Function(_CreatePostRequest) _then;
+
+/// Create a copy of CreatePostRequest
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? content = null,Object? mediaUrls = freezed,Object? mediaType = freezed,Object? realityLayer = freezed,Object? latitude = freezed,Object? longitude = freezed,Object? locationName = freezed,Object? metadata = freezed,}) {
+  return _then(_CreatePostRequest(
+content: null == content ? _self.content : content // ignore: cast_nullable_to_non_nullable
+as String,mediaUrls: freezed == mediaUrls ? _self._mediaUrls : mediaUrls // ignore: cast_nullable_to_non_nullable
+as List<String>?,mediaType: freezed == mediaType ? _self.mediaType : mediaType // ignore: cast_nullable_to_non_nullable
+as String?,realityLayer: freezed == realityLayer ? _self.realityLayer : realityLayer // ignore: cast_nullable_to_non_nullable
+as String?,latitude: freezed == latitude ? _self.latitude : latitude // ignore: cast_nullable_to_non_nullable
+as double?,longitude: freezed == longitude ? _self.longitude : longitude // ignore: cast_nullable_to_non_nullable
+as double?,locationName: freezed == locationName ? _self.locationName : locationName // ignore: cast_nullable_to_non_nullable
+as String?,metadata: freezed == metadata ? _self._metadata : metadata // ignore: cast_nullable_to_non_nullable
+as Map<String, dynamic>?,
+  ));
+}
+
+
+}
+
+// dart format on

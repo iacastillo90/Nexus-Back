@@ -23,7 +23,7 @@ enum DreamStatus {
 /// **Referencias:**
 /// - Backend: `src/models/dream.model.js`
 @freezed
-class DreamEntity with _$DreamEntity {
+abstract class DreamEntity with _$DreamEntity {
   const factory DreamEntity({
     /// ID único del sueño.
     required String id,

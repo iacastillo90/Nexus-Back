@@ -6,7 +6,7 @@ part 'verification_result_model.g.dart';
 
 /// Verification result model for JSON serialization
 @freezed
-class VerificationResultModel with _$VerificationResultModel {
+abstract class VerificationResultModel with _$VerificationResultModel {
   const factory VerificationResultModel({
     required String contentId,
     required String contentDNA,

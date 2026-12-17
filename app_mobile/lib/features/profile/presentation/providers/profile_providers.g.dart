@@ -6,93 +6,172 @@ part of 'profile_providers.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$profileDataSourceHash() => r'809155dbcf7c3cc7f519348fa524b0a5256876d0';
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, type=warning
+/// ☁️ **Proveedor de DataSource (Profile)**
+
+@ProviderFor(profileDataSource)
+final profileDataSourceProvider = ProfileDataSourceProvider._();
 
 /// ☁️ **Proveedor de DataSource (Profile)**
-///
-/// Copied from [profileDataSource].
-@ProviderFor(profileDataSource)
-final profileDataSourceProvider =
-    AutoDisposeProvider<ProfileDataSource>.internal(
-  profileDataSource,
-  name: r'profileDataSourceProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$profileDataSourceHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
 
-typedef ProfileDataSourceRef = AutoDisposeProviderRef<ProfileDataSource>;
-String _$profileRepositoryHash() => r'9393813863acf5d4f0e51adfca2022931f6d0329';
+final class ProfileDataSourceProvider
+    extends
+        $FunctionalProvider<
+          ProfileDataSource,
+          ProfileDataSource,
+          ProfileDataSource
+        >
+    with $Provider<ProfileDataSource> {
+  /// ☁️ **Proveedor de DataSource (Profile)**
+  ProfileDataSourceProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'profileDataSourceProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$profileDataSourceHash();
+
+  @$internal
+  @override
+  $ProviderElement<ProfileDataSource> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  ProfileDataSource create(Ref ref) {
+    return profileDataSource(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(ProfileDataSource value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<ProfileDataSource>(value),
+    );
+  }
+}
+
+String _$profileDataSourceHash() => r'6d64cfe422b3b16f19ee9fa6b4145dec410f3f62';
 
 /// 🛡️ **Proveedor de Repositorio (Profile)**
-///
-/// Copied from [profileRepository].
-@ProviderFor(profileRepository)
-final profileRepositoryProvider =
-    AutoDisposeProvider<ProfileRepository>.internal(
-  profileRepository,
-  name: r'profileRepositoryProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$profileRepositoryHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
 
-typedef ProfileRepositoryRef = AutoDisposeProviderRef<ProfileRepository>;
+@ProviderFor(profileRepository)
+final profileRepositoryProvider = ProfileRepositoryProvider._();
+
+/// 🛡️ **Proveedor de Repositorio (Profile)**
+
+final class ProfileRepositoryProvider
+    extends
+        $FunctionalProvider<
+          ProfileRepository,
+          ProfileRepository,
+          ProfileRepository
+        >
+    with $Provider<ProfileRepository> {
+  /// 🛡️ **Proveedor de Repositorio (Profile)**
+  ProfileRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'profileRepositoryProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$profileRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<ProfileRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  ProfileRepository create(Ref ref) {
+    return profileRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(ProfileRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<ProfileRepository>(value),
+    );
+  }
+}
+
+String _$profileRepositoryHash() => r'0cf386f946c7c78e4d51b0129fccf48acadc72cb';
+
+/// 👤 **Controlador del Perfil Actual**
+///
+/// Gestiona el estado del perfil del usuario logueado.
+/// Permite editar datos y ver estadísticas propias.
+
+@ProviderFor(CurrentProfile)
+final currentProfileProvider = CurrentProfileProvider._();
+
+/// 👤 **Controlador del Perfil Actual**
+///
+/// Gestiona el estado del perfil del usuario logueado.
+/// Permite editar datos y ver estadísticas propias.
+final class CurrentProfileProvider
+    extends $AsyncNotifierProvider<CurrentProfile, ProfileEntity> {
+  /// 👤 **Controlador del Perfil Actual**
+  ///
+  /// Gestiona el estado del perfil del usuario logueado.
+  /// Permite editar datos y ver estadísticas propias.
+  CurrentProfileProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'currentProfileProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$currentProfileHash();
+
+  @$internal
+  @override
+  CurrentProfile create() => CurrentProfile();
+}
+
 String _$currentProfileHash() => r'5a4b00434fc5e316b06d0f5bf3864f794d41a8e2';
 
 /// 👤 **Controlador del Perfil Actual**
 ///
 /// Gestiona el estado del perfil del usuario logueado.
 /// Permite editar datos y ver estadísticas propias.
-///
-/// Copied from [CurrentProfile].
-@ProviderFor(CurrentProfile)
-final currentProfileProvider =
-    AutoDisposeAsyncNotifierProvider<CurrentProfile, ProfileEntity>.internal(
-  CurrentProfile.new,
-  name: r'currentProfileProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$currentProfileHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
 
-typedef _$CurrentProfile = AutoDisposeAsyncNotifier<ProfileEntity>;
-String _$userProfileHash() => r'ab196adb7d097ec7b20f259ea4f2c722c2d73a42';
-
-/// Copied from Dart SDK
-class _SystemHash {
-  _SystemHash._();
-
-  static int combine(int hash, int value) {
-    // ignore: parameter_assignments
-    hash = 0x1fffffff & (hash + value);
-    // ignore: parameter_assignments
-    hash = 0x1fffffff & (hash + ((0x0007ffff & hash) << 10));
-    return hash ^ (hash >> 6);
+abstract class _$CurrentProfile extends $AsyncNotifier<ProfileEntity> {
+  FutureOr<ProfileEntity> build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<AsyncValue<ProfileEntity>, ProfileEntity>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<AsyncValue<ProfileEntity>, ProfileEntity>,
+              AsyncValue<ProfileEntity>,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
   }
-
-  static int finish(int hash) {
-    // ignore: parameter_assignments
-    hash = 0x1fffffff & (hash + ((0x03ffffff & hash) << 3));
-    // ignore: parameter_assignments
-    hash = hash ^ (hash >> 11);
-    return 0x1fffffff & (hash + ((0x00003fff & hash) << 15));
-  }
-}
-
-abstract class _$UserProfile
-    extends BuildlessAutoDisposeAsyncNotifier<ProfileEntity> {
-  late final String userId;
-
-  FutureOr<ProfileEntity> build(
-    String userId,
-  );
 }
 
 /// 👥 **Controlador de Perfil de Usuario**
@@ -102,10 +181,9 @@ abstract class _$UserProfile
 ///
 /// **Argumentos:**
 /// - [userId]: ID del usuario a visualizar.
-///
-/// Copied from [UserProfile].
+
 @ProviderFor(UserProfile)
-const userProfileProvider = UserProfileFamily();
+final userProfileProvider = UserProfileFamily._();
 
 /// 👥 **Controlador de Perfil de Usuario**
 ///
@@ -114,9 +192,8 @@ const userProfileProvider = UserProfileFamily();
 ///
 /// **Argumentos:**
 /// - [userId]: ID del usuario a visualizar.
-///
-/// Copied from [UserProfile].
-class UserProfileFamily extends Family<AsyncValue<ProfileEntity>> {
+final class UserProfileProvider
+    extends $AsyncNotifierProvider<UserProfile, ProfileEntity> {
   /// 👥 **Controlador de Perfil de Usuario**
   ///
   /// Gestiona la vista del perfil de OTRO usuario.
@@ -124,156 +201,110 @@ class UserProfileFamily extends Family<AsyncValue<ProfileEntity>> {
   ///
   /// **Argumentos:**
   /// - [userId]: ID del usuario a visualizar.
-  ///
-  /// Copied from [UserProfile].
-  const UserProfileFamily();
+  UserProfileProvider._({
+    required UserProfileFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'userProfileProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
 
-  /// 👥 **Controlador de Perfil de Usuario**
-  ///
-  /// Gestiona la vista del perfil de OTRO usuario.
-  /// Permite seguir/dejar de seguir.
-  ///
-  /// **Argumentos:**
-  /// - [userId]: ID del usuario a visualizar.
-  ///
-  /// Copied from [UserProfile].
-  UserProfileProvider call(
-    String userId,
-  ) {
-    return UserProfileProvider(
-      userId,
-    );
+  @override
+  String debugGetCreateSourceHash() => _$userProfileHash();
+
+  @override
+  String toString() {
+    return r'userProfileProvider'
+        ''
+        '($argument)';
   }
 
+  @$internal
   @override
-  UserProfileProvider getProviderOverride(
-    covariant UserProfileProvider provider,
-  ) {
-    return call(
-      provider.userId,
-    );
-  }
-
-  static const Iterable<ProviderOrFamily>? _dependencies = null;
-
-  @override
-  Iterable<ProviderOrFamily>? get dependencies => _dependencies;
-
-  static const Iterable<ProviderOrFamily>? _allTransitiveDependencies = null;
-
-  @override
-  Iterable<ProviderOrFamily>? get allTransitiveDependencies =>
-      _allTransitiveDependencies;
-
-  @override
-  String? get name => r'userProfileProvider';
-}
-
-/// 👥 **Controlador de Perfil de Usuario**
-///
-/// Gestiona la vista del perfil de OTRO usuario.
-/// Permite seguir/dejar de seguir.
-///
-/// **Argumentos:**
-/// - [userId]: ID del usuario a visualizar.
-///
-/// Copied from [UserProfile].
-class UserProfileProvider
-    extends AutoDisposeAsyncNotifierProviderImpl<UserProfile, ProfileEntity> {
-  /// 👥 **Controlador de Perfil de Usuario**
-  ///
-  /// Gestiona la vista del perfil de OTRO usuario.
-  /// Permite seguir/dejar de seguir.
-  ///
-  /// **Argumentos:**
-  /// - [userId]: ID del usuario a visualizar.
-  ///
-  /// Copied from [UserProfile].
-  UserProfileProvider(
-    String userId,
-  ) : this._internal(
-          () => UserProfile()..userId = userId,
-          from: userProfileProvider,
-          name: r'userProfileProvider',
-          debugGetCreateSourceHash:
-              const bool.fromEnvironment('dart.vm.product')
-                  ? null
-                  : _$userProfileHash,
-          dependencies: UserProfileFamily._dependencies,
-          allTransitiveDependencies:
-              UserProfileFamily._allTransitiveDependencies,
-          userId: userId,
-        );
-
-  UserProfileProvider._internal(
-    super._createNotifier, {
-    required super.name,
-    required super.dependencies,
-    required super.allTransitiveDependencies,
-    required super.debugGetCreateSourceHash,
-    required super.from,
-    required this.userId,
-  }) : super.internal();
-
-  final String userId;
-
-  @override
-  FutureOr<ProfileEntity> runNotifierBuild(
-    covariant UserProfile notifier,
-  ) {
-    return notifier.build(
-      userId,
-    );
-  }
-
-  @override
-  Override overrideWith(UserProfile Function() create) {
-    return ProviderOverride(
-      origin: this,
-      override: UserProfileProvider._internal(
-        () => create()..userId = userId,
-        from: from,
-        name: null,
-        dependencies: null,
-        allTransitiveDependencies: null,
-        debugGetCreateSourceHash: null,
-        userId: userId,
-      ),
-    );
-  }
-
-  @override
-  AutoDisposeAsyncNotifierProviderElement<UserProfile, ProfileEntity>
-      createElement() {
-    return _UserProfileProviderElement(this);
-  }
+  UserProfile create() => UserProfile();
 
   @override
   bool operator ==(Object other) {
-    return other is UserProfileProvider && other.userId == userId;
+    return other is UserProfileProvider && other.argument == argument;
   }
 
   @override
   int get hashCode {
-    var hash = _SystemHash.combine(0, runtimeType.hashCode);
-    hash = _SystemHash.combine(hash, userId.hashCode);
-
-    return _SystemHash.finish(hash);
+    return argument.hashCode;
   }
 }
 
-mixin UserProfileRef on AutoDisposeAsyncNotifierProviderRef<ProfileEntity> {
-  /// The parameter `userId` of this provider.
-  String get userId;
-}
+String _$userProfileHash() => r'ab196adb7d097ec7b20f259ea4f2c722c2d73a42';
 
-class _UserProfileProviderElement
-    extends AutoDisposeAsyncNotifierProviderElement<UserProfile, ProfileEntity>
-    with UserProfileRef {
-  _UserProfileProviderElement(super.provider);
+/// 👥 **Controlador de Perfil de Usuario**
+///
+/// Gestiona la vista del perfil de OTRO usuario.
+/// Permite seguir/dejar de seguir.
+///
+/// **Argumentos:**
+/// - [userId]: ID del usuario a visualizar.
+
+final class UserProfileFamily extends $Family
+    with
+        $ClassFamilyOverride<
+          UserProfile,
+          AsyncValue<ProfileEntity>,
+          ProfileEntity,
+          FutureOr<ProfileEntity>,
+          String
+        > {
+  UserProfileFamily._()
+    : super(
+        retry: null,
+        name: r'userProfileProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// 👥 **Controlador de Perfil de Usuario**
+  ///
+  /// Gestiona la vista del perfil de OTRO usuario.
+  /// Permite seguir/dejar de seguir.
+  ///
+  /// **Argumentos:**
+  /// - [userId]: ID del usuario a visualizar.
+
+  UserProfileProvider call(String userId) =>
+      UserProfileProvider._(argument: userId, from: this);
 
   @override
-  String get userId => (origin as UserProfileProvider).userId;
+  String toString() => r'userProfileProvider';
 }
-// ignore_for_file: type=lint
-// ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member
+
+/// 👥 **Controlador de Perfil de Usuario**
+///
+/// Gestiona la vista del perfil de OTRO usuario.
+/// Permite seguir/dejar de seguir.
+///
+/// **Argumentos:**
+/// - [userId]: ID del usuario a visualizar.
+
+abstract class _$UserProfile extends $AsyncNotifier<ProfileEntity> {
+  late final _$args = ref.$arg as String;
+  String get userId => _$args;
+
+  FutureOr<ProfileEntity> build(String userId);
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<AsyncValue<ProfileEntity>, ProfileEntity>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<AsyncValue<ProfileEntity>, ProfileEntity>,
+              AsyncValue<ProfileEntity>,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, () => build(_$args));
+  }
+}

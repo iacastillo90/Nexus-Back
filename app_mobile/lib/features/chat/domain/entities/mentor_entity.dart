@@ -12,7 +12,7 @@ part 'mentor_entity.freezed.dart';
 /// - Proveer metadatos visuales (color, icono) para la UI.
 /// - Gestionar el estado de la conversación con la IA.
 @freezed
-class MentorEntity with _$MentorEntity {
+abstract class MentorEntity with _$MentorEntity {
   const factory MentorEntity({
     /// ID único del mentor (slug: 'echo', 'dr_luma', etc.).
     required String id,

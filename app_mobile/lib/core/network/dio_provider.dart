@@ -1,50 +1,48 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/legacy.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
-import '../constants/api_constants.dart';
+import '../config/app_config.dart';
 import '../storage/storage_service.dart';
 import 'interceptors/auth_interceptor.dart';
+import 'interceptors/envelope_interceptor.dart';
 
-/// 🌐 **Proveedor de Cliente HTTP (Dio)**
-///
-/// Configura la instancia global de Dio para realizar peticiones REST.
-/// Incluye interceptores para Autenticación y Logging.
-///
-/// **Configuración:**
-/// - Base URL: Definida en [ApiConstants].
-/// - Timeouts: Connect/Receive timeouts estándar.
-/// - Headers: JSON por defecto.
-///
-/// **Interceptores:**
-/// - [AuthInterceptor]: Inyecta el token Bearer.
-/// - [PrettyDioLogger]: Loguea requests/responses en consola.
+/// Cuenta las veces que la sesión caducó sin poder renovarse.
+/// El controlador de sesión lo escucha para volver a la pantalla de login.
+final sessionExpiredProvider = StateProvider<int>((ref) => 0);
+
+BaseOptions _baseOptions() => BaseOptions(
+      baseUrl: AppConfig.apiBaseUrl,
+      connectTimeout: AppConfig.connectTimeout,
+      receiveTimeout: AppConfig.receiveTimeout,
+      headers: {'Accept': 'application/json'},
+    );
+
+/// Cliente HTTP de la app: añade el token, lo renueva y quita el sobre `{ data }`.
 final networkDioProvider = Provider<Dio>((ref) {
-  final storageService = ref.watch(storageServiceProvider);
-  
-  final options = BaseOptions(
-    baseUrl: ApiConstants.baseUrl,
-    connectTimeout: const Duration(milliseconds: ApiConstants.connectTimeout),
-    receiveTimeout: const Duration(milliseconds: ApiConstants.receiveTimeout),
-    headers: {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-    },
-  );
-  
-  final dio = Dio(options);
-  
+  final storage = ref.watch(storageServiceProvider);
+
+  // Cliente aparte para renovar el token y repetir la petición.
+  final refreshClient = Dio(_baseOptions())..interceptors.add(EnvelopeInterceptor());
+
+  final dio = Dio(_baseOptions());
   dio.interceptors.addAll([
-    AuthInterceptor(storageService),
-    PrettyDioLogger(
-      requestHeader: true,
-      requestBody: true,
-      responseBody: true,
-      responseHeader: false,
-      error: true,
-      compact: true,
-      maxWidth: 90,
+    AuthInterceptor(
+      storage: storage,
+      refreshClient: refreshClient,
+      onSessionExpired: () => ref.read(sessionExpiredProvider.notifier).state++,
     ),
+    EnvelopeInterceptor(),
+    // Solo en desarrollo, y sin cabeceras ni cuerpos: llevan tokens y contraseñas.
+    if (kDebugMode)
+      PrettyDioLogger(
+        requestHeader: false,
+        requestBody: false,
+        responseBody: false,
+        error: true,
+        compact: true,
+      ),
   ]);
-  
   return dio;
 });

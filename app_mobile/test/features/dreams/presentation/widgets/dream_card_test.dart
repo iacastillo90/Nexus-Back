@@ -6,45 +6,31 @@ import 'package:nexus_mobile/features/dreams/presentation/widgets/dream_card.dar
 import '../../../../helpers/pump_app.dart';
 
 void main() {
-  group('DreamCard', () {
-    final tDream = DreamEntity(
-      id: '1',
-      title: 'Test Dream',
-      description: 'Test Description',
-      imageUrl: 'https://example.com/dream.jpg',
-      progress: 0.5,
-      participantsCount: 10,
-      status: DreamStatus.active,
-      createdAt: DateTime.now(),
-      contributions: [],
-    );
+  final dream = DreamEntity(
+    id: 'd1',
+    title: 'Ciudad flotante',
+    description: 'Una historia escrita entre todos',
+    creatorId: 'u1',
+    creatorName: 'ana',
+    maxContributions: 10,
+    currentContributions: 5,
+    status: DreamStatus.active,
+    createdAt: DateTime(2026, 12, 1),
+  );
 
-    testWidgets('renders correctly', (tester) async {
-      await tester.pumpApp(
-        DreamCard(
-          dream: tDream,
-          onTap: () {},
-        ),
-      );
+  testWidgets('muestra el título y el progreso', (tester) async {
+    await tester.pumpApp(SizedBox(width: 220, height: 320, child: DreamCard(dream: dream, onTap: () {})));
 
-      expect(find.text('Test Dream'), findsOneWidget);
-      expect(find.text('Test Description'), findsOneWidget);
-      // Progress indicator might be hard to test by text, but we can check for LinearProgressIndicator
-      expect(find.byType(LinearProgressIndicator), findsOneWidget);
-    });
+    expect(find.text('Ciudad flotante'), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    final bar = tester.widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator));
+    expect(bar.value, closeTo(0.5, 0.001));
+  });
 
-    testWidgets('calls onTap callback', (tester) async {
-      bool tapped = false;
-
-      await tester.pumpApp(
-        DreamCard(
-          dream: tDream,
-          onTap: () => tapped = true,
-        ),
-      );
-
-      await tester.tap(find.byType(DreamCard));
-      expect(tapped, isTrue);
-    });
+  testWidgets('llama a onTap al tocarla', (tester) async {
+    var tapped = false;
+    await tester.pumpApp(SizedBox(width: 220, height: 320, child: DreamCard(dream: dream, onTap: () => tapped = true)));
+    await tester.tap(find.byType(DreamCard));
+    expect(tapped, isTrue);
   });
 }

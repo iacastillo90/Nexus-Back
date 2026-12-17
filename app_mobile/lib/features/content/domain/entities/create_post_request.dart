@@ -4,7 +4,7 @@ part 'create_post_request.freezed.dart';
 
 /// Request entity for creating a post
 @freezed
-class CreatePostRequest with _$CreatePostRequest {
+abstract class CreatePostRequest with _$CreatePostRequest {
   const factory CreatePostRequest({
     required String content,
     List<String>? mediaUrls,

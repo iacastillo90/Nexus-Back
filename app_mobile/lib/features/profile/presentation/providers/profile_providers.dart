@@ -10,13 +10,13 @@ part 'profile_providers.g.dart';
 
 /// ☁️ **Proveedor de DataSource (Profile)**
 @riverpod
-ProfileDataSource profileDataSource(ProfileDataSourceRef ref) {
+ProfileDataSource profileDataSource(Ref ref) {
   return ProfileDataSource(ref.watch(networkDioProvider));
 }
 
 /// 🛡️ **Proveedor de Repositorio (Profile)**
 @riverpod
-ProfileRepository profileRepository(ProfileRepositoryRef ref) {
+ProfileRepository profileRepository(Ref ref) {
   return ProfileRepositoryImpl(
     profileDataSource: ref.watch(profileDataSourceProvider),
   );

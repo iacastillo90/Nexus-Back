@@ -1,94 +1,76 @@
-import 'package:dartz/dartz.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:nexus_mobile/core/errors/failures.dart';
+import 'package:nexus_mobile/core/storage/cache_service.dart';
 import 'package:nexus_mobile/features/feed/data/datasources/feed_remote_datasource.dart';
 import 'package:nexus_mobile/features/feed/data/models/post_model.dart';
 import 'package:nexus_mobile/features/feed/data/repositories/feed_repository_impl.dart';
-import 'package:nexus_mobile/features/feed/domain/entities/post_entity.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../../../helpers/test_helper.dart';
+class MockFeedRemoteDataSource extends Mock implements FeedRemoteDataSource {}
+
+PostModel post(String id) => PostModel.fromJson({
+      'id': id,
+      'userId': 'u1',
+      'username': 'ana',
+      'content': 'Hola $id',
+      'mediaUrls': <String>[],
+      'likesCount': 3,
+      'commentsCount': 1,
+      'sharesCount': 0,
+      'isLiked': false,
+      'isBookmarked': false,
+      'createdAt': '2026-12-01T10:00:00.000Z',
+      'updatedAt': '2026-12-01T10:00:00.000Z',
+    });
 
 void main() {
+  late MockFeedRemoteDataSource remote;
   late FeedRepositoryImpl repository;
-  late MockFeedRemoteDataSource mockRemoteDataSource;
 
-  setUp(() {
-    mockRemoteDataSource = MockFeedRemoteDataSource();
-    repository = FeedRepositoryImpl(remoteDataSource: mockRemoteDataSource);
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    remote = MockFeedRemoteDataSource();
+    repository = FeedRepositoryImpl(remoteDataSource: remote, cache: await CacheService.open());
   });
 
   group('getFeed', () {
-    final tPostModelList = [
-      PostModel(
-        id: '1',
-        userId: 'user1',
-        username: 'User 1',
-        userAvatar: 'avatar1',
-        content: 'Test content',
-        createdAt: DateTime.now(),
-        likes: 10,
-        comments: 5,
-        isLiked: false,
-        isBookmarked: false,
-      ),
-    ];
-    final List<PostEntity> tPostList = tPostModelList;
+    test('devuelve los posts de la red', () async {
+      when(() => remote.getFeed(offset: 0, limit: 10)).thenAnswer((_) async => [post('1'), post('2')]);
 
-    test('should return list of posts when remote call is successful', () async {
-      // Arrange
-      when(() => mockRemoteDataSource.getFeed(page: 1))
-          .thenAnswer((_) async => tPostModelList);
+      final result = await repository.getFeed(offset: 0, limit: 10);
 
-      // Act
-      final result = await repository.getFeed(page: 1);
-
-      // Assert
-      verify(() => mockRemoteDataSource.getFeed(page: 1));
-      expect(result, equals(Right(tPostList)));
+      expect(result.getOrElse(() => []).map((p) => p.id), ['1', '2']);
     });
 
-    test('should return ServerFailure when remote call fails', () async {
-      // Arrange
-      when(() => mockRemoteDataSource.getFeed(page: 1))
-          .thenThrow(Exception());
+    test('sin conexión muestra la última portada guardada', () async {
+      when(() => remote.getFeed(offset: 0, limit: 10)).thenAnswer((_) async => [post('1')]);
+      await repository.getFeed(offset: 0, limit: 10);
 
-      // Act
-      final result = await repository.getFeed(page: 1);
+      when(() => remote.getFeed(offset: 0, limit: 10)).thenThrow(Exception('sin red'));
+      final result = await repository.getFeed(offset: 0, limit: 10);
 
-      // Assert
-      verify(() => mockRemoteDataSource.getFeed(page: 1));
-      expect(result, isA<Left<Failure, List<PostEntity>>>());
+      expect(result.getOrElse(() => []).single.content, 'Hola 1');
+    });
+
+    test('sin conexión y sin caché devuelve el error', () async {
+      when(() => remote.getFeed(offset: 0, limit: 10)).thenThrow(Exception('sin red'));
+      final result = await repository.getFeed(offset: 0, limit: 10);
+      expect(result.isLeft(), isTrue);
+    });
+
+    test('las páginas siguientes no usan el caché', () async {
+      when(() => remote.getFeed(offset: 0, limit: 10)).thenAnswer((_) async => [post('1')]);
+      await repository.getFeed(offset: 0, limit: 10);
+
+      when(() => remote.getFeed(offset: 10, limit: 10)).thenThrow(Exception('sin red'));
+      final result = await repository.getFeed(offset: 10, limit: 10);
+      expect(result.isLeft(), isTrue);
     });
   });
 
-  group('likePost', () {
-    const tPostId = '1';
-
-    test('should return void when remote call is successful', () async {
-      // Arrange
-      when(() => mockRemoteDataSource.likePost(tPostId))
-          .thenAnswer((_) async => {});
-
-      // Act
-      final result = await repository.likePost(tPostId);
-
-      // Assert
-      verify(() => mockRemoteDataSource.likePost(tPostId));
-      expect(result, equals(const Right(null)));
-    });
-
-    test('should return ServerFailure when remote call fails', () async {
-      // Arrange
-      when(() => mockRemoteDataSource.likePost(tPostId))
-          .thenThrow(Exception());
-
-      // Act
-      final result = await repository.likePost(tPostId);
-
-      // Assert
-      verify(() => mockRemoteDataSource.likePost(tPostId));
-      expect(result, isA<Left<Failure, void>>());
-    });
+  test('un like fallido devuelve error para deshacer el cambio en pantalla', () async {
+    when(() => remote.likePost('1')).thenThrow(Exception('sin red'));
+    final result = await repository.likePost('1');
+    expect(result.isLeft(), isTrue);
   });
 }

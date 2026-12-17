@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nexus_mobile/features/feed/domain/entities/post_entity.dart';
 import 'package:nexus_mobile/features/feed/presentation/widgets/post_card.dart';
@@ -6,61 +5,33 @@ import 'package:nexus_mobile/features/feed/presentation/widgets/post_card.dart';
 import '../../../../helpers/pump_app.dart';
 
 void main() {
-  group('PostCard', () {
-    final tPost = PostEntity(
-      id: '1',
-      userId: 'user1',
-      username: 'Test User',
-      userAvatar: 'https://example.com/avatar.jpg',
-      content: 'Test Content',
-      createdAt: DateTime.now(),
-      likes: 10,
-      comments: 5,
-      isLiked: false,
-      isBookmarked: false,
-      media: [],
-    );
+  final post = PostEntity(
+    id: 'p1',
+    userId: 'u1',
+    username: 'ana',
+    content: 'Mi primer post',
+    likesCount: 10,
+    commentsCount: 5,
+    sharesCount: 0,
+    isLiked: false,
+    isBookmarked: false,
+    createdAt: DateTime.now(),
+    updatedAt: DateTime.now(),
+  );
 
-    testWidgets('renders correctly', (tester) async {
-      await tester.pumpApp(
-        PostCard(
-          post: tPost,
-          onLike: () {},
-          onComment: () {},
-          onShare: () {},
-          onBookmark: () {},
-          onTap: () {},
-        ),
-      );
+  testWidgets('muestra autor, texto y contadores', (tester) async {
+    await tester.pumpApp(PostCard(post: post));
 
-      expect(find.text('Test User'), findsOneWidget);
-      expect(find.text('Test Content'), findsOneWidget);
-      expect(find.text('10'), findsOneWidget); // Likes
-      expect(find.text('5'), findsOneWidget); // Comments
-    });
+    expect(find.textContaining('ana'), findsWidgets);
+    expect(find.text('Mi primer post'), findsOneWidget);
+    expect(find.text('10'), findsOneWidget);
+    expect(find.text('5'), findsOneWidget);
+  });
 
-    testWidgets('calls callbacks on tap', (tester) async {
-      bool likeCalled = false;
-      bool commentCalled = false;
-
-      await tester.pumpApp(
-        PostCard(
-          post: tPost,
-          onLike: () => likeCalled = true,
-          onComment: () => commentCalled = true,
-          onShare: () {},
-          onBookmark: () {},
-          onTap: () {},
-        ),
-      );
-
-      // Tap like button (assuming it's an icon button with favorite_border)
-      await tester.tap(find.byIcon(Icons.favorite_border));
-      expect(likeCalled, isTrue);
-
-      // Tap comment button
-      await tester.tap(find.byIcon(Icons.chat_bubble_outline));
-      expect(commentCalled, isTrue);
-    });
+  testWidgets('llama a onTap al tocar la tarjeta', (tester) async {
+    var tapped = false;
+    await tester.pumpApp(PostCard(post: post, onTap: () => tapped = true));
+    await tester.tap(find.text('Mi primer post'));
+    expect(tapped, isTrue);
   });
 }

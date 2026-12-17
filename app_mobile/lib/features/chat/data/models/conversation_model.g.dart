@@ -6,9 +6,8 @@ part of 'conversation_model.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$ConversationModelImpl _$$ConversationModelImplFromJson(
-        Map<String, dynamic> json) =>
-    _$ConversationModelImpl(
+_ConversationModel _$ConversationModelFromJson(Map<String, dynamic> json) =>
+    _ConversationModel(
       id: json['id'] as String,
       participantId: json['participantId'] as String,
       participantName: json['participantName'] as String,
@@ -25,8 +24,7 @@ _$ConversationModelImpl _$$ConversationModelImplFromJson(
           : DateTime.parse(json['lastSeen'] as String),
     );
 
-Map<String, dynamic> _$$ConversationModelImplToJson(
-        _$ConversationModelImpl instance) =>
+Map<String, dynamic> _$ConversationModelToJson(_ConversationModel instance) =>
     <String, dynamic>{
       'id': instance.id,
       'participantId': instance.participantId,

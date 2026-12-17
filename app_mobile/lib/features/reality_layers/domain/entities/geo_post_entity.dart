@@ -16,7 +16,7 @@ part 'geo_post_entity.freezed.dart';
 /// **Referencias:**
 /// - Backend: `src/models/geo_post.model.js` (MongoDB GeoJSON).
 @freezed
-class GeoPostEntity with _$GeoPostEntity {
+abstract class GeoPostEntity with _$GeoPostEntity {
   const factory GeoPostEntity({
     /// ID único del post.
     required String id,
@@ -47,6 +47,9 @@ class GeoPostEntity with _$GeoPostEntity {
 
     /// Nombre legible del lugar (Reverse Geocoding).
     String? locationName,
+
+    /// Huella de autenticidad del contenido, si fue verificado.
+    String? contentDNA,
 
     /// Fecha de creación.
     required DateTime createdAt,

@@ -6,29 +6,28 @@ part of 'dream_model.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$DreamModelImpl _$$DreamModelImplFromJson(Map<String, dynamic> json) =>
-    _$DreamModelImpl(
-      id: json['id'] as String,
-      title: json['title'] as String,
-      description: json['description'] as String,
-      creatorId: json['creatorId'] as String,
-      creatorName: json['creatorName'] as String,
-      creatorAvatar: json['creatorAvatar'] as String?,
-      maxContributions: (json['maxContributions'] as num).toInt(),
-      currentContributions: (json['currentContributions'] as num).toInt(),
-      status: json['status'] as String,
-      createdAt: DateTime.parse(json['createdAt'] as String),
-      completedAt: json['completedAt'] == null
-          ? null
-          : DateTime.parse(json['completedAt'] as String),
-      tags:
-          (json['tags'] as List<dynamic>?)?.map((e) => e as String).toList() ??
-              const [],
-      viewCount: (json['viewCount'] as num?)?.toInt() ?? 0,
-      likeCount: (json['likeCount'] as num?)?.toInt() ?? 0,
-    );
+_DreamModel _$DreamModelFromJson(Map<String, dynamic> json) => _DreamModel(
+  id: json['id'] as String,
+  title: json['title'] as String,
+  description: json['description'] as String,
+  creatorId: json['creatorId'] as String,
+  creatorName: json['creatorName'] as String,
+  creatorAvatar: json['creatorAvatar'] as String?,
+  maxContributions: (json['maxContributions'] as num).toInt(),
+  currentContributions: (json['currentContributions'] as num).toInt(),
+  status: json['status'] as String,
+  createdAt: DateTime.parse(json['createdAt'] as String),
+  completedAt: json['completedAt'] == null
+      ? null
+      : DateTime.parse(json['completedAt'] as String),
+  tags:
+      (json['tags'] as List<dynamic>?)?.map((e) => e as String).toList() ??
+      const [],
+  viewCount: (json['viewCount'] as num?)?.toInt() ?? 0,
+  likeCount: (json['likeCount'] as num?)?.toInt() ?? 0,
+);
 
-Map<String, dynamic> _$$DreamModelImplToJson(_$DreamModelImpl instance) =>
+Map<String, dynamic> _$DreamModelToJson(_DreamModel instance) =>
     <String, dynamic>{
       'id': instance.id,
       'title': instance.title,

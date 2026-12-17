@@ -6,7 +6,7 @@ part 'search_result_model.g.dart';
 
 /// Search result model for JSON serialization
 @freezed
-class SearchResultModel with _$SearchResultModel {
+abstract class SearchResultModel with _$SearchResultModel {
   const factory SearchResultModel({
     required String id,
     required String type,

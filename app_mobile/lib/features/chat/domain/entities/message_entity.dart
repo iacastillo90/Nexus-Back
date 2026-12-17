@@ -16,7 +16,7 @@ part 'message_entity.freezed.dart';
 /// - Backend: `src/models/message.model.js`
 /// - Base de Datos Local: `lib/core/local/schemas/message_schema.dart`
 @freezed
-class MessageEntity with _$MessageEntity {
+abstract class MessageEntity with _$MessageEntity {
   const factory MessageEntity({
     /// ID único del mensaje (UUID v4).
     required String id,

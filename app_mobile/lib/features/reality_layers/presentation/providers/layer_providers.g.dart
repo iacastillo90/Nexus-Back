@@ -6,163 +6,478 @@ part of 'layer_providers.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$layerDataSourceHash() => r'20719d864532092dae1b59c3b7e5d037f18baa5f';
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, type=warning
+/// Layer datasource provider
+
+@ProviderFor(layerDataSource)
+final layerDataSourceProvider = LayerDataSourceProvider._();
 
 /// Layer datasource provider
-///
-/// Copied from [layerDataSource].
-@ProviderFor(layerDataSource)
-final layerDataSourceProvider = AutoDisposeProvider<LayerDataSource>.internal(
-  layerDataSource,
-  name: r'layerDataSourceProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$layerDataSourceHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
 
-typedef LayerDataSourceRef = AutoDisposeProviderRef<LayerDataSource>;
-String _$geoPostDataSourceHash() => r'5c3a06ef774ac30e13e1cf71beacb02062701469';
+final class LayerDataSourceProvider
+    extends
+        $FunctionalProvider<LayerDataSource, LayerDataSource, LayerDataSource>
+    with $Provider<LayerDataSource> {
+  /// Layer datasource provider
+  LayerDataSourceProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'layerDataSourceProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$layerDataSourceHash();
+
+  @$internal
+  @override
+  $ProviderElement<LayerDataSource> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  LayerDataSource create(Ref ref) {
+    return layerDataSource(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(LayerDataSource value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<LayerDataSource>(value),
+    );
+  }
+}
+
+String _$layerDataSourceHash() => r'4d1864a258c1becc795aca02adbfbbe3ab08786c';
 
 /// Geo post datasource provider
-///
-/// Copied from [geoPostDataSource].
-@ProviderFor(geoPostDataSource)
-final geoPostDataSourceProvider =
-    AutoDisposeProvider<GeoPostDataSource>.internal(
-  geoPostDataSource,
-  name: r'geoPostDataSourceProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$geoPostDataSourceHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
 
-typedef GeoPostDataSourceRef = AutoDisposeProviderRef<GeoPostDataSource>;
-String _$locationDataSourceHash() =>
-    r'509a1196f10c35bad054ba7f26f8db8fac4820df';
+@ProviderFor(geoPostDataSource)
+final geoPostDataSourceProvider = GeoPostDataSourceProvider._();
+
+/// Geo post datasource provider
+
+final class GeoPostDataSourceProvider
+    extends
+        $FunctionalProvider<
+          GeoPostDataSource,
+          GeoPostDataSource,
+          GeoPostDataSource
+        >
+    with $Provider<GeoPostDataSource> {
+  /// Geo post datasource provider
+  GeoPostDataSourceProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'geoPostDataSourceProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$geoPostDataSourceHash();
+
+  @$internal
+  @override
+  $ProviderElement<GeoPostDataSource> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  GeoPostDataSource create(Ref ref) {
+    return geoPostDataSource(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(GeoPostDataSource value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<GeoPostDataSource>(value),
+    );
+  }
+}
+
+String _$geoPostDataSourceHash() => r'db0526221b9c19ccd6885ae3133d0f4969f31c69';
 
 /// Location datasource provider
-///
-/// Copied from [locationDataSource].
-@ProviderFor(locationDataSource)
-final locationDataSourceProvider =
-    AutoDisposeProvider<LocationDataSource>.internal(
-  locationDataSource,
-  name: r'locationDataSourceProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$locationDataSourceHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
 
-typedef LocationDataSourceRef = AutoDisposeProviderRef<LocationDataSource>;
-String _$layerRepositoryHash() => r'88affbd604f4238d3ea99bd2dd8564de0c98ed9e';
+@ProviderFor(locationDataSource)
+final locationDataSourceProvider = LocationDataSourceProvider._();
+
+/// Location datasource provider
+
+final class LocationDataSourceProvider
+    extends
+        $FunctionalProvider<
+          LocationDataSource,
+          LocationDataSource,
+          LocationDataSource
+        >
+    with $Provider<LocationDataSource> {
+  /// Location datasource provider
+  LocationDataSourceProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'locationDataSourceProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$locationDataSourceHash();
+
+  @$internal
+  @override
+  $ProviderElement<LocationDataSource> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  LocationDataSource create(Ref ref) {
+    return locationDataSource(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(LocationDataSource value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<LocationDataSource>(value),
+    );
+  }
+}
+
+String _$locationDataSourceHash() =>
+    r'269c177dc9c181393cbcb5fd0b2429cc67a8e19b';
 
 /// Layer repository provider
-///
-/// Copied from [layerRepository].
-@ProviderFor(layerRepository)
-final layerRepositoryProvider = AutoDisposeProvider<LayerRepository>.internal(
-  layerRepository,
-  name: r'layerRepositoryProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$layerRepositoryHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
 
-typedef LayerRepositoryRef = AutoDisposeProviderRef<LayerRepository>;
+@ProviderFor(layerRepository)
+final layerRepositoryProvider = LayerRepositoryProvider._();
+
+/// Layer repository provider
+
+final class LayerRepositoryProvider
+    extends
+        $FunctionalProvider<LayerRepository, LayerRepository, LayerRepository>
+    with $Provider<LayerRepository> {
+  /// Layer repository provider
+  LayerRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'layerRepositoryProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$layerRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<LayerRepository> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  LayerRepository create(Ref ref) {
+    return layerRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(LayerRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<LayerRepository>(value),
+    );
+  }
+}
+
+String _$layerRepositoryHash() => r'9ea293aa5a478f3151ea722269b354f590eada6d';
+
+/// Reality layers provider
+
+@ProviderFor(RealityLayers)
+final realityLayersProvider = RealityLayersProvider._();
+
+/// Reality layers provider
+final class RealityLayersProvider
+    extends $NotifierProvider<RealityLayers, List<RealityLayerEntity>> {
+  /// Reality layers provider
+  RealityLayersProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'realityLayersProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$realityLayersHash();
+
+  @$internal
+  @override
+  RealityLayers create() => RealityLayers();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(List<RealityLayerEntity> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<List<RealityLayerEntity>>(value),
+    );
+  }
+}
+
 String _$realityLayersHash() => r'4b483844c3e45fd64b69e44cd68311356cebd32d';
 
 /// Reality layers provider
-///
-/// Copied from [RealityLayers].
-@ProviderFor(RealityLayers)
-final realityLayersProvider = AutoDisposeNotifierProvider<RealityLayers,
-    List<RealityLayerEntity>>.internal(
-  RealityLayers.new,
-  name: r'realityLayersProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$realityLayersHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
 
-typedef _$RealityLayers = AutoDisposeNotifier<List<RealityLayerEntity>>;
+abstract class _$RealityLayers extends $Notifier<List<RealityLayerEntity>> {
+  List<RealityLayerEntity> build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref =
+        this.ref as $Ref<List<RealityLayerEntity>, List<RealityLayerEntity>>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<List<RealityLayerEntity>, List<RealityLayerEntity>>,
+              List<RealityLayerEntity>,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
+/// Selected layer provider
+
+@ProviderFor(SelectedLayer)
+final selectedLayerProvider = SelectedLayerProvider._();
+
+/// Selected layer provider
+final class SelectedLayerProvider
+    extends $NotifierProvider<SelectedLayer, String?> {
+  /// Selected layer provider
+  SelectedLayerProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'selectedLayerProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$selectedLayerHash();
+
+  @$internal
+  @override
+  SelectedLayer create() => SelectedLayer();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(String? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<String?>(value),
+    );
+  }
+}
+
 String _$selectedLayerHash() => r'19421588114ba4e760cc132c24e208988f192574';
 
 /// Selected layer provider
-///
-/// Copied from [SelectedLayer].
-@ProviderFor(SelectedLayer)
-final selectedLayerProvider =
-    AutoDisposeNotifierProvider<SelectedLayer, String?>.internal(
-  SelectedLayer.new,
-  name: r'selectedLayerProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$selectedLayerHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
 
-typedef _$SelectedLayer = AutoDisposeNotifier<String?>;
+abstract class _$SelectedLayer extends $Notifier<String?> {
+  String? build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<String?, String?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<String?, String?>,
+              String?,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
+/// Map radius provider (in km)
+
+@ProviderFor(MapRadius)
+final mapRadiusProvider = MapRadiusProvider._();
+
+/// Map radius provider (in km)
+final class MapRadiusProvider extends $NotifierProvider<MapRadius, double> {
+  /// Map radius provider (in km)
+  MapRadiusProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'mapRadiusProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$mapRadiusHash();
+
+  @$internal
+  @override
+  MapRadius create() => MapRadius();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(double value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<double>(value),
+    );
+  }
+}
+
 String _$mapRadiusHash() => r'6ffa694f17d42995933293260713d95fe439f234';
 
 /// Map radius provider (in km)
-///
-/// Copied from [MapRadius].
-@ProviderFor(MapRadius)
-final mapRadiusProvider =
-    AutoDisposeNotifierProvider<MapRadius, double>.internal(
-  MapRadius.new,
-  name: r'mapRadiusProvider',
-  debugGetCreateSourceHash:
-      const bool.fromEnvironment('dart.vm.product') ? null : _$mapRadiusHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
 
-typedef _$MapRadius = AutoDisposeNotifier<double>;
+abstract class _$MapRadius extends $Notifier<double> {
+  double build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<double, double>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<double, double>,
+              double,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
+/// User location provider
+
+@ProviderFor(UserLocation)
+final userLocationProvider = UserLocationProvider._();
+
+/// User location provider
+final class UserLocationProvider
+    extends $AsyncNotifierProvider<UserLocation, Position> {
+  /// User location provider
+  UserLocationProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'userLocationProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$userLocationHash();
+
+  @$internal
+  @override
+  UserLocation create() => UserLocation();
+}
+
 String _$userLocationHash() => r'dd0d4c73de9d2d572fe8dfba571fedd578956133';
 
 /// User location provider
-///
-/// Copied from [UserLocation].
-@ProviderFor(UserLocation)
-final userLocationProvider =
-    AutoDisposeAsyncNotifierProvider<UserLocation, Position>.internal(
-  UserLocation.new,
-  name: r'userLocationProvider',
-  debugGetCreateSourceHash:
-      const bool.fromEnvironment('dart.vm.product') ? null : _$userLocationHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
 
-typedef _$UserLocation = AutoDisposeAsyncNotifier<Position>;
+abstract class _$UserLocation extends $AsyncNotifier<Position> {
+  FutureOr<Position> build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<AsyncValue<Position>, Position>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<AsyncValue<Position>, Position>,
+              AsyncValue<Position>,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
+/// Geo posts controller
+
+@ProviderFor(GeoPosts)
+final geoPostsProvider = GeoPostsProvider._();
+
+/// Geo posts controller
+final class GeoPostsProvider
+    extends $AsyncNotifierProvider<GeoPosts, List<GeoPostEntity>> {
+  /// Geo posts controller
+  GeoPostsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'geoPostsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$geoPostsHash();
+
+  @$internal
+  @override
+  GeoPosts create() => GeoPosts();
+}
+
 String _$geoPostsHash() => r'dc628393b42c94e9ec0b8c8a4fdd372dcc584a42';
 
 /// Geo posts controller
-///
-/// Copied from [GeoPosts].
-@ProviderFor(GeoPosts)
-final geoPostsProvider =
-    AutoDisposeAsyncNotifierProvider<GeoPosts, List<GeoPostEntity>>.internal(
-  GeoPosts.new,
-  name: r'geoPostsProvider',
-  debugGetCreateSourceHash:
-      const bool.fromEnvironment('dart.vm.product') ? null : _$geoPostsHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
 
-typedef _$GeoPosts = AutoDisposeAsyncNotifier<List<GeoPostEntity>>;
-// ignore_for_file: type=lint
-// ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member
+abstract class _$GeoPosts extends $AsyncNotifier<List<GeoPostEntity>> {
+  FutureOr<List<GeoPostEntity>> build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref =
+        this.ref as $Ref<AsyncValue<List<GeoPostEntity>>, List<GeoPostEntity>>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<AsyncValue<List<GeoPostEntity>>, List<GeoPostEntity>>,
+              AsyncValue<List<GeoPostEntity>>,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}

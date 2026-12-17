@@ -9,13 +9,13 @@ part 'vibes_providers.g.dart';
 
 /// Vibes remote datasource provider
 @riverpod
-VibesRemoteDataSource vibesRemoteDataSource(VibesRemoteDataSourceRef ref) {
+VibesRemoteDataSource vibesRemoteDataSource(Ref ref) {
   return VibesRemoteDataSource(ref.watch(networkDioProvider));
 }
 
 /// Vibes repository provider
 @riverpod
-VibesRepository vibesRepository(VibesRepositoryRef ref) {
+VibesRepository vibesRepository(Ref ref) {
   return VibesRepositoryImpl(
     remoteDataSource: ref.watch(vibesRemoteDataSourceProvider),
   );

@@ -17,7 +17,7 @@ part 'post_model.g.dart';
 /// **Referencias:**
 /// - Backend: `src/models/post.model.js`
 @freezed
-class PostModel with _$PostModel {
+abstract class PostModel with _$PostModel {
   const factory PostModel({
     /// ID único del post.
     required String id,

@@ -15,7 +15,7 @@ part 'auth_response_entity.freezed.dart';
 /// **Referencias:**
 /// - Backend: `src/controllers/auth.controller.js` (login/register response).
 @freezed
-class AuthResponseEntity with _$AuthResponseEntity {
+abstract class AuthResponseEntity with _$AuthResponseEntity {
   const factory AuthResponseEntity({
     /// Token JWT (JSON Web Token) válido.
     /// Debe enviarse en el header `Authorization: Bearer <token>` en requests protegidos.

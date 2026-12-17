@@ -19,7 +19,7 @@ class VoiceCloningScreen extends ConsumerStatefulWidget {
 }
 
 class _VoiceCloningScreenState extends ConsumerState<VoiceCloningScreen> {
-  late final Record _audioRecorder;
+  late final AudioRecorder _audioRecorder;
   late final AudioPlayer _audioPlayer;
   
   bool _isRecording = false;
@@ -31,7 +31,7 @@ class _VoiceCloningScreenState extends ConsumerState<VoiceCloningScreen> {
   @override
   void initState() {
     super.initState();
-    _audioRecorder = Record();
+    _audioRecorder = AudioRecorder();
     _audioPlayer = AudioPlayer();
     
     _audioPlayer.onPlayerComplete.listen((event) {
@@ -55,7 +55,7 @@ class _VoiceCloningScreenState extends ConsumerState<VoiceCloningScreen> {
         final directory = await getTemporaryDirectory();
         final path = '${directory.path}/voice_clone_${DateTime.now().millisecondsSinceEpoch}.m4a';
 
-        await _audioRecorder.start(path: path, encoder: AudioEncoder.aacLc);
+        await _audioRecorder.start(const RecordConfig(encoder: AudioEncoder.aacLc), path: path);
 
         setState(() {
           _isRecording = true;

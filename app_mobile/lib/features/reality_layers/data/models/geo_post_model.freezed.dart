@@ -1,6 +1,6 @@
-// coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
-// ignore_for_file: type=lint
+// coverage:ignore-file
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'geo_post_model.dart';
@@ -9,469 +9,332 @@ part of 'geo_post_model.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format off
 T _$identity<T>(T value) => value;
-
-final _privateConstructorUsedError = UnsupportedError(
-    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
-
-GeoPostModel _$GeoPostModelFromJson(Map<String, dynamic> json) {
-  return _GeoPostModel.fromJson(json);
-}
 
 /// @nodoc
 mixin _$GeoPostModel {
-  String get id => throw _privateConstructorUsedError;
-  String get authorId => throw _privateConstructorUsedError;
-  String get authorName => throw _privateConstructorUsedError;
-  String? get authorAvatar => throw _privateConstructorUsedError;
-  String get content => throw _privateConstructorUsedError;
-  List<String>? get mediaUrls => throw _privateConstructorUsedError;
-  String get realityLayer => throw _privateConstructorUsedError;
-  double get latitude => throw _privateConstructorUsedError;
-  double get longitude => throw _privateConstructorUsedError;
-  String? get locationName => throw _privateConstructorUsedError;
-  DateTime get createdAt => throw _privateConstructorUsedError;
-  int get likeCount => throw _privateConstructorUsedError;
-  int get commentCount => throw _privateConstructorUsedError;
-  bool get isLiked => throw _privateConstructorUsedError;
-  double? get distance => throw _privateConstructorUsedError;
 
-  Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
-  @JsonKey(ignore: true)
-  $GeoPostModelCopyWith<GeoPostModel> get copyWith =>
-      throw _privateConstructorUsedError;
+ String get id; String get authorId; String get authorName; String? get authorAvatar; String get content; List<String>? get mediaUrls; String get realityLayer; double get latitude; double get longitude; String? get locationName;/// Huella de autenticidad del contenido, si fue verificado.
+ String? get contentDNA; DateTime get createdAt; int get likeCount; int get commentCount; bool get isLiked; double? get distance;
+/// Create a copy of GeoPostModel
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$GeoPostModelCopyWith<GeoPostModel> get copyWith => _$GeoPostModelCopyWithImpl<GeoPostModel>(this as GeoPostModel, _$identity);
+
+  /// Serializes this GeoPostModel to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as GeoPostModel;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is GeoPostModel&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.authorId, _this.authorId) || other.authorId == _this.authorId)&&(identical(other.authorName, _this.authorName) || other.authorName == _this.authorName)&&(identical(other.authorAvatar, _this.authorAvatar) || other.authorAvatar == _this.authorAvatar)&&(identical(other.content, _this.content) || other.content == _this.content)&&const DeepCollectionEquality().equals(other.mediaUrls, _this.mediaUrls)&&(identical(other.realityLayer, _this.realityLayer) || other.realityLayer == _this.realityLayer)&&(identical(other.latitude, _this.latitude) || other.latitude == _this.latitude)&&(identical(other.longitude, _this.longitude) || other.longitude == _this.longitude)&&(identical(other.locationName, _this.locationName) || other.locationName == _this.locationName)&&(identical(other.contentDNA, _this.contentDNA) || other.contentDNA == _this.contentDNA)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.likeCount, _this.likeCount) || other.likeCount == _this.likeCount)&&(identical(other.commentCount, _this.commentCount) || other.commentCount == _this.commentCount)&&(identical(other.isLiked, _this.isLiked) || other.isLiked == _this.isLiked)&&(identical(other.distance, _this.distance) || other.distance == _this.distance));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as GeoPostModel;
+  return Object.hash(runtimeType,_this.id,_this.authorId,_this.authorName,_this.authorAvatar,_this.content,const DeepCollectionEquality().hash(_this.mediaUrls),_this.realityLayer,_this.latitude,_this.longitude,_this.locationName,_this.contentDNA,_this.createdAt,_this.likeCount,_this.commentCount,_this.isLiked,_this.distance);
+}
+
+@override
+String toString() {
+  final _this = this as GeoPostModel;
+  return 'GeoPostModel(id: ${_this.id}, authorId: ${_this.authorId}, authorName: ${_this.authorName}, authorAvatar: ${_this.authorAvatar}, content: ${_this.content}, mediaUrls: ${_this.mediaUrls}, realityLayer: ${_this.realityLayer}, latitude: ${_this.latitude}, longitude: ${_this.longitude}, locationName: ${_this.locationName}, contentDNA: ${_this.contentDNA}, createdAt: ${_this.createdAt}, likeCount: ${_this.likeCount}, commentCount: ${_this.commentCount}, isLiked: ${_this.isLiked}, distance: ${_this.distance})';
+}
+
+
 }
 
 /// @nodoc
-abstract class $GeoPostModelCopyWith<$Res> {
-  factory $GeoPostModelCopyWith(
-          GeoPostModel value, $Res Function(GeoPostModel) then) =
-      _$GeoPostModelCopyWithImpl<$Res, GeoPostModel>;
-  @useResult
-  $Res call(
-      {String id,
-      String authorId,
-      String authorName,
-      String? authorAvatar,
-      String content,
-      List<String>? mediaUrls,
-      String realityLayer,
-      double latitude,
-      double longitude,
-      String? locationName,
-      DateTime createdAt,
-      int likeCount,
-      int commentCount,
-      bool isLiked,
-      double? distance});
-}
+abstract mixin class $GeoPostModelCopyWith<$Res>  {
+  factory $GeoPostModelCopyWith(GeoPostModel value, $Res Function(GeoPostModel) _then) = _$GeoPostModelCopyWithImpl;
+@useResult
+$Res call({
+ String id, String authorId, String authorName, String? authorAvatar, String content, List<String>? mediaUrls, String realityLayer, double latitude, double longitude, String? locationName, String? contentDNA, DateTime createdAt, int likeCount, int commentCount, bool isLiked, double? distance
+});
 
+
+
+
+}
 /// @nodoc
-class _$GeoPostModelCopyWithImpl<$Res, $Val extends GeoPostModel>
+class _$GeoPostModelCopyWithImpl<$Res>
     implements $GeoPostModelCopyWith<$Res> {
-  _$GeoPostModelCopyWithImpl(this._value, this._then);
+  _$GeoPostModelCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final GeoPostModel _self;
+  final $Res Function(GeoPostModel) _then;
 
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? id = null,
-    Object? authorId = null,
-    Object? authorName = null,
-    Object? authorAvatar = freezed,
-    Object? content = null,
-    Object? mediaUrls = freezed,
-    Object? realityLayer = null,
-    Object? latitude = null,
-    Object? longitude = null,
-    Object? locationName = freezed,
-    Object? createdAt = null,
-    Object? likeCount = null,
-    Object? commentCount = null,
-    Object? isLiked = null,
-    Object? distance = freezed,
-  }) {
-    return _then(_value.copyWith(
-      id: null == id
-          ? _value.id
-          : id // ignore: cast_nullable_to_non_nullable
-              as String,
-      authorId: null == authorId
-          ? _value.authorId
-          : authorId // ignore: cast_nullable_to_non_nullable
-              as String,
-      authorName: null == authorName
-          ? _value.authorName
-          : authorName // ignore: cast_nullable_to_non_nullable
-              as String,
-      authorAvatar: freezed == authorAvatar
-          ? _value.authorAvatar
-          : authorAvatar // ignore: cast_nullable_to_non_nullable
-              as String?,
-      content: null == content
-          ? _value.content
-          : content // ignore: cast_nullable_to_non_nullable
-              as String,
-      mediaUrls: freezed == mediaUrls
-          ? _value.mediaUrls
-          : mediaUrls // ignore: cast_nullable_to_non_nullable
-              as List<String>?,
-      realityLayer: null == realityLayer
-          ? _value.realityLayer
-          : realityLayer // ignore: cast_nullable_to_non_nullable
-              as String,
-      latitude: null == latitude
-          ? _value.latitude
-          : latitude // ignore: cast_nullable_to_non_nullable
-              as double,
-      longitude: null == longitude
-          ? _value.longitude
-          : longitude // ignore: cast_nullable_to_non_nullable
-              as double,
-      locationName: freezed == locationName
-          ? _value.locationName
-          : locationName // ignore: cast_nullable_to_non_nullable
-              as String?,
-      createdAt: null == createdAt
-          ? _value.createdAt
-          : createdAt // ignore: cast_nullable_to_non_nullable
-              as DateTime,
-      likeCount: null == likeCount
-          ? _value.likeCount
-          : likeCount // ignore: cast_nullable_to_non_nullable
-              as int,
-      commentCount: null == commentCount
-          ? _value.commentCount
-          : commentCount // ignore: cast_nullable_to_non_nullable
-              as int,
-      isLiked: null == isLiked
-          ? _value.isLiked
-          : isLiked // ignore: cast_nullable_to_non_nullable
-              as bool,
-      distance: freezed == distance
-          ? _value.distance
-          : distance // ignore: cast_nullable_to_non_nullable
-              as double?,
-    ) as $Val);
-  }
+/// Create a copy of GeoPostModel
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? authorId = null,Object? authorName = null,Object? authorAvatar = freezed,Object? content = null,Object? mediaUrls = freezed,Object? realityLayer = null,Object? latitude = null,Object? longitude = null,Object? locationName = freezed,Object? contentDNA = freezed,Object? createdAt = null,Object? likeCount = null,Object? commentCount = null,Object? isLiked = null,Object? distance = freezed,}) {
+  return _then(GeoPostModel(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,authorId: null == authorId ? _self.authorId : authorId // ignore: cast_nullable_to_non_nullable
+as String,authorName: null == authorName ? _self.authorName : authorName // ignore: cast_nullable_to_non_nullable
+as String,authorAvatar: freezed == authorAvatar ? _self.authorAvatar : authorAvatar // ignore: cast_nullable_to_non_nullable
+as String?,content: null == content ? _self.content : content // ignore: cast_nullable_to_non_nullable
+as String,mediaUrls: freezed == mediaUrls ? _self.mediaUrls : mediaUrls // ignore: cast_nullable_to_non_nullable
+as List<String>?,realityLayer: null == realityLayer ? _self.realityLayer : realityLayer // ignore: cast_nullable_to_non_nullable
+as String,latitude: null == latitude ? _self.latitude : latitude // ignore: cast_nullable_to_non_nullable
+as double,longitude: null == longitude ? _self.longitude : longitude // ignore: cast_nullable_to_non_nullable
+as double,locationName: freezed == locationName ? _self.locationName : locationName // ignore: cast_nullable_to_non_nullable
+as String?,contentDNA: freezed == contentDNA ? _self.contentDNA : contentDNA // ignore: cast_nullable_to_non_nullable
+as String?,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime,likeCount: null == likeCount ? _self.likeCount : likeCount // ignore: cast_nullable_to_non_nullable
+as int,commentCount: null == commentCount ? _self.commentCount : commentCount // ignore: cast_nullable_to_non_nullable
+as int,isLiked: null == isLiked ? _self.isLiked : isLiked // ignore: cast_nullable_to_non_nullable
+as bool,distance: freezed == distance ? _self.distance : distance // ignore: cast_nullable_to_non_nullable
+as double?,
+  ));
 }
 
-/// @nodoc
-abstract class _$$GeoPostModelImplCopyWith<$Res>
-    implements $GeoPostModelCopyWith<$Res> {
-  factory _$$GeoPostModelImplCopyWith(
-          _$GeoPostModelImpl value, $Res Function(_$GeoPostModelImpl) then) =
-      __$$GeoPostModelImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call(
-      {String id,
-      String authorId,
-      String authorName,
-      String? authorAvatar,
-      String content,
-      List<String>? mediaUrls,
-      String realityLayer,
-      double latitude,
-      double longitude,
-      String? locationName,
-      DateTime createdAt,
-      int likeCount,
-      int commentCount,
-      bool isLiked,
-      double? distance});
 }
 
-/// @nodoc
-class __$$GeoPostModelImplCopyWithImpl<$Res>
-    extends _$GeoPostModelCopyWithImpl<$Res, _$GeoPostModelImpl>
-    implements _$$GeoPostModelImplCopyWith<$Res> {
-  __$$GeoPostModelImplCopyWithImpl(
-      _$GeoPostModelImpl _value, $Res Function(_$GeoPostModelImpl) _then)
-      : super(_value, _then);
 
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? id = null,
-    Object? authorId = null,
-    Object? authorName = null,
-    Object? authorAvatar = freezed,
-    Object? content = null,
-    Object? mediaUrls = freezed,
-    Object? realityLayer = null,
-    Object? latitude = null,
-    Object? longitude = null,
-    Object? locationName = freezed,
-    Object? createdAt = null,
-    Object? likeCount = null,
-    Object? commentCount = null,
-    Object? isLiked = null,
-    Object? distance = freezed,
-  }) {
-    return _then(_$GeoPostModelImpl(
-      id: null == id
-          ? _value.id
-          : id // ignore: cast_nullable_to_non_nullable
-              as String,
-      authorId: null == authorId
-          ? _value.authorId
-          : authorId // ignore: cast_nullable_to_non_nullable
-              as String,
-      authorName: null == authorName
-          ? _value.authorName
-          : authorName // ignore: cast_nullable_to_non_nullable
-              as String,
-      authorAvatar: freezed == authorAvatar
-          ? _value.authorAvatar
-          : authorAvatar // ignore: cast_nullable_to_non_nullable
-              as String?,
-      content: null == content
-          ? _value.content
-          : content // ignore: cast_nullable_to_non_nullable
-              as String,
-      mediaUrls: freezed == mediaUrls
-          ? _value._mediaUrls
-          : mediaUrls // ignore: cast_nullable_to_non_nullable
-              as List<String>?,
-      realityLayer: null == realityLayer
-          ? _value.realityLayer
-          : realityLayer // ignore: cast_nullable_to_non_nullable
-              as String,
-      latitude: null == latitude
-          ? _value.latitude
-          : latitude // ignore: cast_nullable_to_non_nullable
-              as double,
-      longitude: null == longitude
-          ? _value.longitude
-          : longitude // ignore: cast_nullable_to_non_nullable
-              as double,
-      locationName: freezed == locationName
-          ? _value.locationName
-          : locationName // ignore: cast_nullable_to_non_nullable
-              as String?,
-      createdAt: null == createdAt
-          ? _value.createdAt
-          : createdAt // ignore: cast_nullable_to_non_nullable
-              as DateTime,
-      likeCount: null == likeCount
-          ? _value.likeCount
-          : likeCount // ignore: cast_nullable_to_non_nullable
-              as int,
-      commentCount: null == commentCount
-          ? _value.commentCount
-          : commentCount // ignore: cast_nullable_to_non_nullable
-              as int,
-      isLiked: null == isLiked
-          ? _value.isLiked
-          : isLiked // ignore: cast_nullable_to_non_nullable
-              as bool,
-      distance: freezed == distance
-          ? _value.distance
-          : distance // ignore: cast_nullable_to_non_nullable
-              as double?,
-    ));
-  }
+/// Adds pattern-matching-related methods to [GeoPostModel].
+extension GeoPostModelPatterns on GeoPostModel {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _GeoPostModel value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _GeoPostModel() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _GeoPostModel value)  $default,){
+final _that = this;
+switch (_that) {
+case _GeoPostModel():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _GeoPostModel value)?  $default,){
+final _that = this;
+switch (_that) {
+case _GeoPostModel() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String authorId,  String authorName,  String? authorAvatar,  String content,  List<String>? mediaUrls,  String realityLayer,  double latitude,  double longitude,  String? locationName,  String? contentDNA,  DateTime createdAt,  int likeCount,  int commentCount,  bool isLiked,  double? distance)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _GeoPostModel() when $default != null:
+return $default(_that.id,_that.authorId,_that.authorName,_that.authorAvatar,_that.content,_that.mediaUrls,_that.realityLayer,_that.latitude,_that.longitude,_that.locationName,_that.contentDNA,_that.createdAt,_that.likeCount,_that.commentCount,_that.isLiked,_that.distance);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String authorId,  String authorName,  String? authorAvatar,  String content,  List<String>? mediaUrls,  String realityLayer,  double latitude,  double longitude,  String? locationName,  String? contentDNA,  DateTime createdAt,  int likeCount,  int commentCount,  bool isLiked,  double? distance)  $default,) {final _that = this;
+switch (_that) {
+case _GeoPostModel():
+return $default(_that.id,_that.authorId,_that.authorName,_that.authorAvatar,_that.content,_that.mediaUrls,_that.realityLayer,_that.latitude,_that.longitude,_that.locationName,_that.contentDNA,_that.createdAt,_that.likeCount,_that.commentCount,_that.isLiked,_that.distance);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String authorId,  String authorName,  String? authorAvatar,  String content,  List<String>? mediaUrls,  String realityLayer,  double latitude,  double longitude,  String? locationName,  String? contentDNA,  DateTime createdAt,  int likeCount,  int commentCount,  bool isLiked,  double? distance)?  $default,) {final _that = this;
+switch (_that) {
+case _GeoPostModel() when $default != null:
+return $default(_that.id,_that.authorId,_that.authorName,_that.authorAvatar,_that.content,_that.mediaUrls,_that.realityLayer,_that.latitude,_that.longitude,_that.locationName,_that.contentDNA,_that.createdAt,_that.likeCount,_that.commentCount,_that.isLiked,_that.distance);case _:
+  return null;
+
+}
+}
+
 }
 
 /// @nodoc
 @JsonSerializable()
-class _$GeoPostModelImpl extends _GeoPostModel {
-  const _$GeoPostModelImpl(
-      {required this.id,
-      required this.authorId,
-      required this.authorName,
-      this.authorAvatar,
-      required this.content,
-      final List<String>? mediaUrls,
-      required this.realityLayer,
-      required this.latitude,
-      required this.longitude,
-      this.locationName,
-      required this.createdAt,
-      this.likeCount = 0,
-      this.commentCount = 0,
-      this.isLiked = false,
-      this.distance})
-      : _mediaUrls = mediaUrls,
-        super._();
 
-  factory _$GeoPostModelImpl.fromJson(Map<String, dynamic> json) =>
-      _$$GeoPostModelImplFromJson(json);
+class _GeoPostModel extends GeoPostModel {
+  const _GeoPostModel({required this.id, required this.authorId, required this.authorName, this.authorAvatar, required this.content,  List<String>? mediaUrls, required this.realityLayer, required this.latitude, required this.longitude, this.locationName, this.contentDNA, required this.createdAt, this.likeCount = 0, this.commentCount = 0, this.isLiked = false, this.distance}): _mediaUrls = mediaUrls,super._();
+  factory _GeoPostModel.fromJson(Map<String, dynamic> json) => _$GeoPostModelFromJson(json);
 
-  @override
-  final String id;
-  @override
-  final String authorId;
-  @override
-  final String authorName;
-  @override
-  final String? authorAvatar;
-  @override
-  final String content;
-  final List<String>? _mediaUrls;
-  @override
-  List<String>? get mediaUrls {
-    final value = _mediaUrls;
-    if (value == null) return null;
-    if (_mediaUrls is EqualUnmodifiableListView) return _mediaUrls;
-    // ignore: implicit_dynamic_type
-    return EqualUnmodifiableListView(value);
-  }
-
-  @override
-  final String realityLayer;
-  @override
-  final double latitude;
-  @override
-  final double longitude;
-  @override
-  final String? locationName;
-  @override
-  final DateTime createdAt;
-  @override
-  @JsonKey()
-  final int likeCount;
-  @override
-  @JsonKey()
-  final int commentCount;
-  @override
-  @JsonKey()
-  final bool isLiked;
-  @override
-  final double? distance;
-
-  @override
-  String toString() {
-    return 'GeoPostModel(id: $id, authorId: $authorId, authorName: $authorName, authorAvatar: $authorAvatar, content: $content, mediaUrls: $mediaUrls, realityLayer: $realityLayer, latitude: $latitude, longitude: $longitude, locationName: $locationName, createdAt: $createdAt, likeCount: $likeCount, commentCount: $commentCount, isLiked: $isLiked, distance: $distance)';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$GeoPostModelImpl &&
-            (identical(other.id, id) || other.id == id) &&
-            (identical(other.authorId, authorId) ||
-                other.authorId == authorId) &&
-            (identical(other.authorName, authorName) ||
-                other.authorName == authorName) &&
-            (identical(other.authorAvatar, authorAvatar) ||
-                other.authorAvatar == authorAvatar) &&
-            (identical(other.content, content) || other.content == content) &&
-            const DeepCollectionEquality()
-                .equals(other._mediaUrls, _mediaUrls) &&
-            (identical(other.realityLayer, realityLayer) ||
-                other.realityLayer == realityLayer) &&
-            (identical(other.latitude, latitude) ||
-                other.latitude == latitude) &&
-            (identical(other.longitude, longitude) ||
-                other.longitude == longitude) &&
-            (identical(other.locationName, locationName) ||
-                other.locationName == locationName) &&
-            (identical(other.createdAt, createdAt) ||
-                other.createdAt == createdAt) &&
-            (identical(other.likeCount, likeCount) ||
-                other.likeCount == likeCount) &&
-            (identical(other.commentCount, commentCount) ||
-                other.commentCount == commentCount) &&
-            (identical(other.isLiked, isLiked) || other.isLiked == isLiked) &&
-            (identical(other.distance, distance) ||
-                other.distance == distance));
-  }
-
-  @JsonKey(ignore: true)
-  @override
-  int get hashCode => Object.hash(
-      runtimeType,
-      id,
-      authorId,
-      authorName,
-      authorAvatar,
-      content,
-      const DeepCollectionEquality().hash(_mediaUrls),
-      realityLayer,
-      latitude,
-      longitude,
-      locationName,
-      createdAt,
-      likeCount,
-      commentCount,
-      isLiked,
-      distance);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$GeoPostModelImplCopyWith<_$GeoPostModelImpl> get copyWith =>
-      __$$GeoPostModelImplCopyWithImpl<_$GeoPostModelImpl>(this, _$identity);
-
-  @override
-  Map<String, dynamic> toJson() {
-    return _$$GeoPostModelImplToJson(
-      this,
-    );
-  }
+@override final  String id;
+@override final  String authorId;
+@override final  String authorName;
+@override final  String? authorAvatar;
+@override final  String content;
+ final  List<String>? _mediaUrls;
+@override List<String>? get mediaUrls {
+  final value = _mediaUrls;
+  if (value == null) return null;
+  if (_mediaUrls is EqualUnmodifiableListView) return _mediaUrls;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(value);
 }
 
-abstract class _GeoPostModel extends GeoPostModel {
-  const factory _GeoPostModel(
-      {required final String id,
-      required final String authorId,
-      required final String authorName,
-      final String? authorAvatar,
-      required final String content,
-      final List<String>? mediaUrls,
-      required final String realityLayer,
-      required final double latitude,
-      required final double longitude,
-      final String? locationName,
-      required final DateTime createdAt,
-      final int likeCount,
-      final int commentCount,
-      final bool isLiked,
-      final double? distance}) = _$GeoPostModelImpl;
-  const _GeoPostModel._() : super._();
+@override final  String realityLayer;
+@override final  double latitude;
+@override final  double longitude;
+@override final  String? locationName;
+/// Huella de autenticidad del contenido, si fue verificado.
+@override final  String? contentDNA;
+@override final  DateTime createdAt;
+@override@JsonKey() final  int likeCount;
+@override@JsonKey() final  int commentCount;
+@override@JsonKey() final  bool isLiked;
+@override final  double? distance;
 
-  factory _GeoPostModel.fromJson(Map<String, dynamic> json) =
-      _$GeoPostModelImpl.fromJson;
+/// Create a copy of GeoPostModel
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$GeoPostModelCopyWith<_GeoPostModel> get copyWith => __$GeoPostModelCopyWithImpl<_GeoPostModel>(this, _$identity);
 
-  @override
-  String get id;
-  @override
-  String get authorId;
-  @override
-  String get authorName;
-  @override
-  String? get authorAvatar;
-  @override
-  String get content;
-  @override
-  List<String>? get mediaUrls;
-  @override
-  String get realityLayer;
-  @override
-  double get latitude;
-  @override
-  double get longitude;
-  @override
-  String? get locationName;
-  @override
-  DateTime get createdAt;
-  @override
-  int get likeCount;
-  @override
-  int get commentCount;
-  @override
-  bool get isLiked;
-  @override
-  double? get distance;
-  @override
-  @JsonKey(ignore: true)
-  _$$GeoPostModelImplCopyWith<_$GeoPostModelImpl> get copyWith =>
-      throw _privateConstructorUsedError;
+@override
+Map<String, dynamic> toJson() {
+  return _$GeoPostModelToJson(this, );
 }
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _GeoPostModel&&(identical(other.id, id) || other.id == id)&&(identical(other.authorId, authorId) || other.authorId == authorId)&&(identical(other.authorName, authorName) || other.authorName == authorName)&&(identical(other.authorAvatar, authorAvatar) || other.authorAvatar == authorAvatar)&&(identical(other.content, content) || other.content == content)&&const DeepCollectionEquality().equals(other.mediaUrls, _mediaUrls)&&(identical(other.realityLayer, realityLayer) || other.realityLayer == realityLayer)&&(identical(other.latitude, latitude) || other.latitude == latitude)&&(identical(other.longitude, longitude) || other.longitude == longitude)&&(identical(other.locationName, locationName) || other.locationName == locationName)&&(identical(other.contentDNA, contentDNA) || other.contentDNA == contentDNA)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.likeCount, likeCount) || other.likeCount == likeCount)&&(identical(other.commentCount, commentCount) || other.commentCount == commentCount)&&(identical(other.isLiked, isLiked) || other.isLiked == isLiked)&&(identical(other.distance, distance) || other.distance == distance));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,id,authorId,authorName,authorAvatar,content,const DeepCollectionEquality().hash(_mediaUrls),realityLayer,latitude,longitude,locationName,contentDNA,createdAt,likeCount,commentCount,isLiked,distance);
+}
+
+@override
+String toString() {
+    return 'GeoPostModel(id: $id, authorId: $authorId, authorName: $authorName, authorAvatar: $authorAvatar, content: $content, mediaUrls: $mediaUrls, realityLayer: $realityLayer, latitude: $latitude, longitude: $longitude, locationName: $locationName, contentDNA: $contentDNA, createdAt: $createdAt, likeCount: $likeCount, commentCount: $commentCount, isLiked: $isLiked, distance: $distance)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$GeoPostModelCopyWith<$Res> implements $GeoPostModelCopyWith<$Res> {
+  factory _$GeoPostModelCopyWith(_GeoPostModel value, $Res Function(_GeoPostModel) _then) = __$GeoPostModelCopyWithImpl;
+@override @useResult
+$Res call({
+ String id, String authorId, String authorName, String? authorAvatar, String content, List<String>? mediaUrls, String realityLayer, double latitude, double longitude, String? locationName, String? contentDNA, DateTime createdAt, int likeCount, int commentCount, bool isLiked, double? distance
+});
+
+
+
+
+}
+/// @nodoc
+class __$GeoPostModelCopyWithImpl<$Res>
+    implements _$GeoPostModelCopyWith<$Res> {
+  __$GeoPostModelCopyWithImpl(this._self, this._then);
+
+  final _GeoPostModel _self;
+  final $Res Function(_GeoPostModel) _then;
+
+/// Create a copy of GeoPostModel
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? authorId = null,Object? authorName = null,Object? authorAvatar = freezed,Object? content = null,Object? mediaUrls = freezed,Object? realityLayer = null,Object? latitude = null,Object? longitude = null,Object? locationName = freezed,Object? contentDNA = freezed,Object? createdAt = null,Object? likeCount = null,Object? commentCount = null,Object? isLiked = null,Object? distance = freezed,}) {
+  return _then(_GeoPostModel(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,authorId: null == authorId ? _self.authorId : authorId // ignore: cast_nullable_to_non_nullable
+as String,authorName: null == authorName ? _self.authorName : authorName // ignore: cast_nullable_to_non_nullable
+as String,authorAvatar: freezed == authorAvatar ? _self.authorAvatar : authorAvatar // ignore: cast_nullable_to_non_nullable
+as String?,content: null == content ? _self.content : content // ignore: cast_nullable_to_non_nullable
+as String,mediaUrls: freezed == mediaUrls ? _self._mediaUrls : mediaUrls // ignore: cast_nullable_to_non_nullable
+as List<String>?,realityLayer: null == realityLayer ? _self.realityLayer : realityLayer // ignore: cast_nullable_to_non_nullable
+as String,latitude: null == latitude ? _self.latitude : latitude // ignore: cast_nullable_to_non_nullable
+as double,longitude: null == longitude ? _self.longitude : longitude // ignore: cast_nullable_to_non_nullable
+as double,locationName: freezed == locationName ? _self.locationName : locationName // ignore: cast_nullable_to_non_nullable
+as String?,contentDNA: freezed == contentDNA ? _self.contentDNA : contentDNA // ignore: cast_nullable_to_non_nullable
+as String?,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
+as DateTime,likeCount: null == likeCount ? _self.likeCount : likeCount // ignore: cast_nullable_to_non_nullable
+as int,commentCount: null == commentCount ? _self.commentCount : commentCount // ignore: cast_nullable_to_non_nullable
+as int,isLiked: null == isLiked ? _self.isLiked : isLiked // ignore: cast_nullable_to_non_nullable
+as bool,distance: freezed == distance ? _self.distance : distance // ignore: cast_nullable_to_non_nullable
+as double?,
+  ));
+}
+
+
+}
+
+// dart format on
