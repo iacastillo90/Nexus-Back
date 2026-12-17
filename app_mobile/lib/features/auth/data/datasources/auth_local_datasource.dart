@@ -1,63 +1,17 @@
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import '../../../../core/storage/storage_service.dart';
 
-/// 🔐 **Fuente de Datos Local de Autenticación**
-///
-/// Gestiona el almacenamiento seguro de credenciales en el dispositivo.
-///
-/// **Responsabilidades:**
-/// - Guardar/Leer/Borrar Token JWT.
-/// - Guardar/Leer/Borrar Refresh Token.
-/// - Limpiar sesión completa.
-///
-/// **Dependencias:**
-/// - [FlutterSecureStorage]: Para encriptación nativa (Keychain/Keystore).
+/// Tokens de sesión guardados en el almacenamiento seguro del dispositivo.
 class AuthLocalDataSource {
-  final FlutterSecureStorage secureStorage;
+  AuthLocalDataSource(this._storage);
 
-  static const String _tokenKey = 'auth_token';
-  static const String _refreshTokenKey = 'refresh_token';
-  static const String _userKey = 'cached_user';
+  final StorageService _storage;
 
-  AuthLocalDataSource(this.secureStorage);
+  Future<void> saveSession({required String token, String? refreshToken}) =>
+      _storage.saveSession(token: token, refreshToken: refreshToken);
 
-  /// 💾 **Guardar Token de Acceso**
-  Future<void> saveToken(String token) async {
-    await secureStorage.write(key: _tokenKey, value: token);
-  }
+  Future<String?> getToken() => _storage.getToken();
 
-  /// 🔓 **Obtener Token de Acceso**
-  Future<String?> getToken() async {
-    return await secureStorage.read(key: _tokenKey);
-  }
+  Future<String?> getRefreshToken() => _storage.getRefreshToken();
 
-  /// 🗑️ **Borrar Token de Acceso**
-  Future<void> deleteToken() async {
-    await secureStorage.delete(key: _tokenKey);
-  }
-
-  /// 💾 **Guardar Refresh Token**
-  Future<void> saveRefreshToken(String refreshToken) async {
-    await secureStorage.write(key: _refreshTokenKey, value: refreshToken);
-  }
-
-  /// 🔓 **Obtener Refresh Token**
-  Future<String?> getRefreshToken() async {
-    return await secureStorage.read(key: _refreshTokenKey);
-  }
-
-  /// 🗑️ **Borrar Refresh Token**
-  Future<void> deleteRefreshToken() async {
-    await secureStorage.delete(key: _refreshTokenKey);
-  }
-
-  /// 🧹 **Limpiar Datos de Sesión**
-  ///
-  /// Elimina todos los tokens y datos de usuario cacheados.
-  Future<void> clearAuthData() async {
-    await Future.wait([
-      deleteToken(),
-      deleteRefreshToken(),
-      secureStorage.delete(key: _userKey),
-    ]);
-  }
+  Future<void> clearAuthData() => _storage.clearSession();
 }

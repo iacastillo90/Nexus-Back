@@ -17,6 +17,12 @@ class NexusTextField extends StatelessWidget {
   final String? errorText;
   final ValueChanged<String>? onChanged;
   final int? maxLines;
+  final FormFieldValidator<String>? validator;
+  final TextInputAction? textInputAction;
+  final ValueChanged<String>? onSubmitted;
+  final Iterable<String>? autofillHints;
+  final int? maxLength;
+  final bool enabled;
 
   const NexusTextField({
     super.key,
@@ -30,6 +36,12 @@ class NexusTextField extends StatelessWidget {
     this.errorText,
     this.onChanged,
     this.maxLines = 1,
+    this.validator,
+    this.textInputAction,
+    this.onSubmitted,
+    this.autofillHints,
+    this.maxLength,
+    this.enabled = true,
   });
 
   @override
@@ -46,12 +58,19 @@ class NexusTextField extends StatelessWidget {
           ),
           const SizedBox(height: AppDimensions.space8),
         ],
-        TextField(
+        TextFormField(
           controller: controller,
           obscureText: obscureText,
           keyboardType: keyboardType,
           onChanged: onChanged,
           maxLines: maxLines,
+          validator: validator,
+          textInputAction: textInputAction,
+          onFieldSubmitted: onSubmitted,
+          autofillHints: autofillHints,
+          maxLength: maxLength,
+          enabled: enabled,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
           style: AppTypography.bodyMedium.copyWith(color: AppColors.textPrimary),
           cursorColor: AppColors.nexusBlue,
           decoration: InputDecoration(
@@ -64,6 +83,7 @@ class NexusTextField extends StatelessWidget {
                 : null,
             suffixIcon: suffixIcon,
             errorText: errorText,
+            counterText: '',
           ),
         ),
       ],

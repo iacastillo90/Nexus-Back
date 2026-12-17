@@ -1,16 +1,19 @@
 import 'dart:async';
 import 'dart:io';
+
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:record/record.dart';
-import 'package:audioplayers/audioplayers.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:permission_handler/permission_handler.dart';
-import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_typography.dart';
-import '../../../../app/theme/app_dimensions.dart';
-import '../../../../core/widgets/widgets.dart';
+import 'package:record/record.dart';
 
+import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_dimensions.dart';
+import '../../../../app/theme/app_typography.dart';
+import '../../../../core/widgets/widgets.dart';
+import '../../data/datasources/voice_datasource.dart';
+
+/// Graba una muestra, crea la voz del usuario y la prueba leyendo un texto.
 class VoiceCloningScreen extends ConsumerStatefulWidget {
   const VoiceCloningScreen({super.key});
 
@@ -19,270 +22,328 @@ class VoiceCloningScreen extends ConsumerStatefulWidget {
 }
 
 class _VoiceCloningScreenState extends ConsumerState<VoiceCloningScreen> {
-  late final Record _audioRecorder;
-  late final AudioPlayer _audioPlayer;
-  
-  bool _isRecording = false;
-  bool _isPlaying = false;
-  String? _recordingPath;
-  int _recordDuration = 0;
+  static const _script =
+      'Hola, esta es mi voz en Nexus. Leo este texto con calma y a mi ritmo '
+      'normal, para que la copia suene como yo. Me gusta compartir ideas, '
+      'aprender de otras personas y crear cosas nuevas cada día.';
+  static const _minSeconds = 10;
+  static const _maxSeconds = 120;
+
+  final _recorder = AudioRecorder();
+  final _player = AudioPlayer();
+  final _testController =
+      TextEditingController(text: 'Hola, así suena mi voz en Nexus.');
+  StreamSubscription<void>? _playerDone;
+
+  bool _recording = false;
+  bool _playingSample = false;
+  bool _uploading = false;
+  bool _speaking = false;
+  String? _samplePath;
+  int _seconds = 0;
   Timer? _timer;
 
   @override
   void initState() {
     super.initState();
-    _audioRecorder = Record();
-    _audioPlayer = AudioPlayer();
-    
-    _audioPlayer.onPlayerComplete.listen((event) {
-      setState(() {
-        _isPlaying = false;
-      });
+    _playerDone = _player.onPlayerComplete.listen((_) {
+      if (mounted) setState(() => _playingSample = false);
     });
   }
 
   @override
   void dispose() {
     _timer?.cancel();
-    _audioRecorder.dispose();
-    _audioPlayer.dispose();
+    _playerDone?.cancel();
+    _recorder.dispose();
+    _player.dispose();
+    _testController.dispose();
+    _deleteFile(_samplePath);
     super.dispose();
+  }
+
+  void _deleteFile(String? path) {
+    if (path == null) return;
+    final file = File(path);
+    if (file.existsSync()) file.deleteSync();
   }
 
   Future<void> _startRecording() async {
     try {
-      if (await _audioRecorder.hasPermission()) {
-        final directory = await getTemporaryDirectory();
-        final path = '${directory.path}/voice_clone_${DateTime.now().millisecondsSinceEpoch}.m4a';
-
-        await _audioRecorder.start(path: path, encoder: AudioEncoder.aacLc);
-
-        setState(() {
-          _isRecording = true;
-          _recordDuration = 0;
-        });
-
-        _startTimer();
-      } else {
+      if (!await _recorder.hasPermission()) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Microphone permission required')),
+          showMessage(
+            context,
+            'Nexus necesita el micrófono. Actívalo en los ajustes de la app.',
+            isError: true,
           );
         }
+        return;
       }
-    } catch (e) {
-      debugPrint('Error starting recording: $e');
+      final dir = await getTemporaryDirectory();
+      final path =
+          '${dir.path}/voz_${DateTime.now().millisecondsSinceEpoch}.m4a';
+      await _recorder.start(
+        const RecordConfig(encoder: AudioEncoder.aacLc),
+        path: path,
+      );
+      _deleteFile(_samplePath);
+      setState(() {
+        _recording = true;
+        _samplePath = null;
+        _seconds = 0;
+      });
+      _timer?.cancel();
+      _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+        if (!mounted) return;
+        setState(() => _seconds++);
+        if (_seconds >= _maxSeconds) _stopRecording();
+      });
+    } catch (_) {
+      if (mounted) {
+        showMessage(context, 'No se pudo empezar a grabar.', isError: true);
+      }
     }
   }
 
   Future<void> _stopRecording() async {
-    try {
-      final path = await _audioRecorder.stop();
-      _timer?.cancel();
-      
-      setState(() {
-        _isRecording = false;
-        _recordingPath = path;
-      });
-    } catch (e) {
-      debugPrint('Error stopping recording: $e');
-    }
-  }
-
-  Future<void> _playRecording() async {
-    try {
-      if (_recordingPath != null) {
-        Source urlSource = UrlSource(_recordingPath!);
-        await _audioPlayer.play(urlSource);
-        setState(() {
-          _isPlaying = true;
-        });
-      }
-    } catch (e) {
-      debugPrint('Error playing recording: $e');
-    }
-  }
-
-  Future<void> _stopPlayback() async {
-    try {
-      await _audioPlayer.stop();
-      setState(() {
-        _isPlaying = false;
-      });
-    } catch (e) {
-      debugPrint('Error stopping playback: $e');
-    }
-  }
-
-  void _deleteRecording() {
-    setState(() {
-      _recordingPath = null;
-      _isPlaying = false;
-    });
-    // Optionally delete file from storage
-  }
-
-  void _startTimer() {
     _timer?.cancel();
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      setState(() {
-        _recordDuration++;
-      });
+    final path = await _recorder.stop();
+    if (!mounted) return;
+    setState(() {
+      _recording = false;
+      _samplePath = path;
+    });
+    if (_seconds < _minSeconds) {
+      showMessage(
+        context,
+        'Graba al menos $_minSeconds segundos para que la voz se parezca a la tuya.',
+        isError: true,
+      );
+    }
+  }
+
+  Future<void> _togglePlaySample() async {
+    final path = _samplePath;
+    if (path == null) return;
+    if (_playingSample) {
+      await _player.stop();
+      setState(() => _playingSample = false);
+    } else {
+      await _player.play(DeviceFileSource(path));
+      setState(() => _playingSample = true);
+    }
+  }
+
+  void _discardSample() {
+    _player.stop();
+    _deleteFile(_samplePath);
+    setState(() {
+      _samplePath = null;
+      _playingSample = false;
+      _seconds = 0;
     });
   }
 
-  String _formatDuration(int seconds) {
-    final minutes = (seconds / 60).floor();
-    final remainingSeconds = seconds % 60;
-    return '${minutes.toString().padLeft(2, '0')}:${remainingSeconds.toString().padLeft(2, '0')}';
+  Future<void> _upload() async {
+    final path = _samplePath;
+    if (path == null || _seconds < _minSeconds) return;
+    setState(() => _uploading = true);
+    try {
+      await ref.read(voiceDataSourceProvider).clone([path]);
+      if (!mounted) return;
+      _discardSample();
+      ref.invalidate(voiceProfileProvider);
+      showMessage(context, 'Tu voz está lista. Pruébala abajo.');
+    } catch (e) {
+      if (mounted) showMessage(context, friendlyError(e), isError: true);
+    } finally {
+      if (mounted) setState(() => _uploading = false);
+    }
   }
+
+  Future<void> _speak() async {
+    final text = _testController.text.trim();
+    if (text.isEmpty) return;
+    setState(() => _speaking = true);
+    try {
+      final bytes = await ref.read(voiceDataSourceProvider).speak(text);
+      final dir = await getTemporaryDirectory();
+      final file = File('${dir.path}/voz_prueba.mp3');
+      await file.writeAsBytes(bytes, flush: true);
+      await _player.stop();
+      await _player.play(DeviceFileSource(file.path));
+    } catch (e) {
+      if (mounted) showMessage(context, friendlyError(e), isError: true);
+    } finally {
+      if (mounted) setState(() => _speaking = false);
+    }
+  }
+
+  String _clock(int s) =>
+      '${(s ~/ 60).toString().padLeft(2, '0')}:${(s % 60).toString().padLeft(2, '0')}';
 
   @override
   Widget build(BuildContext context) {
+    final profile = ref.watch(voiceProfileProvider);
+    final ready = profile.value?.isReady ?? false;
+    final busy = _uploading || _recording;
+
     return Scaffold(
       backgroundColor: AppColors.voidBlack,
-      appBar: AppBar(
-        title: const Text('Voice Cloning'),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-      ),
-      body: Padding(
+      appBar: AppBar(title: const Text('Tu voz')),
+      body: ListView(
         padding: const EdgeInsets.all(AppDimensions.space16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Instructions
-            NexusGlassContainer(
-              child: Column(
-                children: [
-                  const Icon(Icons.record_voice_over,
-                      size: 48, color: AppColors.nexusBlue),
-                  const SizedBox(height: AppDimensions.space16),
-                  Text(
-                    'Clone Your Voice',
-                    style: AppTypography.headlineSmall
-                        .copyWith(color: Colors.white),
-                  ),
+        children: [
+          NexusGlassContainer(
+            child: Column(
+              children: [
+                const Icon(Icons.record_voice_over,
+                    size: 40, color: AppColors.nexusBlue),
+                const SizedBox(height: AppDimensions.space12),
+                Text(
+                  ready ? 'Ya tienes tu voz' : 'Crea tu voz',
+                  style: AppTypography.headlineSmall
+                      .copyWith(color: AppColors.textPrimary),
+                ),
+                const SizedBox(height: AppDimensions.space8),
+                Text(
+                  ready
+                      ? 'Puedes probarla o grabar de nuevo para reemplazarla.'
+                      : 'Lee el texto en voz alta en un lugar tranquilo. '
+                          'Con 30 segundos o más suena mejor.',
+                  textAlign: TextAlign.center,
+                  style: AppTypography.bodyMedium
+                      .copyWith(color: AppColors.textSecondary),
+                ),
+                if (profile.hasError) ...[
                   const SizedBox(height: AppDimensions.space8),
                   Text(
-                    'Read the following text to create your digital voice twin.',
+                    friendlyError(profile.error!),
                     textAlign: TextAlign.center,
-                    style: AppTypography.bodyMedium
-                        .copyWith(color: AppColors.textSecondary),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: AppDimensions.space24),
-
-            // Script Card
-            Expanded(
-              child: NexusCard(
-                padding: const EdgeInsets.all(AppDimensions.space24),
-                child: Center(
-                  child: Text(
-                    '"The digital realm is an extension of our consciousness. Through the Nexus, we connect, we create, and we evolve. My voice is now part of the collective dream."',
-                    style: AppTypography.headlineSmall.copyWith(
-                      color: Colors.white,
-                      fontStyle: FontStyle.italic,
-                      height: 1.5,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: AppDimensions.space24),
-
-            // Controls
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                if (_recordingPath != null) ...[
-                  IconButton(
-                    icon: Icon(_isPlaying ? Icons.stop : Icons.play_arrow),
-                    iconSize: 48,
-                    color: AppColors.nexusBlue,
-                    onPressed: _isPlaying ? _stopPlayback : _playRecording,
-                  ),
-                  const SizedBox(width: 32),
-                ],
-                GestureDetector(
-                  onTap: () {
-                    if (_isRecording) {
-                      _stopRecording();
-                    } else {
-                      _startRecording();
-                    }
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.all(24),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: _isRecording
-                          ? AppColors.errorFlare.withValues(alpha: 0.2)
-                          : AppColors.nexusBlue.withValues(alpha: 0.2),
-                      border: Border.all(
-                        color: _isRecording
-                            ? AppColors.errorFlare
-                            : AppColors.nexusBlue,
-                        width: 2,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: (_isRecording
-                                  ? AppColors.errorFlare
-                                  : AppColors.nexusBlue)
-                              .withValues(alpha: 0.4),
-                          blurRadius: 20,
-                          spreadRadius: 2,
-                        ),
-                      ],
-                    ),
-                    child: Icon(
-                      _isRecording ? Icons.stop : Icons.mic,
-                      size: 48,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-                if (_recordingPath != null) ...[
-                  const SizedBox(width: 32),
-                  IconButton(
-                    icon: const Icon(Icons.delete_outline),
-                    iconSize: 32,
-                    color: AppColors.errorFlare,
-                    onPressed: _deleteRecording,
+                    style: AppTypography.bodySmall
+                        .copyWith(color: AppColors.errorFlare),
                   ),
                 ],
               ],
             ),
-            const SizedBox(height: AppDimensions.space16),
-            if (_isRecording)
-              Text(
-                'Recording... ${_formatDuration(_recordDuration)}',
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.errorFlare),
+          ),
+          const SizedBox(height: AppDimensions.space16),
+          NexusCard(
+            padding: const EdgeInsets.all(AppDimensions.space24),
+            child: Text(
+              '“$_script”',
+              style: AppTypography.titleMedium.copyWith(
+                color: AppColors.textPrimary,
+                fontStyle: FontStyle.italic,
+                height: 1.5,
               ),
+              textAlign: TextAlign.center,
+            ),
+          ),
+          const SizedBox(height: AppDimensions.space24),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (_samplePath != null && !_recording) ...[
+                IconButton(
+                  tooltip: _playingSample ? 'Detener' : 'Escuchar grabación',
+                  icon: Icon(_playingSample ? Icons.stop : Icons.play_arrow),
+                  iconSize: 40,
+                  color: AppColors.nexusBlue,
+                  onPressed: _uploading ? null : _togglePlaySample,
+                ),
+                const SizedBox(width: 24),
+              ],
+              Semantics(
+                button: true,
+                label: _recording ? 'Detener grabación' : 'Grabar',
+                child: GestureDetector(
+                  onTap: _uploading
+                      ? null
+                      : (_recording ? _stopRecording : _startRecording),
+                  child: Container(
+                    padding: const EdgeInsets.all(24),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: (_recording
+                              ? AppColors.errorFlare
+                              : AppColors.nexusBlue)
+                          .withValues(alpha: 0.2),
+                      border: Border.all(
+                        color: _recording
+                            ? AppColors.errorFlare
+                            : AppColors.nexusBlue,
+                        width: 2,
+                      ),
+                    ),
+                    child: Icon(
+                      _recording ? Icons.stop : Icons.mic,
+                      size: 44,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                ),
+              ),
+              if (_samplePath != null && !_recording) ...[
+                const SizedBox(width: 24),
+                IconButton(
+                  tooltip: 'Descartar grabación',
+                  icon: const Icon(Icons.delete_outline),
+                  iconSize: 32,
+                  color: AppColors.errorFlare,
+                  onPressed: _uploading ? null : _discardSample,
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: AppDimensions.space12),
+          Text(
+            _recording
+                ? 'Grabando ${_clock(_seconds)}'
+                : _samplePath != null
+                    ? 'Grabación de ${_clock(_seconds)}'
+                    : 'Toca el micrófono para empezar',
+            textAlign: TextAlign.center,
+            style: AppTypography.bodyMedium.copyWith(
+              color: _recording ? AppColors.errorFlare : AppColors.textTertiary,
+            ),
+          ),
+          const SizedBox(height: AppDimensions.space24),
+          NexusButton(
+            text: ready ? 'Reemplazar mi voz' : 'Crear mi voz',
+            isLoading: _uploading,
+            onPressed: _samplePath != null && !busy && _seconds >= _minSeconds
+                ? _upload
+                : null,
+          ),
+          if (ready) ...[
             const SizedBox(height: AppDimensions.space32),
-
-            // Submit Button
+            Text(
+              'Prueba tu voz',
+              style: AppTypography.titleMedium
+                  .copyWith(color: AppColors.textPrimary),
+            ),
+            const SizedBox(height: AppDimensions.space8),
+            TextField(
+              controller: _testController,
+              maxLength: 1000,
+              minLines: 2,
+              maxLines: 4,
+              decoration: const InputDecoration(
+                hintText: 'Escribe lo que quieres escuchar',
+              ),
+            ),
+            const SizedBox(height: AppDimensions.space8),
             NexusButton(
-              text: 'Create Voice Clone',
-              type: NexusButtonType.primary,
-              onPressed: _recordingPath != null
-                  ? () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Voice clone processing started...'),
-                          backgroundColor: AppColors.nexusBlue,
-                        ),
-                      );
-                    }
-                  : null,
+              text: 'Escuchar',
+              icon: Icons.volume_up,
+              type: NexusButtonType.secondary,
+              isLoading: _speaking,
+              onPressed: _speaking || busy ? null : _speak,
             ),
           ],
-        ),
+        ],
       ),
     );
   }

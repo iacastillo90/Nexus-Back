@@ -6,8 +6,8 @@ part of 'geo_post_model.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$GeoPostModelImpl _$$GeoPostModelImplFromJson(Map<String, dynamic> json) =>
-    _$GeoPostModelImpl(
+_GeoPostModel _$GeoPostModelFromJson(Map<String, dynamic> json) =>
+    _GeoPostModel(
       id: json['id'] as String,
       authorId: json['authorId'] as String,
       authorName: json['authorName'] as String,
@@ -20,6 +20,7 @@ _$GeoPostModelImpl _$$GeoPostModelImplFromJson(Map<String, dynamic> json) =>
       latitude: (json['latitude'] as num).toDouble(),
       longitude: (json['longitude'] as num).toDouble(),
       locationName: json['locationName'] as String?,
+      contentDNA: json['contentDNA'] as String?,
       createdAt: DateTime.parse(json['createdAt'] as String),
       likeCount: (json['likeCount'] as num?)?.toInt() ?? 0,
       commentCount: (json['commentCount'] as num?)?.toInt() ?? 0,
@@ -27,7 +28,7 @@ _$GeoPostModelImpl _$$GeoPostModelImplFromJson(Map<String, dynamic> json) =>
       distance: (json['distance'] as num?)?.toDouble(),
     );
 
-Map<String, dynamic> _$$GeoPostModelImplToJson(_$GeoPostModelImpl instance) =>
+Map<String, dynamic> _$GeoPostModelToJson(_GeoPostModel instance) =>
     <String, dynamic>{
       'id': instance.id,
       'authorId': instance.authorId,
@@ -39,6 +40,7 @@ Map<String, dynamic> _$$GeoPostModelImplToJson(_$GeoPostModelImpl instance) =>
       'latitude': instance.latitude,
       'longitude': instance.longitude,
       'locationName': instance.locationName,
+      'contentDNA': instance.contentDNA,
       'createdAt': instance.createdAt.toIso8601String(),
       'likeCount': instance.likeCount,
       'commentCount': instance.commentCount,

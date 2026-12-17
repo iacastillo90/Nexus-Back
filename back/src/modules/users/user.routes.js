@@ -15,6 +15,7 @@ router.use(authenticate);
 // Perfil propio (antes de /:userId)
 router.get('/me/profile', social.getProfile);
 router.put('/me/profile', validate(updateProfileSchema), social.updateMyProfile);
+router.get('/me/blocks', validate(pageQuery), social.listBlocked);
 
 router.get('/:userId/profile', validate(userRefParamSchema), social.getProfile);
 router.get('/:userId/karma', validate(userRefParamSchema), social.getKarma);
@@ -23,6 +24,8 @@ router.get('/:userId/followers', validate(userRefParamSchema), validate(pageQuer
 router.get('/:userId/following', validate(userRefParamSchema), validate(pageQuery), social.following);
 router.post('/:userId/follow', validate(userIdParamSchema), social.follow);
 router.delete('/:userId/follow', validate(userIdParamSchema), social.unfollow);
+router.post('/:userId/block', validate(userIdParamSchema), social.blockUser);
+router.delete('/:userId/block', validate(userIdParamSchema), social.unblockUser);
 
 router.get('/:userId', validate(userIdParamSchema), userController.getUserById);
 router.put('/:userId', validate(updateUserSchema), userController.updateUser);

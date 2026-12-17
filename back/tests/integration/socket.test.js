@@ -128,5 +128,25 @@ describe('Socket.IO Integration', () => {
             }, 100);
         });
     });
-});
 
+    it('joins a dream room and receives its updates', (done) => {
+        const port = httpServer.address().port;
+        const dreamId = '11111111-2222-4333-8444-555555555555';
+        clientSocket = Client(`http://localhost:${port}`, { auth: { token } });
+
+        clientSocket.on('dream:updated', (payload) => {
+            expect(payload.dreamId).toBe(dreamId);
+            clientSocket.emit('leave:dream', dreamId);
+            clientSocket.close();
+            done();
+        });
+
+        clientSocket.on('connect', () => {
+            clientSocket.emit('join:dream', 'not-a-uuid');
+            clientSocket.emit('join:dream', dreamId);
+            setTimeout(() => {
+                io.to(`dream:${dreamId}`).emit('dream:updated', { dreamId, newState: { text: 'x' } });
+            }, 100);
+        });
+    });
+});

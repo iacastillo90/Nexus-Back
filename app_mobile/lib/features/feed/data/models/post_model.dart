@@ -17,7 +17,7 @@ part 'post_model.g.dart';
 /// **Referencias:**
 /// - Backend: `src/models/post.model.js`
 @freezed
-class PostModel with _$PostModel {
+abstract class PostModel with _$PostModel {
   const factory PostModel({
     /// ID único del post.
     required String id,
@@ -30,6 +30,9 @@ class PostModel with _$PostModel {
 
     /// Avatar del autor.
     String? userAvatar,
+
+    /// Karma del autor (0 a 1000), para el anillo del avatar.
+    @Default(0) int userKarma,
 
     /// Contenido textual.
     required String content,
@@ -85,6 +88,7 @@ class PostModel with _$PostModel {
       userId: userId,
       username: username,
       userAvatar: userAvatar,
+      userKarma: userKarma,
       content: content,
       mediaUrls: mediaUrls,
       mediaType: mediaType,

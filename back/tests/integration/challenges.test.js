@@ -81,7 +81,7 @@ describe('Social Challenges Integration', () => {
 
             expect(res.status).toBe(200);
             expect(res.body.success).toBe(true);
-            expect(res.body.data.status).toBe('active');
+            expect(res.body.data).toMatchObject({ joined: true, status: 'active', progress: 0 });
         });
 
         it('should update progress when posting positive content', async () => {
@@ -127,6 +127,48 @@ describe('Social Challenges Integration', () => {
             expect(participant.progress).toBe(2);
             expect(participant.status).toBe('completed');
             expect(participant.completedAt).not.toBeNull();
+        });
+
+        it('awards the karma points once completed', async () => {
+            const fresh = await User.findByPk(user.id);
+            expect(fresh.karmaPoints).toBe(50);
+        });
+
+        it('lists open challenges with the viewer progress', async () => {
+            const res = await request(app)
+                .get('/api/v1/challenges')
+                .set('Authorization', `Bearer ${authToken}`)
+                .expect(200);
+            const mine = res.body.data.find((c) => c.id === challenge.id);
+            expect(mine).toMatchObject({
+                joined: true,
+                progress: 2,
+                status: 'completed',
+                requirement: { type: 'post_sentiment', value: 'positive', count: 2 },
+                reward: { points: 50 },
+            });
+            expect(mine.participantCount).toBeGreaterThanOrEqual(1);
+
+            const my = await request(app)
+                .get('/api/v1/challenges/my')
+                .set('Authorization', `Bearer ${authToken}`)
+                .expect(200);
+            expect(my.body.data.map((c) => c.id)).toContain(challenge.id);
+        });
+
+        it('rejects joining twice, unknown ids and bad ids', async () => {
+            await request(app)
+                .post(`/api/v1/challenges/${challenge.id}/join`)
+                .set('Authorization', `Bearer ${authToken}`)
+                .expect(400);
+            await request(app)
+                .post('/api/v1/challenges/11111111-2222-4333-8444-555555555555/join')
+                .set('Authorization', `Bearer ${authToken}`)
+                .expect(404);
+            await request(app)
+                .post('/api/v1/challenges/nope/join')
+                .set('Authorization', `Bearer ${authToken}`)
+                .expect(400);
         });
     });
     describe('creating challenges', () => {

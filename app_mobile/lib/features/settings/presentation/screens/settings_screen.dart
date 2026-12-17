@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_typography.dart';
-import '../../../../app/theme/app_dimensions.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 
 class SettingsScreen extends ConsumerWidget {
@@ -14,83 +13,44 @@ class SettingsScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppColors.voidBlack,
       appBar: AppBar(
-        title: const Text('Settings'),
+        title: const Text('Ajustes'),
         backgroundColor: Colors.transparent,
         elevation: 0,
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          // Account Section
-          _buildSectionHeader('ACCOUNT'),
+          _buildSectionHeader('CUENTA'),
           _buildSettingsTile(
             context,
             icon: Icons.person_outline,
-            title: 'Edit Profile',
+            title: 'Editar perfil',
             onTap: () => context.push('/profile/edit'),
           ),
           _buildSettingsTile(
             context,
-            icon: Icons.security,
-            title: 'Privacy & Security',
-            onTap: () => context.push('/profile/settings/privacy'),
-          ),
-          
-          const SizedBox(height: 24),
-
-          // AI & Nexus Section
-          _buildSectionHeader('NEXUS INTELLIGENCE'),
-          _buildSettingsTile(
-            context,
-            icon: Icons.smart_toy,
-            title: 'Echo Configuration',
-            subtitle: 'Manage your digital twin',
-            iconColor: AppColors.nexusBlue,
-            onTap: () => context.push('/profile/settings/echo'),
-          ),
-          _buildSettingsTile(
-            context,
-            icon: Icons.layers,
-            title: 'Reality Layers',
-            onTap: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Reality Layers settings coming soon'),
-                  backgroundColor: AppColors.nexusBlue,
-                ),
-              );
-            }, // TODO: Implement Reality Settings
+            icon: Icons.lock_outline,
+            title: 'Cuenta y seguridad',
+            subtitle: 'Contraseña, sesiones y baja de la cuenta',
+            onTap: () => context.push('/profile/settings/account'),
           ),
 
           const SizedBox(height: 24),
 
-          // App Section
-          _buildSectionHeader('APP'),
+          _buildSectionHeader('NEXUS'),
+          _buildSettingsTile(
+            context,
+            icon: Icons.qr_code_scanner,
+            title: 'Verificar contenido',
+            subtitle: 'Comprueba el origen de una publicación',
+            iconColor: AppColors.karmaVerified,
+            onTap: () => context.push('/verify'),
+          ),
           _buildSettingsTile(
             context,
             icon: Icons.notifications_outlined,
-            title: 'Notifications',
-            onTap: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Notification settings coming soon'),
-                  backgroundColor: AppColors.nexusBlue,
-                ),
-              );
-            }, // TODO: Implement Notifications Settings
-          ),
-          _buildSettingsTile(
-            context,
-            icon: Icons.help_outline,
-            title: 'Help & Support',
-            onTap: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Help center coming soon'),
-                  backgroundColor: AppColors.nexusBlue,
-                ),
-              );
-            }, // TODO: Implement Help
+            title: 'Notificaciones',
+            onTap: () => context.push('/notifications'),
           ),
 
           const SizedBox(height: 48),
@@ -111,14 +71,14 @@ class SettingsScreen extends ConsumerWidget {
                   side: const BorderSide(color: AppColors.errorFlare),
                 ),
               ),
-              child: const Text('Log Out'),
+              child: const Text('Cerrar sesión'),
             ),
           ),
           
           const SizedBox(height: 24),
           Center(
             child: Text(
-              'Nexus v1.0.0 (Beta)',
+              'Nexus 1.0.0',
               style: AppTypography.labelSmall.copyWith(
                 color: AppColors.textTertiary,
               ),

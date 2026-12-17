@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'dart:math' show asin, cos, sqrt, sin, atan2;
+import 'dart:math' show cos, sqrt, sin, atan2;
 
 part 'geo_post_entity.freezed.dart';
 
@@ -16,7 +16,7 @@ part 'geo_post_entity.freezed.dart';
 /// **Referencias:**
 /// - Backend: `src/models/geo_post.model.js` (MongoDB GeoJSON).
 @freezed
-class GeoPostEntity with _$GeoPostEntity {
+abstract class GeoPostEntity with _$GeoPostEntity {
   const factory GeoPostEntity({
     /// ID único del post.
     required String id,
@@ -47,6 +47,9 @@ class GeoPostEntity with _$GeoPostEntity {
 
     /// Nombre legible del lugar (Reverse Geocoding).
     String? locationName,
+
+    /// Huella de autenticidad del contenido, si fue verificado.
+    String? contentDNA,
 
     /// Fecha de creación.
     required DateTime createdAt,
@@ -101,13 +104,17 @@ class GeoPostEntity with _$GeoPostEntity {
 
   /// 🏷️ **Texto de Distancia**
   ///
-  /// Formato legible (ej: "500m away", "2.5km away").
-  String getDistanceString(double userLat, double userLng) {
-    final dist = calculateDistance(userLat, userLng);
-    if (dist < 1) {
-      return '${(dist * 1000).round()}m away';
-    } else {
-      return '${dist.toStringAsFixed(1)}km away';
-    }
-  }
+  /// Formato legible (ej: "a 500 m", "a 2,5 km").
+  String getDistanceString(double userLat, double userLng) =>
+      formatDistanceKm(calculateDistance(userLat, userLng));
+
+  /// Distancia ya calculada en km, en formato legible.
+  String? get distanceLabel =>
+      distance == null ? null : formatDistanceKm(distance!);
+}
+
+/// Formatea una distancia en km como "a 500 m" o "a 2,5 km".
+String formatDistanceKm(double km) {
+  if (km < 1) return 'a ${(km * 1000).round()} m';
+  return 'a ${km.toStringAsFixed(1).replaceAll('.', ',')} km';
 }

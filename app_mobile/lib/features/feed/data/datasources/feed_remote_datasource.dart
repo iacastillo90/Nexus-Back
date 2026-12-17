@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import '../../../../core/network/api_error.dart';
 import '../models/post_model.dart';
 import '../models/comment_model.dart';
 
@@ -18,6 +19,26 @@ class FeedRemoteDataSource {
   final Dio dio;
 
   FeedRemoteDataSource(this.dio);
+
+  /// Publicaciones de una persona, de la más nueva a la más vieja.
+  Future<List<PostModel>> getUserPosts({
+    required String userId,
+    required int offset,
+    required int limit,
+  }) async {
+    try {
+      final response = await dio.get(
+        '/users/$userId/posts',
+        queryParameters: {'offset': offset, 'limit': limit},
+      );
+      final data = response.data;
+      final list = data is List ? data : (data is Map ? data['data'] ?? data['posts'] : null);
+      if (list is! List) return [];
+      return list.map((json) => PostModel.fromJson(Map<String, dynamic>.from(json))).toList();
+    } on DioException catch (e) {
+      throw _handleDioError(e);
+    }
+  }
 
   /// 📰 **Obtener Feed**
   ///
@@ -181,31 +202,5 @@ class FeedRemoteDataSource {
     }
   }
 
-  /// 🚨 **Manejo de Errores Dio**
-  Exception _handleDioError(DioException error) {
-    if (error.response != null) {
-      final statusCode = error.response!.statusCode;
-      final message = error.response!.data['message'] ?? 'Unknown error';
-
-      switch (statusCode) {
-        case 400:
-          return Exception('Bad request: $message');
-        case 401:
-          return Exception('Unauthorized: $message');
-        case 404:
-          return Exception('Not found: $message');
-        case 500:
-          return Exception('Server error: $message');
-        default:
-          return Exception('Error $statusCode: $message');
-      }
-    } else if (error.type == DioExceptionType.connectionTimeout ||
-        error.type == DioExceptionType.receiveTimeout) {
-      return Exception('Connection timeout');
-    } else if (error.type == DioExceptionType.connectionError) {
-      return Exception('No internet connection');
-    } else {
-      return Exception('Unknown error occurred');
-    }
-  }
+  Exception _handleDioError(DioException error) => ApiException.fromDio(error);
 }

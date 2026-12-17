@@ -16,8 +16,9 @@ class ARPostCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // Determine style based on post type
-    final isAI = post.realityLayer == 'digital' || post.authorName == 'NexusBot';
-    final isVerified = post.contentDNA != null; // Assuming presence means verified for now
+    final isAI = post.authorName == 'NexusBot';
+    // contentDNA solo existe si el contenido pasó por la verificación.
+    final isVerified = post.contentDNA != null;
 
     Color borderColor;
     IconData icon;
@@ -27,7 +28,7 @@ class ARPostCard extends StatelessWidget {
     if (isVerified) {
       borderColor = AppColors.karmaVerified;
       icon = Icons.verified_user;
-      label = 'VERIFIED';
+      label = 'VERIFICADO';
       glow = [
         BoxShadow(
           color: AppColors.karmaVerified.withValues(alpha: 0.4),
@@ -38,7 +39,7 @@ class ARPostCard extends StatelessWidget {
     } else if (isAI) {
       borderColor = AppColors.nexusBlue;
       icon = Icons.smart_toy;
-      label = 'AI CONSTRUCT';
+      label = 'IA';
       glow = [
         BoxShadow(
           color: AppColors.nexusBlue.withValues(alpha: 0.4),
@@ -49,7 +50,7 @@ class ARPostCard extends StatelessWidget {
     } else {
       borderColor = AppColors.karmaSuspicious; // Or Orange
       icon = Icons.warning_amber_rounded;
-      label = 'UNVERIFIED';
+      label = 'SIN VERIFICAR';
       glow = [
         BoxShadow(
           color: AppColors.karmaSuspicious.withValues(alpha: 0.2),
@@ -110,7 +111,7 @@ class ARPostCard extends StatelessWidget {
                   backgroundColor: AppColors.glassLight,
                   child: post.authorAvatar == null 
                       ? Text(
-                          post.authorName.isNotEmpty ? post.authorName[0].toUpperCase() : 'U', 
+                          post.authorName.isNotEmpty ? post.authorName[0].toUpperCase() : '?',
                           style: const TextStyle(fontSize: 10, color: Colors.white)
                         ) 
                       : null,

@@ -38,7 +38,7 @@ class ProfileStatsRow extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceAround,
       children: [
         _StatItem(
-          label: 'Posts',
+          label: 'Publicaciones',
           value: _formatCount(postsCount),
           onTap: onPostsTap,
         ),
@@ -48,7 +48,7 @@ class ProfileStatsRow extends StatelessWidget {
           color: AppColors.carbonFiber,
         ),
         _StatItem(
-          label: 'Followers',
+          label: 'Seguidores',
           value: _formatCount(followersCount),
           onTap: onFollowersTap,
         ),
@@ -58,7 +58,7 @@ class ProfileStatsRow extends StatelessWidget {
           color: AppColors.carbonFiber,
         ),
         _StatItem(
-          label: 'Following',
+          label: 'Siguiendo',
           value: _formatCount(followingCount),
           onTap: onFollowingTap,
         ),

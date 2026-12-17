@@ -13,7 +13,7 @@ part 'reality_layer_entity.freezed.dart';
 /// - Proveer identidad visual (iconos, gradientes) para la UI.
 /// - Filtrar contenido geo-localizado.
 @freezed
-class RealityLayerEntity with _$RealityLayerEntity {
+abstract class RealityLayerEntity with _$RealityLayerEntity {
   const factory RealityLayerEntity({
     /// ID único de la capa (slug: 'tech', 'art').
     required String id,

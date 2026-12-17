@@ -13,7 +13,7 @@ class PostCardShimmer extends StatelessWidget {
       child: NexusGlassContainer(
         padding: const EdgeInsets.all(16.0),
         child: Shimmer.fromColors(
-          baseColor: AppColors.darkMatter.withOpacity(0.5),
+          baseColor: AppColors.darkMatter.withValues(alpha: 0.5),
           highlightColor: AppColors.glassLight,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

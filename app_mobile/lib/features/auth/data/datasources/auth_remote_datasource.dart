@@ -1,4 +1,6 @@
 import 'package:dio/dio.dart';
+import '../../../../core/constants/api_constants.dart';
+import '../../../../core/network/api_error.dart';
 import '../models/auth_response_model.dart';
 import '../models/user_model.dart';
 
@@ -34,7 +36,7 @@ class AuthRemoteDataSource {
   }) async {
     try {
       final response = await dio.post(
-        '/auth/login',
+        ApiConstants.login,
         data: {
           'email': email,
           'password': password,
@@ -57,7 +59,7 @@ class AuthRemoteDataSource {
   }) async {
     try {
       final response = await dio.post(
-        '/auth/register',
+        ApiConstants.register,
         data: {
           'username': username,
           'email': email,
@@ -76,7 +78,7 @@ class AuthRemoteDataSource {
   /// Recupera los datos del usuario dueño del token actual.
   Future<UserModel> getCurrentUser() async {
     try {
-      final response = await dio.get('/auth/me');
+      final response = await dio.get(ApiConstants.me);
       return UserModel.fromJson(response.data);
     } on DioException catch (e) {
       throw _handleDioError(e);
@@ -85,42 +87,14 @@ class AuthRemoteDataSource {
 
   /// 🚪 **Cerrar Sesión**
   ///
-  /// Invalida la sesión en el servidor (blacklist de tokens).
-  Future<void> logout() async {
+  /// Revoca el refresh token de este dispositivo en el servidor.
+  Future<void> logout(String refreshToken) async {
     try {
-      await dio.post('/auth/logout');
+      await dio.post(ApiConstants.logout, data: {'refreshToken': refreshToken});
     } on DioException catch (e) {
       throw _handleDioError(e);
     }
   }
 
-  /// 🚨 **Manejo de Errores Dio**
-  ///
-  /// Transforma excepciones de red en excepciones legibles.
-  Exception _handleDioError(DioException error) {
-    if (error.response != null) {
-      final statusCode = error.response!.statusCode;
-      final message = error.response!.data['message'] ?? 'Unknown error';
-
-      switch (statusCode) {
-        case 400:
-          return Exception('Bad request: $message');
-        case 401:
-          return Exception('Unauthorized: $message');
-        case 404:
-          return Exception('Not found: $message');
-        case 500:
-          return Exception('Server error: $message');
-        default:
-          return Exception('Error $statusCode: $message');
-      }
-    } else if (error.type == DioExceptionType.connectionTimeout ||
-        error.type == DioExceptionType.receiveTimeout) {
-      return Exception('Connection timeout');
-    } else if (error.type == DioExceptionType.connectionError) {
-      return Exception('No internet connection');
-    } else {
-      return Exception('Unknown error occurred');
-    }
-  }
+  Exception _handleDioError(DioException error) => ApiException.fromDio(error);
 }

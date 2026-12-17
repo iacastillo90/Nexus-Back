@@ -4,203 +4,236 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/theme/app_dimensions.dart';
 import '../../../../core/widgets/widgets.dart';
+import '../../data/challenge.dart';
+import '../providers/challenges_providers.dart';
 
-class ChallengesScreen extends ConsumerWidget {
+/// Desafíos: metas con fecha que suman karma al completarlas.
+class ChallengesScreen extends StatelessWidget {
   const ChallengesScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return Scaffold(
-      backgroundColor: AppColors.voidBlack,
-      appBar: AppBar(
-        title: const Text('Nexus Challenges'),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(AppDimensions.space16),
-        children: [
-          // Featured Challenge
-          _buildFeaturedChallenge(),
-          const SizedBox(height: AppDimensions.space24),
-
-          // Active Challenges
-          Text(
-            'ACTIVE MISSIONS',
-            style: AppTypography.labelMedium.copyWith(
-              color: AppColors.textTertiary,
-              letterSpacing: 1.5,
-            ),
-          ),
-          const SizedBox(height: AppDimensions.space16),
-          _buildChallengeCard(
-            title: 'Neon Nights',
-            description: 'Capture the best neon lights in your city.',
-            reward: '500 Karma',
-            timeLeft: '2 days left',
-            progress: 0.7,
-            color: AppColors.neonPink,
-          ),
-          _buildChallengeCard(
-            title: 'Digital Zen',
-            description: 'Meditate with The Echo for 10 minutes.',
-            reward: '200 Karma',
-            timeLeft: '5 hours left',
-            progress: 0.3,
-            color: AppColors.nexusBlue,
-          ),
-          _buildChallengeCard(
-            title: 'Glitch Art',
-            description: 'Create a glitch art piece using the editor.',
-            reward: '1000 Karma',
-            timeLeft: '1 week left',
-            progress: 0.0,
-            color: AppColors.cyberPurple,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildFeaturedChallenge() {
-    return Container(
-      height: 200,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        gradient: const LinearGradient(
-          colors: [AppColors.nexusBlue, AppColors.cyberPurple],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+  Widget build(BuildContext context) {
+    return const DefaultTabController(
+      length: 2,
+      child: Scaffold(
+        backgroundColor: AppColors.voidBlack,
+        appBar: _ChallengesAppBar(),
+        body: TabBarView(
+          children: [
+            _ChallengeList(mine: false),
+            _ChallengeList(mine: true),
+          ],
         ),
       ),
-      child: Stack(
-        children: [
-          Positioned(
-            right: -20,
-            bottom: -20,
-            child: Icon(
-              Icons.emoji_events,
-              size: 150,
-              color: Colors.white.withValues(alpha: 0.2),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: Colors.black26,
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    'WEEKLY SPECIAL',
-                    style: AppTypography.labelSmall.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-                const Spacer(),
-                Text(
-                  'The Architect\'s Choice',
-                  style: AppTypography.headlineSmall.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Design a new reality layer concept.',
-                  style: AppTypography.bodyMedium.copyWith(
-                    color: Colors.white70,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                NexusButton(
-                  text: 'Accept Challenge',
-                  type: NexusButtonType.ghost,
-                  onPressed: () {},
-                ),
-              ],
-            ),
-          ),
-        ],
+    );
+  }
+}
+
+class _ChallengesAppBar extends StatelessWidget implements PreferredSizeWidget {
+  const _ChallengesAppBar();
+
+  @override
+  Size get preferredSize => const Size.fromHeight(kToolbarHeight + kTextTabBarHeight);
+
+  @override
+  Widget build(BuildContext context) {
+    return AppBar(
+      title: const Text('Desafíos'),
+      bottom: const TabBar(
+        indicatorColor: AppColors.nexusBlue,
+        labelColor: AppColors.nexusBlue,
+        unselectedLabelColor: AppColors.textTertiary,
+        tabs: [Tab(text: 'Abiertos'), Tab(text: 'Los míos')],
       ),
     );
   }
+}
 
-  Widget _buildChallengeCard({
-    required String title,
-    required String description,
-    required String reward,
-    required String timeLeft,
-    required double progress,
-    required Color color,
-  }) {
-    return NexusCard(
-      margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.all(16),
-      borderColor: color.withValues(alpha: 0.3),
+class _ChallengeList extends ConsumerWidget {
+  const _ChallengeList({required this.mine});
+
+  final bool mine;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final provider = challengesProvider(mine: mine);
+    final state = ref.watch(provider);
+
+    Widget fill(Widget child) => LayoutBuilder(
+          builder: (_, c) => SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            child: SizedBox(height: c.maxHeight, child: child),
+          ),
+        );
+
+    return RefreshIndicator(
+      color: AppColors.nexusBlue,
+      onRefresh: () => ref.read(provider.notifier).refresh(),
+      child: state.when(
+        loading: () => const LoadingView(),
+        error: (e, _) => fill(ErrorView(
+          error: e,
+          onRetry: () => ref.read(provider.notifier).refresh(),
+        )),
+        data: (items) => items.isEmpty
+            ? fill(EmptyView(
+                icon: Icons.emoji_events_outlined,
+                title: mine
+                    ? 'Aún no participas en desafíos'
+                    : 'No hay desafíos abiertos ahora',
+                message: mine
+                    ? 'Únete a uno en la pestaña Abiertos.'
+                    : 'Vuelve pronto, se publican nuevos cada semana.',
+              ))
+            : ListView.separated(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.all(AppDimensions.space16),
+                itemCount: items.length,
+                separatorBuilder: (_, _) =>
+                    const SizedBox(height: AppDimensions.space12),
+                itemBuilder: (_, i) => _ChallengeCard(
+                  challenge: items[i],
+                  onJoin: () async {
+                    final error =
+                        await ref.read(provider.notifier).join(items[i].id);
+                    if (context.mounted) {
+                      showMessage(
+                        context,
+                        error ?? 'Te uniste a "${items[i].title}".',
+                        isError: error != null,
+                      );
+                    }
+                  },
+                ),
+              ),
+      ),
+    );
+  }
+}
+
+class _ChallengeCard extends StatefulWidget {
+  const _ChallengeCard({required this.challenge, required this.onJoin});
+
+  final Challenge challenge;
+  final Future<void> Function() onJoin;
+
+  @override
+  State<_ChallengeCard> createState() => _ChallengeCardState();
+}
+
+class _ChallengeCardState extends State<_ChallengeCard> {
+  bool _joining = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = widget.challenge;
+    final color = c.completed
+        ? AppColors.karmaVerified
+        : switch (c.type) {
+            'daily' => AppColors.nexusBlue,
+            'weekly' => AppColors.cyberPurple,
+            _ => AppColors.holoRose,
+          };
+
+    return Container(
+      padding: const EdgeInsets.all(AppDimensions.space16),
+      decoration: BoxDecoration(
+        color: AppColors.darkMatter,
+        borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
+        border: Border.all(color: color.withValues(alpha: 0.5)),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                title,
-                style: AppTypography.titleMedium.copyWith(color: Colors.white),
-              ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.2),
+                  color: color.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: Text(
-                  reward,
-                  style: AppTypography.labelSmall.copyWith(color: color),
-                ),
+                child: Text(c.typeLabel,
+                    style: AppTypography.labelSmall.copyWith(color: color)),
+              ),
+              const Spacer(),
+              Text(
+                c.completed ? 'Completado' : c.timeLeft(),
+                style: AppTypography.labelSmall
+                    .copyWith(color: AppColors.textTertiary),
               ),
             ],
           ),
-          const SizedBox(height: 8),
-          Text(
-            description,
-            style: AppTypography.bodySmall.copyWith(
-              color: AppColors.textSecondary,
+          const SizedBox(height: AppDimensions.space8),
+          Text(c.title, style: AppTypography.titleMedium),
+          if (c.description != null && c.description!.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(
+              c.description!,
+              style: AppTypography.bodySmall
+                  .copyWith(color: AppColors.textSecondary),
             ),
-          ),
-          const SizedBox(height: 16),
+          ],
+          const SizedBox(height: AppDimensions.space8),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                timeLeft,
-                style: AppTypography.labelSmall.copyWith(
-                  color: AppColors.textTertiary,
-                ),
+              const Icon(Icons.flag_outlined,
+                  size: 16, color: AppColors.textTertiary),
+              const SizedBox(width: 4),
+              Expanded(
+                child: Text(c.howTo,
+                    style: AppTypography.labelMedium
+                        .copyWith(color: AppColors.textSecondary)),
               ),
-              Text(
-                '${(progress * 100).toInt()}%',
-                style: AppTypography.labelSmall.copyWith(
-                  color: Colors.white,
-                ),
-              ),
+              if (c.points > 0)
+                Text('+${c.points} karma',
+                    style: AppTypography.labelMedium
+                        .copyWith(color: AppColors.karmaEstablished)),
             ],
           ),
-          const SizedBox(height: 8),
-          LinearProgressIndicator(
-            value: progress,
-            backgroundColor: AppColors.deepSpace,
-            valueColor: AlwaysStoppedAnimation(color),
-            minHeight: 6,
-            borderRadius: BorderRadius.circular(3),
-          ),
+          const SizedBox(height: AppDimensions.space12),
+          if (c.joined) ...[
+            ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: LinearProgressIndicator(
+                value: c.ratio,
+                minHeight: 6,
+                backgroundColor: AppColors.carbonFiber,
+                valueColor: AlwaysStoppedAnimation<Color>(color),
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              '${c.progress} de ${c.goal} · ${c.participantCount} participando',
+              style: AppTypography.labelSmall
+                  .copyWith(color: AppColors.textTertiary),
+            ),
+          ] else
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    c.participantCount == 1
+                        ? '1 persona participa'
+                        : '${c.participantCount} personas participan',
+                    style: AppTypography.labelSmall
+                        .copyWith(color: AppColors.textTertiary),
+                  ),
+                ),
+                NexusButton(
+                  text: 'Unirme',
+                  width: 120,
+                  isLoading: _joining,
+                  onPressed: _joining
+                      ? null
+                      : () async {
+                          setState(() => _joining = true);
+                          await widget.onJoin();
+                          if (mounted) setState(() => _joining = false);
+                        },
+                ),
+              ],
+            ),
         ],
       ),
     );

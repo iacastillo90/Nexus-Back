@@ -6,12 +6,12 @@ part 'dream_contribution_model.g.dart';
 
 /// Dream contribution model for JSON serialization
 @freezed
-class DreamContributionModel with _$DreamContributionModel {
+abstract class DreamContributionModel with _$DreamContributionModel {
   const factory DreamContributionModel({
     required String id,
     required String dreamId,
     required String userId,
-    required String userName,
+    @Default('') String userName,
     String? userAvatar,
     required String content,
     required int order,

@@ -14,9 +14,8 @@ part 'user_entity.freezed.dart';
 ///
 /// **Referencias:**
 /// - Backend: `src/models/user.model.js` (Mongoose Schema).
-/// - Base de Datos Local: `lib/core/local/schemas/user_schema.dart` (Isar).
 @freezed
-class UserEntity with _$UserEntity {
+abstract class UserEntity with _$UserEntity {
   const factory UserEntity({
     /// ID único del usuario (UUID v4 generado por el Backend).
     required String id,
@@ -34,13 +33,13 @@ class UserEntity with _$UserEntity {
     String? lastName,
 
     /// Indica si la cuenta está activa (no baneada/suspendida).
-    required bool isActive,
+    @Default(true) bool isActive,
 
     /// Indica si el usuario ha verificado su identidad (Blue Check).
-    required bool isVerified,
+    @Default(false) bool isVerified,
 
     /// Indica si el asistente IA (Echo) está habilitado para este usuario.
-    required bool echoEnabled,
+    @Default(false) bool echoEnabled,
 
     /// Plan de suscripción de Echo.
     /// Valores: 'free' (básico), 'premium' (avanzado), 'creator' (ilimitado).
@@ -49,11 +48,20 @@ class UserEntity with _$UserEntity {
     /// Configuración del gemelo digital (Auto-Reply, Autonomy).
     Map<String, dynamic>? echoConfig,
 
+    /// Foto de perfil.
+    String? avatarUrl,
+
+    /// Rol ('user' o 'admin').
+    @Default('user') String role,
+
+    /// Puntos de karma.
+    @Default(0) int karmaPoints,
+
     /// Fecha de creación de la cuenta.
     required DateTime createdAt,
 
     /// Fecha de última actualización del perfil.
-    required DateTime updatedAt,
+    DateTime? updatedAt,
   }) = _UserEntity;
 
   const UserEntity._();

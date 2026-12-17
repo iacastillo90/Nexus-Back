@@ -17,7 +17,7 @@ part 'auth_response_model.g.dart';
 /// **Referencias:**
 /// - Backend: `src/controllers/auth.controller.js`
 @freezed
-class AuthResponseModel with _$AuthResponseModel {
+abstract class AuthResponseModel with _$AuthResponseModel {
   const factory AuthResponseModel({
     /// Token JWT de acceso (Bearer).
     String? token,

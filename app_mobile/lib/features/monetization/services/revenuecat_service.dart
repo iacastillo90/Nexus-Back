@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
+import '../../../core/config/app_config.dart';
 
 class RevenueCatService {
   static final RevenueCatService _instance = RevenueCatService._internal();
@@ -18,16 +18,13 @@ class RevenueCatService {
 
       PurchasesConfiguration? configuration;
 
-      if (Platform.isAndroid) {
-        final apiKey = dotenv.env['REVENUECAT_ANDROID_KEY'];
-        if (apiKey != null && apiKey.isNotEmpty) {
-          configuration = PurchasesConfiguration(apiKey);
-        }
-      } else if (Platform.isIOS) {
-        final apiKey = dotenv.env['REVENUECAT_IOS_KEY'];
-        if (apiKey != null && apiKey.isNotEmpty) {
-          configuration = PurchasesConfiguration(apiKey);
-        }
+      final apiKey = Platform.isAndroid
+          ? AppConfig.revenueCatAndroidKey
+          : Platform.isIOS
+              ? AppConfig.revenueCatIosKey
+              : '';
+      if (apiKey.isNotEmpty) {
+        configuration = PurchasesConfiguration(apiKey);
       }
 
       if (configuration != null) {
@@ -39,6 +36,26 @@ class RevenueCatService {
       }
     } catch (e) {
       debugPrint('❌ Error initializing RevenueCat: $e');
+    }
+  }
+
+  /// Usa el id de Nexus como id de cliente en RevenueCat, para que el webhook
+  /// del backend sepa a quién activar el plan.
+  Future<void> logIn(String userId) async {
+    if (!_isInitialized) return;
+    try {
+      await Purchases.logIn(userId);
+    } catch (e) {
+      debugPrint('RevenueCat logIn failed: $e');
+    }
+  }
+
+  Future<void> logOut() async {
+    if (!_isInitialized) return;
+    try {
+      if (!await Purchases.isAnonymous) await Purchases.logOut();
+    } catch (e) {
+      debugPrint('RevenueCat logOut failed: $e');
     }
   }
 
@@ -55,7 +72,7 @@ class RevenueCatService {
   Future<CustomerInfo?> purchasePackage(Package package) async {
     if (!_isInitialized) return null;
     try {
-      return await Purchases.purchasePackage(package);
+      return (await Purchases.purchase(PurchaseParams.package(package))).customerInfo;
     } catch (e) {
       debugPrint('❌ Error purchasing package: $e');
       return null;

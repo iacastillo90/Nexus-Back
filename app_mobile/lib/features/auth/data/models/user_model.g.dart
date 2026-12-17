@@ -6,23 +6,27 @@ part of 'user_model.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_$UserModelImpl _$$UserModelImplFromJson(Map<String, dynamic> json) =>
-    _$UserModelImpl(
-      id: json['id'] as String,
-      username: json['username'] as String,
-      email: json['email'] as String,
-      firstName: json['firstName'] as String?,
-      lastName: json['lastName'] as String?,
-      isActive: json['isActive'] as bool,
-      isVerified: json['isVerified'] as bool,
-      echoEnabled: json['echoEnabled'] as bool,
-      echoPlan: json['echoPlan'] as String? ?? 'free',
-      echoConfig: json['echoConfig'] as Map<String, dynamic>?,
-      createdAt: DateTime.parse(json['createdAt'] as String),
-      updatedAt: DateTime.parse(json['updatedAt'] as String),
-    );
+_UserModel _$UserModelFromJson(Map<String, dynamic> json) => _UserModel(
+  id: json['id'] as String,
+  username: json['username'] as String,
+  email: json['email'] as String,
+  firstName: json['firstName'] as String?,
+  lastName: json['lastName'] as String?,
+  isActive: json['isActive'] as bool? ?? true,
+  isVerified: json['isVerified'] as bool? ?? false,
+  echoEnabled: json['echoEnabled'] as bool? ?? false,
+  echoPlan: json['echoPlan'] as String? ?? 'free',
+  echoConfig: json['echoConfig'] as Map<String, dynamic>?,
+  avatarUrl: json['avatarUrl'] as String?,
+  role: json['role'] as String? ?? 'user',
+  karmaPoints: (json['karmaPoints'] as num?)?.toInt() ?? 0,
+  createdAt: DateTime.parse(json['createdAt'] as String),
+  updatedAt: json['updatedAt'] == null
+      ? null
+      : DateTime.parse(json['updatedAt'] as String),
+);
 
-Map<String, dynamic> _$$UserModelImplToJson(_$UserModelImpl instance) =>
+Map<String, dynamic> _$UserModelToJson(_UserModel instance) =>
     <String, dynamic>{
       'id': instance.id,
       'username': instance.username,
@@ -34,6 +38,9 @@ Map<String, dynamic> _$$UserModelImplToJson(_$UserModelImpl instance) =>
       'echoEnabled': instance.echoEnabled,
       'echoPlan': instance.echoPlan,
       'echoConfig': instance.echoConfig,
+      'avatarUrl': instance.avatarUrl,
+      'role': instance.role,
+      'karmaPoints': instance.karmaPoints,
       'createdAt': instance.createdAt.toIso8601String(),
-      'updatedAt': instance.updatedAt.toIso8601String(),
+      'updatedAt': instance.updatedAt?.toIso8601String(),
     };

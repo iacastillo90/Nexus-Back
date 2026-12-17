@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import '../../../../core/utils/time_format.dart' as time_format;
 
 part 'conversation_entity.freezed.dart';
 
@@ -15,7 +16,7 @@ part 'conversation_entity.freezed.dart';
 /// **Referencias:**
 /// - Backend: `src/models/conversation.model.js`
 @freezed
-class ConversationEntity with _$ConversationEntity {
+abstract class ConversationEntity with _$ConversationEntity {
   const factory ConversationEntity({
     /// ID único de la conversación (UUID v4).
     required String id,
@@ -54,24 +55,8 @@ class ConversationEntity with _$ConversationEntity {
   ///
   /// Devuelve una cadena corta indicando cuándo fue el último mensaje.
   /// Formatos: "Just now", "5m", "2h", "5d", "DD/MM".
-  String get timeAgo {
-    if (lastMessageTime == null) return '';
+  String get timeAgo => lastMessageTime == null ? '' : time_format.timeAgo(lastMessageTime!);
 
-    final now = DateTime.now();
-    final difference = now.difference(lastMessageTime!);
-
-    if (difference.inSeconds < 60) {
-      return 'Just now';
-    } else if (difference.inMinutes < 60) {
-      return '${difference.inMinutes}m';
-    } else if (difference.inHours < 24) {
-      return '${difference.inHours}h';
-    } else if (difference.inDays < 7) {
-      return '${difference.inDays}d';
-    } else {
-      return '${lastMessageTime!.day}/${lastMessageTime!.month}';
-    }
-  }
 
   /// 🟢 **Texto de Estado**
   ///
@@ -81,22 +66,12 @@ class ConversationEntity with _$ConversationEntity {
   /// - "last seen X ago"
   /// - "offline"
   String get statusText {
-    if (isTyping) return 'typing...';
-    if (isOnline) return 'online';
-    if (lastSeen != null) {
-      final now = DateTime.now();
-      final difference = now.difference(lastSeen!);
-
-      if (difference.inMinutes < 60) {
-        return 'last seen ${difference.inMinutes}m ago';
-      } else if (difference.inHours < 24) {
-        return 'last seen ${difference.inHours}h ago';
-      } else {
-        return 'last seen ${difference.inDays}d ago';
-      }
-    }
-    return 'offline';
+    if (isTyping) return 'escribiendo…';
+    if (isOnline) return 'en línea';
+    if (lastSeen != null) return 'visto ${time_format.timeAgo(lastSeen!)}';
+    return '';
   }
+
 
   /// 📩 **Tiene No Leídos**
   ///

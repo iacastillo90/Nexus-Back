@@ -1,17 +1,19 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_compass/flutter_compass.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:go_router/go_router.dart';
 import 'package:permission_handler/permission_handler.dart';
 import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_typography.dart';
-import '../../../../app/theme/app_dimensions.dart';
 import '../../../../core/utils/ar_utils.dart';
 import '../providers/layer_providers.dart';
 import '../widgets/ar_post_card.dart';
 
+/// Vista de realidad aumentada: cámara + brújula + GPS con las
+/// publicaciones cercanas superpuestas en su dirección.
 class ARViewScreen extends ConsumerStatefulWidget {
   const ARViewScreen({super.key});
 
@@ -25,6 +27,8 @@ class _ARViewScreenState extends ConsumerState<ARViewScreen> {
   double? _heading;
   Position? _currentPosition;
   String? _error;
+  StreamSubscription<Position>? _positionSub;
+  StreamSubscription<CompassEvent>? _compassSub;
 
   @override
   void initState() {
@@ -33,23 +37,29 @@ class _ARViewScreenState extends ConsumerState<ARViewScreen> {
   }
 
   Future<void> _initializeSensors() async {
+    await _positionSub?.cancel();
+    await _compassSub?.cancel();
     try {
-      // 1. Request Permissions
+      // 1. Permisos
       final cameraStatus = await Permission.camera.request();
       final locationStatus = await Permission.location.request();
 
-      if (cameraStatus.isDenied || locationStatus.isDenied) {
-        setState(() => _error = "Camera and Location permissions are required for AR.");
+      if (!cameraStatus.isGranted || !locationStatus.isGranted) {
+        if (mounted) {
+          setState(() => _error =
+              'La realidad aumentada necesita permiso de cámara y de ubicación.');
+        }
         return;
       }
 
-      // 2. Initialize Camera
+      // 2. Cámara
       final cameras = await availableCameras();
       if (cameras.isEmpty) {
-        setState(() => _error = "No camera found.");
+        if (mounted) setState(() => _error = 'No encontramos una cámara en este dispositivo.');
         return;
       }
 
+      await _cameraController?.dispose();
       _cameraController = CameraController(
         cameras.first,
         ResolutionPreset.high,
@@ -59,26 +69,35 @@ class _ARViewScreenState extends ConsumerState<ARViewScreen> {
       await _cameraController!.initialize();
       if (!mounted) return;
 
-      // 3. Initialize Location Stream
-      Geolocator.getPositionStream(
+      // 3. Ubicación en tiempo real
+      _positionSub = Geolocator.getPositionStream(
         locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
       ).listen((position) {
         if (mounted) setState(() => _currentPosition = position);
       });
 
-      // 4. Initialize Compass Stream
-      FlutterCompass.events?.listen((event) {
+      // 4. Brújula
+      final compass = FlutterCompass.events;
+      if (compass == null) {
+        setState(() => _error = 'Este dispositivo no tiene brújula, así que no podemos orientar la vista.');
+        return;
+      }
+      _compassSub = compass.listen((event) {
         if (mounted) setState(() => _heading = event.heading);
       });
 
       setState(() => _isCameraInitialized = true);
     } catch (e) {
-      if (mounted) setState(() => _error = "Error initializing AR: $e");
+      if (mounted) {
+        setState(() => _error = 'No se pudo iniciar la realidad aumentada. Inténtalo de nuevo.');
+      }
     }
   }
 
   @override
   void dispose() {
+    _positionSub?.cancel();
+    _compassSub?.cancel();
     _cameraController?.dispose();
     super.dispose();
   }
@@ -96,15 +115,26 @@ class _ARViewScreenState extends ConsumerState<ARViewScreen> {
             children: [
               const Icon(Icons.error_outline, color: AppColors.errorFlare, size: 48),
               const SizedBox(height: 16),
-              Text(_error!, style: const TextStyle(color: Colors.white)),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 32),
+                child: Text(
+                  _error!,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Colors.white),
+                ),
+              ),
               const SizedBox(height: 16),
               ElevatedButton(
                 onPressed: () {
                   setState(() => _error = null);
                   _initializeSensors();
                 },
-                child: const Text("Retry"),
-              )
+                child: const Text('Reintentar'),
+              ),
+              TextButton(
+                onPressed: () => context.pop(),
+                child: const Text('Volver'),
+              ),
             ],
           ),
         ),
@@ -164,17 +194,12 @@ class _ARViewScreenState extends ConsumerState<ARViewScreen> {
                     
                     double screenX = (screenWidth / 2) + (xPos * (screenWidth / 2));
                     
-                    // Simple distance scaling (closer = lower on screen, further = higher/smaller)
-                    // This is a basic approximation.
-                    
                     return Positioned(
                       left: screenX - 80, // Center the 160px card
                       top: screenHeight * 0.4, // Floating at eye level
                       child: ARPostCard(
                         post: post,
-                        onTap: () {
-                          // Show details
-                        },
+                        onTap: () => context.push('/post/${post.id}'),
                       ),
                     );
                   } else {
@@ -184,7 +209,7 @@ class _ARViewScreenState extends ConsumerState<ARViewScreen> {
               );
             },
             loading: () => const SizedBox.shrink(),
-            error: (_, __) => const SizedBox.shrink(),
+            error: (_, _) => const SizedBox.shrink(),
           ),
 
           // 4. HUD (Radar & Back Button)
@@ -193,7 +218,8 @@ class _ARViewScreenState extends ConsumerState<ARViewScreen> {
             left: 10,
             child: IconButton(
               icon: const Icon(Icons.arrow_back, color: Colors.white),
-              onPressed: () => Navigator.pop(context),
+              tooltip: 'Volver',
+              onPressed: () => context.pop(),
             ),
           ),
           

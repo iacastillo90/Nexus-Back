@@ -6,7 +6,7 @@ part 'badge_model.g.dart';
 
 /// Badge model for JSON serialization
 @freezed
-class BadgeModel with _$BadgeModel {
+abstract class BadgeModel with _$BadgeModel {
   const factory BadgeModel({
     required String id,
     required String name,

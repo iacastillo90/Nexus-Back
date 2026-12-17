@@ -12,6 +12,7 @@ class ChatWebSocketDataSource {
   final _userTypingController = StreamController<Map<String, bool>>.broadcast();
   final _userStatusController = StreamController<Map<String, bool>>.broadcast();
   final _messageSentController = StreamController<MessageModel>.broadcast();
+  final _messageDeletedController = StreamController<String>.broadcast();
 
   ChatWebSocketDataSource(this._socketService) {
     _setupListeners();
@@ -35,6 +36,15 @@ class ChatWebSocketDataSource {
         _messageSentController.add(message);
       } catch (e) {
         LoggerService.e('Error parsing message sent: $e');
+      }
+    });
+
+    _socketService.on('message_deleted', (data) {
+      try {
+        final id = (data as Map)['messageId'] as String?;
+        if (id != null) _messageDeletedController.add(id);
+      } catch (e) {
+        LoggerService.e('Error parsing message_deleted: $e');
       }
     });
 
@@ -81,27 +91,14 @@ class ChatWebSocketDataSource {
 
   /// Join a conversation room
   void joinConversation(String conversationId) {
-    _socketService.emit('join_conversation', {'conversationId': conversationId});
+    _socketService.joinRoom('conversation:$conversationId', 'join_conversation',
+        {'conversationId': conversationId});
   }
 
   /// Leave a conversation room
   void leaveConversation(String conversationId) {
-    _socketService.emit('leave_conversation', {'conversationId': conversationId});
-  }
-
-  /// Send message
-  void sendMessage({
-    required String conversationId,
-    required String content,
-    String type = 'text',
-  }) {
-    LoggerService.i('ChatWebSocketDataSource: Emitting send_message for conversation $conversationId');
-    _socketService.emit('send_message', {
-      'conversationId': conversationId,
-      'content': content,
-      'type': type,
-      'timestamp': DateTime.now().toIso8601String(),
-    });
+    _socketService.leaveRoom('conversation:$conversationId', 'leave_conversation',
+        {'conversationId': conversationId});
   }
 
   /// Start typing indicator
@@ -114,16 +111,14 @@ class ChatWebSocketDataSource {
     _socketService.emit('typing_stop', {'conversationId': conversationId});
   }
 
-  /// Mark conversation as read
-  void markAsRead(String conversationId) {
-    _socketService.emit('mark_read', {'conversationId': conversationId});
-  }
-
   /// Stream of new messages
   Stream<MessageModel> get onNewMessage => _newMessageController.stream;
 
   /// Stream of message sent confirmations
   Stream<MessageModel> get onMessageSent => _messageSentController.stream;
+
+  /// Mensajes borrados por la otra persona (id del mensaje).
+  Stream<String> get onMessageDeleted => _messageDeletedController.stream;
 
   /// Stream of typing indicators
   Stream<Map<String, bool>> get onUserTyping => _userTypingController.stream;
@@ -140,6 +135,7 @@ class ChatWebSocketDataSource {
     _userTypingController.close();
     _userStatusController.close();
     _messageSentController.close();
+    _messageDeletedController.close();
     // Do not disconnect SocketService here as it might be shared
   }
 }

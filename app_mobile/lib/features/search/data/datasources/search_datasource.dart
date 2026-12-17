@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import '../../../../core/network/api_error.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/search_result_model.dart';
 
@@ -22,7 +23,7 @@ class SearchDataSource {
         '/search',
         queryParameters: {
           'q': query,
-          if (type != null) 'type': type,
+          'type': ?type,
           'offset': offset,
           'limit': limit,
         },
@@ -74,14 +75,5 @@ class SearchDataSource {
     }
   }
 
-  /// Handle Dio errors
-  Exception _handleDioError(DioException error) {
-    if (error.response != null) {
-      final statusCode = error.response!.statusCode;
-      final message = error.response!.data?['message'] ?? 'Unknown error';
-      return Exception('Error $statusCode: $message');
-    } else {
-      return Exception('Connection error');
-    }
-  }
+  Exception _handleDioError(DioException error) => ApiException.fromDio(error);
 }

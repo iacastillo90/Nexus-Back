@@ -90,12 +90,11 @@ class PasswordStrengthIndicator extends StatelessWidget {
 }
 
 enum PasswordStrength {
-  none(0, 'No password', AppColors.textTertiary),
-  weak(1, 'Weak password', AppColors.errorFlare),
-  medium(2, 'Medium password', AppColors.warningPulse),
-  strong(3, 'Strong password', AppColors.successGlow);
+  none(0, 'Sin contraseña', AppColors.textTertiary),
+  weak(1, 'Contraseña débil', AppColors.errorFlare),
+  medium(2, 'Contraseña aceptable', AppColors.warningPulse),
+  strong(3, 'Contraseña fuerte', AppColors.successGlow);
 
-  @override
   final String label;
   final Color color;
 

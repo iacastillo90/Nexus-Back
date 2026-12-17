@@ -13,25 +13,25 @@ part 'layer_providers.g.dart';
 
 /// Layer datasource provider
 @riverpod
-LayerDataSource layerDataSource(LayerDataSourceRef ref) {
+LayerDataSource layerDataSource(Ref ref) {
   return LayerDataSource();
 }
 
 /// Geo post datasource provider
 @riverpod
-GeoPostDataSource geoPostDataSource(GeoPostDataSourceRef ref) {
+GeoPostDataSource geoPostDataSource(Ref ref) {
   return GeoPostDataSource(ref.watch(networkDioProvider));
 }
 
 /// Location datasource provider
 @riverpod
-LocationDataSource locationDataSource(LocationDataSourceRef ref) {
+LocationDataSource locationDataSource(Ref ref) {
   return LocationDataSource();
 }
 
 /// Layer repository provider
 @riverpod
-LayerRepository layerRepository(LayerRepositoryRef ref) {
+LayerRepository layerRepository(Ref ref) {
   return LayerRepositoryImpl(
     layerDataSource: ref.watch(layerDataSourceProvider),
     geoPostDataSource: ref.watch(geoPostDataSourceProvider),
@@ -65,7 +65,7 @@ class SelectedLayer extends _$SelectedLayer {
 class MapRadius extends _$MapRadius {
   @override
   double build() {
-    return 5.0; // Default 5km
+    return 5.0; // 5 km por defecto
   }
 
   void setRadius(double radiusKm) {
@@ -81,80 +81,58 @@ class UserLocation extends _$UserLocation {
     return await ref.read(locationDataSourceProvider).getCurrentLocation();
   }
 
-  Future<void> refresh() async {
-    state = const AsyncLoading();
-    state = await AsyncValue.guard(
-      () => ref.read(locationDataSourceProvider).getCurrentLocation(),
-    );
-  }
 }
 
-/// Geo posts controller
+/// Publicaciones cercanas para la capa y el radio elegidos.
+///
+/// Una sola llamada: el backend acepta la capa 'all'.
+/// Los errores de ubicación o de red se propagan para que la UI los muestre.
 @riverpod
 class GeoPosts extends _$GeoPosts {
   @override
   Future<List<GeoPostEntity>> build() async {
-    final selectedLayer = ref.watch(selectedLayerProvider);
-    final radius = ref.watch(mapRadiusProvider);
-    final locationState = ref.watch(userLocationProvider);
+    final layer = ref.watch(selectedLayerProvider) ?? 'all';
+    final radiusKm = ref.watch(mapRadiusProvider);
+    final position = await ref.watch(userLocationProvider.future);
 
-    return locationState.when(
-      data: (position) => _loadPosts(
-        selectedLayer ?? 'all',
-        position.latitude,
-        position.longitude,
-        radius,
-      ),
-      loading: () => [],
-      error: (_, __) => [],
-    );
-  }
-
-  Future<List<GeoPostEntity>> _loadPosts(
-    String layerId,
-    double lat,
-    double lng,
-    double radius,
-  ) async {
-    if (layerId == 'all') {
-      // Load posts from all layers
-      final layers = ref.read(realityLayersProvider);
-      final allPosts = <GeoPostEntity>[];
-
-      for (final layer in layers) {
-        final result = await ref.read(layerRepositoryProvider).getGeoPosts(
-              layerId: layer.id,
-              latitude: lat,
-              longitude: lng,
-              radiusKm: radius,
-            );
-
-        result.fold(
-          (failure) => null,
-          (posts) => allPosts.addAll(posts),
+    final result = await ref.read(layerRepositoryProvider).getGeoPosts(
+          layerId: layer,
+          latitude: position.latitude,
+          longitude: position.longitude,
+          radiusKm: radiusKm,
         );
-      }
-
-      // Sort by distance
-      allPosts.sort((a, b) => (a.distance ?? 0).compareTo(b.distance ?? 0));
-      return allPosts;
-    } else {
-      // Load posts from specific layer
-      final result = await ref.read(layerRepositoryProvider).getGeoPosts(
-            layerId: layerId,
-            latitude: lat,
-            longitude: lng,
-            radiusKm: radius,
-          );
-
-      return result.fold(
-        (failure) => throw Exception(failure.message),
-        (posts) => posts,
-      );
-    }
+    return result.fold((f) => throw Exception(f.message), (posts) => posts);
   }
 
+  /// Vuelve a pedir la ubicación y las publicaciones.
   Future<void> refresh() async {
+    ref.invalidate(userLocationProvider);
     ref.invalidateSelf();
+    await future;
+  }
+
+  /// Publica en la ubicación actual. Devuelve un error legible o null.
+  Future<String?> publishHere({
+    required String content,
+    required String realityLayer,
+    String? locationName,
+  }) async {
+    try {
+      final position = await ref.read(userLocationProvider.future);
+      final result = await ref.read(layerRepositoryProvider).createGeoPost(
+            content: content,
+            realityLayer: realityLayer,
+            latitude: position.latitude,
+            longitude: position.longitude,
+            locationName: locationName,
+          );
+      final String? error = result.fold((f) => f.message, (_) {
+        ref.invalidateSelf();
+        return null;
+      });
+      return error;
+    } catch (e) {
+      return e.toString().replaceFirst('Exception: ', '');
+    }
   }
 }

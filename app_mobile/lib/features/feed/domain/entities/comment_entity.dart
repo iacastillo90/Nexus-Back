@@ -14,7 +14,7 @@ part 'comment_entity.freezed.dart';
 /// **Referencias:**
 /// - Backend: `src/models/comment.model.js`
 @freezed
-class CommentEntity with _$CommentEntity {
+abstract class CommentEntity with _$CommentEntity {
   const factory CommentEntity({
     /// ID único del comentario (UUID v4).
     required String id,
@@ -30,6 +30,9 @@ class CommentEntity with _$CommentEntity {
 
     /// Avatar del autor (caché).
     String? userAvatar,
+
+    /// Karma del autor (0 a 1000), para el anillo del avatar.
+    @Default(0) int userKarma,
 
     /// Texto del comentario.
     required String content,

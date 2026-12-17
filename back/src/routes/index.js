@@ -75,6 +75,7 @@ router.use('/messages', chatRoutes.messages);
 
 // Comentarios y capas
 router.use('/comments', require('../modules/social/comment.routes'));
+router.use('/reports', require('../modules/social/moderation.routes'));
 router.use('/layers', require('../modules/social/layer.routes'));
 
 // Ayudas de IA (respuestas sugeridas, tono)

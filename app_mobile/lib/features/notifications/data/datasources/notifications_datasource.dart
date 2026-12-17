@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import '../../../../core/network/api_error.dart';
 import '../models/notification_model.dart';
 
 /// Notifications remote data source
@@ -17,7 +18,6 @@ class NotificationsDataSource {
       final response = await dio.get(
         '/notifications',
         queryParameters: {
-          'userId': userId,
           'offset': offset,
           'limit': limit,
         },
@@ -42,7 +42,7 @@ class NotificationsDataSource {
   /// Mark all as read
   Future<void> markAllAsRead(String userId) async {
     try {
-      await dio.put('/notifications/read-all', data: {'userId': userId});
+      await dio.put('/notifications/read-all');
     } on DioException catch (e) {
       throw _handleDioError(e);
     }
@@ -60,8 +60,7 @@ class NotificationsDataSource {
   /// Get unread count
   Future<int> getUnreadCount(String userId) async {
     try {
-      final response = await dio.get('/notifications/unread-count',
-          queryParameters: {'userId': userId});
+      final response = await dio.get('/notifications/unread-count');
       return response.data['count'] as int;
     } on DioException catch (e) {
       throw _handleDioError(e);
@@ -69,11 +68,5 @@ class NotificationsDataSource {
   }
 
   /// Handle Dio errors
-  Exception _handleDioError(DioException e) {
-    if (e.response != null) {
-      return Exception(e.response?.data['error'] ?? 'Server error');
-    } else {
-      return Exception('Network error');
-    }
-  }
+  Exception _handleDioError(DioException e) => ApiException.fromDio(e);
 }

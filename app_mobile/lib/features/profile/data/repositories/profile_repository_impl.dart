@@ -38,18 +38,16 @@ class ProfileRepositoryImpl implements ProfileRepository {
     String? bio,
     String? location,
     String? website,
-    String? avatarPath,
-    String? coverImagePath,
+    String? avatarUrl,
+    String? coverImageUrl,
   }) async {
     try {
-      // TODO: Upload images to Cloudinary if paths provided
-      // For now, just update with URLs
       final profile = await profileDataSource.updateProfile(
         bio: bio,
         location: location,
         website: website,
-        avatarUrl: avatarPath,
-        coverImageUrl: coverImagePath,
+        avatarUrl: avatarUrl,
+        coverImageUrl: coverImageUrl,
       );
       return Right(profile.toEntity());
     } on Exception catch (e) {

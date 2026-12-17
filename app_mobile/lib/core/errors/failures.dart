@@ -23,7 +23,7 @@ class ServerFailure extends Failure {
 /// Network-related failures
 class NetworkFailure extends Failure {
   const NetworkFailure({
-    super.message = 'No internet connection',
+    super.message = 'Sin conexión a internet',
     super.code,
   });
 }
@@ -63,7 +63,7 @@ class PermissionFailure extends Failure {
 /// Unknown failures
 class UnknownFailure extends Failure {
   const UnknownFailure({
-    super.message = 'An unknown error occurred',
+    super.message = 'Ocurrió un error inesperado',
     super.code,
   });
 }

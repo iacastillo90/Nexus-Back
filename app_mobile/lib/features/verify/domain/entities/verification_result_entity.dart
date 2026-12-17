@@ -24,7 +24,7 @@ enum VerificationStatus {
 /// **Referencias:**
 /// - Backend: `src/services/verification.service.js`
 @freezed
-class VerificationResultEntity with _$VerificationResultEntity {
+abstract class VerificationResultEntity with _$VerificationResultEntity {
   const factory VerificationResultEntity({
     /// ID del contenido analizado.
     required String contentId,
@@ -75,13 +75,13 @@ class VerificationResultEntity with _$VerificationResultEntity {
   String getStatusLabel() {
     switch (status) {
       case VerificationStatus.verified:
-        return 'Verified';
+        return 'Verificado';
       case VerificationStatus.suspicious:
-        return 'Suspicious';
+        return 'Sospechoso';
       case VerificationStatus.fake:
-        return 'Fake';
+        return 'Falso';
       case VerificationStatus.unknown:
-        return 'Unknown';
+        return 'No encontrado';
     }
   }
 
@@ -101,22 +101,31 @@ class VerificationResultEntity with _$VerificationResultEntity {
 
   /// 📝 **Descripción de Autenticidad**
   String getAuthenticityDescription() {
-    if (authenticityScore >= 90) {
-      return 'Highly authentic content';
-    } else if (authenticityScore >= 70) {
-      return 'Likely authentic';
-    } else if (authenticityScore >= 50) {
-      return 'Authenticity uncertain';
-    } else if (authenticityScore >= 30) {
-      return 'Likely modified';
+    if (status == VerificationStatus.unknown) {
+      return 'Este contenido no está registrado en Nexus';
+    }
+    if (percent >= 90) {
+      return 'Contenido auténtico';
+    } else if (percent >= 70) {
+      return 'Probablemente auténtico';
+    } else if (percent >= 50) {
+      return 'Autenticidad incierta';
+    } else if (percent >= 30) {
+      return 'Probablemente modificado';
     } else {
-      return 'Highly suspicious';
+      return 'Muy sospechoso';
     }
   }
 
   /// 🧬 **Preview del DNA**
   ///
   /// Muestra los primeros 16 caracteres del hash para visualización técnica.
+  /// El servidor manda la puntuación de 0 a 1; versiones viejas, de 0 a 100.
+  int get percent =>
+      (authenticityScore <= 1 ? authenticityScore * 100 : authenticityScore)
+          .round()
+          .clamp(0, 100);
+
   String getDNAPreview() {
     if (contentDNA.length <= 16) return contentDNA;
     return '${contentDNA.substring(0, 16)}...';

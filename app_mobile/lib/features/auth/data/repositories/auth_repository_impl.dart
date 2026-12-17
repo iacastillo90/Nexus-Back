@@ -1,5 +1,6 @@
 import 'package:dartz/dartz.dart';
 import '../../../../core/errors/failures.dart';
+import '../../../../core/network/api_error.dart';
 import '../../domain/entities/auth_response_entity.dart';
 import '../../domain/entities/user_entity.dart';
 import '../../domain/repositories/auth_repository.dart';
@@ -43,14 +44,7 @@ class AuthRepositoryImpl implements AuthRepository {
         password: password,
       );
 
-      // Save token locally
-      if (authResponse.token != null) {
-        await localDataSource.saveToken(authResponse.token!);
-      }
-      
-      if (authResponse.refreshToken != null) {
-        await localDataSource.saveRefreshToken(authResponse.refreshToken!);
-      }
+      await _saveSession(authResponse.token, authResponse.refreshToken);
 
       return Right(authResponse.toEntity());
     } on Exception catch (e) {
@@ -74,14 +68,7 @@ class AuthRepositoryImpl implements AuthRepository {
         password: password,
       );
 
-      // Save token locally if present
-      if (authResponse.token != null) {
-        await localDataSource.saveToken(authResponse.token!);
-      }
-      
-      if (authResponse.refreshToken != null) {
-        await localDataSource.saveRefreshToken(authResponse.refreshToken!);
-      }
+      await _saveSession(authResponse.token, authResponse.refreshToken);
 
       return Right(authResponse.toEntity());
     } on Exception catch (e) {
@@ -95,13 +82,21 @@ class AuthRepositoryImpl implements AuthRepository {
   /// 2. Limpia almacenamiento local.
   @override
   Future<Either<Failure, Unit>> logout() async {
+    // La sesión local se borra aunque el servidor no responda.
     try {
-      await remoteDataSource.logout();
+      final refreshToken = await localDataSource.getRefreshToken();
+      if (refreshToken != null) await remoteDataSource.logout(refreshToken);
+    } on Exception {
+      // Sin red: el refresh token caduca solo en el servidor.
+    } finally {
       await localDataSource.clearAuthData();
-      return const Right(unit);
-    } on Exception catch (e) {
-      return Left(AuthFailure(message: e.toString()));
     }
+    return const Right(unit);
+  }
+
+  Future<void> _saveSession(String? token, String? refreshToken) async {
+    if (token == null) return;
+    await localDataSource.saveSession(token: token, refreshToken: refreshToken);
   }
 
   /// 👤 **Usuario Actual**
@@ -110,6 +105,10 @@ class AuthRepositoryImpl implements AuthRepository {
     try {
       final user = await remoteDataSource.getCurrentUser();
       return Right(user.toEntity());
+    } on ApiException catch (e) {
+      // Sin respuesta del servidor no se sabe si la sesión sigue valiendo.
+      if (e.statusCode == null) return Left(NetworkFailure(message: e.message));
+      return Left(AuthFailure(message: e.message));
     } on Exception catch (e) {
       return Left(AuthFailure(message: e.toString()));
     }
@@ -122,11 +121,9 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<Either<Failure, bool>> verifyBiometric() async {
     try {
       final isAuthenticated = await localAuth.authenticate(
-        localizedReason: 'Please authenticate to access Nexus',
-        options: const AuthenticationOptions(
-          stickyAuth: true,
-          biometricOnly: true,
-        ),
+        localizedReason: 'Confirma tu identidad para entrar a Nexus',
+        biometricOnly: true,
+        persistAcrossBackgrounding: true,
       );
       return Right(isAuthenticated);
     } on Exception catch (e) {

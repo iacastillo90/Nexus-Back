@@ -6,13 +6,14 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/theme/app_dimensions.dart';
 import '../../../../core/widgets/widgets.dart';
+import '../../../feed/presentation/providers/feed_providers.dart';
+import '../../../reality_layers/data/datasources/layer_datasource.dart';
+import '../../../reality_layers/presentation/providers/layer_providers.dart';
 import '../providers/content_providers.dart';
 import '../widgets/media_preview_grid.dart';
 import '../widgets/upload_progress_indicator.dart';
-import '../widgets/visibility_selector.dart';
-import '../widgets/content_dna_badge.dart';
 
-/// Create post screen
+/// Nueva publicación: texto, fotos, capa opcional y ubicación opcional.
 class CreatePostScreen extends ConsumerStatefulWidget {
   const CreatePostScreen({super.key});
 
@@ -21,9 +22,16 @@ class CreatePostScreen extends ConsumerStatefulWidget {
 }
 
 class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
+  static const _maxLength = 5000;
+  static const _maxMedia = 10;
+
   final TextEditingController _contentController = TextEditingController();
   final ImagePicker _imagePicker = ImagePicker();
-  String _visibility = 'public'; // 'public' or 'private'
+  final _layers = LayerDataSource().getLayers();
+
+  String? _layer;
+  bool _withLocation = false;
+  bool _locating = false;
 
   @override
   void dispose() {
@@ -31,255 +39,254 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
     super.dispose();
   }
 
-  Future<void> _pickImage() async {
-    try {
-      final XFile? image = await _imagePicker.pickImage(
-        source: ImageSource.gallery,
-        maxWidth: 1920,
-        maxHeight: 1920,
-        imageQuality: 85,
-      );
-
-      if (image != null) {
-        await ref
-            .read(createPostControllerProvider.notifier)
-            .uploadMedia(image.path, 'image');
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Failed to pick image: $e'),
-            backgroundColor: AppColors.errorFlare,
-          ),
-        );
-      }
+  Future<void> _addImage(ImageSource source) async {
+    final count = ref.read(createPostControllerProvider).uploadedMedia.length;
+    if (count >= _maxMedia) {
+      showMessage(context, 'Puedes adjuntar hasta $_maxMedia fotos.',
+          isError: true);
+      return;
     }
-  }
-
-  Future<void> _takePhoto() async {
     try {
-      final XFile? photo = await _imagePicker.pickImage(
-        source: ImageSource.camera,
+      final image = await _imagePicker.pickImage(
+        source: source,
         maxWidth: 1920,
         maxHeight: 1920,
         imageQuality: 85,
       );
-
-      if (photo != null) {
-        await ref
-            .read(createPostControllerProvider.notifier)
-            .uploadMedia(photo.path, 'image');
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Failed to take photo: $e'),
-            backgroundColor: AppColors.errorFlare,
-          ),
-        );
-      }
+      if (image == null) return;
+      await ref
+          .read(createPostControllerProvider.notifier)
+          .uploadMedia(image.path, 'image');
+      if (!mounted) return;
+      final error = ref.read(createPostControllerProvider).error;
+      if (error != null) showMessage(context, error, isError: true);
+    } catch (_) {
+      if (!mounted) return;
+      showMessage(
+        context,
+        source == ImageSource.camera
+            ? 'No pudimos abrir la cámara. Revisa los permisos de la app.'
+            : 'No pudimos abrir tus fotos. Revisa los permisos de la app.',
+        isError: true,
+      );
     }
   }
 
   Future<void> _createPost() async {
     final content = _contentController.text.trim();
-
     if (content.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please enter some content'),
-          backgroundColor: AppColors.errorFlare,
-        ),
-      );
+      showMessage(context, 'Escribe algo antes de publicar.', isError: true);
       return;
     }
 
-    final post = await ref
-        .read(createPostControllerProvider.notifier)
-        .createPost(content: content);
-
-    if (post != null && mounted) {
-      // Success - reset and go back
-      ref.read(createPostControllerProvider.notifier).reset();
-      context.pop();
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Post created successfully!'),
-          backgroundColor: AppColors.karmaVerified,
-        ),
-      );
-    } else if (mounted) {
-      // Error
-      final error = ref.read(createPostControllerProvider).error;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(error ?? 'Failed to create post'),
-          backgroundColor: AppColors.errorFlare,
-        ),
-      );
+    double? lat;
+    double? lng;
+    if (_withLocation) {
+      setState(() => _locating = true);
+      try {
+        final position =
+            await ref.read(locationDataSourceProvider).getCurrentLocation();
+        lat = position.latitude;
+        lng = position.longitude;
+      } catch (e) {
+        if (!mounted) return;
+        setState(() => _locating = false);
+        showMessage(context, friendlyError(e), isError: true);
+        return;
+      }
+      if (!mounted) return;
+      setState(() => _locating = false);
     }
+
+    final post =
+        await ref.read(createPostControllerProvider.notifier).createPost(
+              content: content,
+              realityLayer: _layer,
+              latitude: lat,
+              longitude: lng,
+            );
+    if (!mounted) return;
+
+    if (post == null) {
+      final error = ref.read(createPostControllerProvider).error;
+      showMessage(context, error ?? 'No se pudo publicar. Inténtalo de nuevo.',
+          isError: true);
+      return;
+    }
+
+    ref.read(feedControllerProvider.notifier).prepend(post);
+    ref.read(createPostControllerProvider.notifier).reset();
+    showMessage(context, 'Publicado.');
+    context.pop();
+  }
+
+  Future<bool> _confirmDiscard() async {
+    final state = ref.read(createPostControllerProvider);
+    if (_contentController.text.trim().isEmpty && state.uploadedMedia.isEmpty) {
+      return true;
+    }
+    final discard = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('¿Descartar la publicación?'),
+        content: const Text('Perderás el texto y las fotos que agregaste.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Seguir editando'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Descartar'),
+          ),
+        ],
+      ),
+    );
+    if (discard == true) {
+      ref.read(createPostControllerProvider.notifier).reset();
+    }
+    return discard == true;
   }
 
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(createPostControllerProvider);
+    final busy = state.isCreatingPost || state.isUploading || _locating;
 
-    return Scaffold(
-      backgroundColor: AppColors.voidBlack,
-      appBar: AppBar(
-        title: const Text('Create Post'),
-        actions: [
-          if (!state.isCreatingPost && !state.isUploading)
-            TextButton(
-              onPressed: _createPost,
-              child: Text(
-                'Post',
-                style: AppTypography.labelLarge.copyWith(
-                  color: AppColors.nexusBlue,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-        ],
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(AppDimensions.space16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Content input
-            TextField(
-              controller: _contentController,
-              style: AppTypography.bodyLarge.copyWith(
-                color: AppColors.textPrimary,
-              ),
-              decoration: InputDecoration(
-                hintText: 'What\'s on your mind?',
-                hintStyle: AppTypography.bodyLarge.copyWith(
-                  color: AppColors.textTertiary,
-                ),
-                border: InputBorder.none,
-              ),
-              maxLines: null,
-              minLines: 5,
-              autofocus: true,
-            ),
-
-            const SizedBox(height: AppDimensions.space24),
-
-            // Media preview
-            if (state.uploadedMedia.isNotEmpty) ...[
-              MediaPreviewGrid(
-                media: state.uploadedMedia,
-                onRemove: (index) {
-                  ref
-                      .read(createPostControllerProvider.notifier)
-                      .removeMedia(index);
-                },
-              ),
-              const SizedBox(height: AppDimensions.space16),
-            ],
-
-            // Upload progress
-            if (state.isUploading) ...[
-              UploadProgressIndicator(
-                uploadProgress: state.uploadProgress,
-              ),
-              const SizedBox(height: AppDimensions.space16),
-            ],
-
-            // Creating post indicator
-            if (state.isCreatingPost) ...[
-              Container(
-                padding: const EdgeInsets.all(AppDimensions.space16),
-                decoration: BoxDecoration(
-                  color: AppColors.glassLight,
-                  borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
-                  border: Border.all(
-                    color: AppColors.carbonFiber,
-                    width: 1,
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        valueColor: AlwaysStoppedAnimation<Color>(
-                          AppColors.nexusBlue,
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (didPop) return;
+        if (busy) return;
+        final navigator = Navigator.of(context);
+        if (await _confirmDiscard()) navigator.pop();
+      },
+      child: Scaffold(
+        backgroundColor: AppColors.voidBlack,
+        appBar: AppBar(
+          title: const Text('Nueva publicación'),
+          actions: [
+            Padding(
+              padding: const EdgeInsets.only(right: AppDimensions.space8),
+              child: TextButton(
+                onPressed: busy ? null : _createPost,
+                child: busy && !state.isUploading
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : Text(
+                        'Publicar',
+                        style: AppTypography.labelLarge.copyWith(
+                          color: busy
+                              ? AppColors.textTertiary
+                              : AppColors.nexusBlue,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
+              ),
+            ),
+          ],
+        ),
+        body: SingleChildScrollView(
+          padding: const EdgeInsets.all(AppDimensions.space16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              TextField(
+                controller: _contentController,
+                enabled: !state.isCreatingPost,
+                style: AppTypography.bodyLarge.copyWith(
+                  color: AppColors.textPrimary,
+                ),
+                decoration: InputDecoration(
+                  hintText: '¿Qué quieres compartir?',
+                  hintStyle: AppTypography.bodyLarge.copyWith(
+                    color: AppColors.textTertiary,
+                  ),
+                  border: InputBorder.none,
+                ),
+                maxLength: _maxLength,
+                maxLines: null,
+                minLines: 5,
+                autofocus: true,
+              ),
+              const SizedBox(height: AppDimensions.space16),
+              if (state.uploadedMedia.isNotEmpty) ...[
+                MediaPreviewGrid(
+                  media: state.uploadedMedia,
+                  onRemove: (index) => ref
+                      .read(createPostControllerProvider.notifier)
+                      .removeMedia(index),
+                ),
+                const SizedBox(height: AppDimensions.space16),
+              ],
+              if (state.isUploading) ...[
+                UploadProgressIndicator(uploadProgress: state.uploadProgress),
+                const SizedBox(height: AppDimensions.space16),
+              ],
+              Text(
+                'Capa (opcional)',
+                style: AppTypography.labelMedium.copyWith(
+                  color: AppColors.textSecondary,
+                ),
+              ),
+              const SizedBox(height: AppDimensions.space8),
+              Wrap(
+                spacing: AppDimensions.space8,
+                runSpacing: AppDimensions.space8,
+                children: [
+                  for (final layer in _layers)
+                    ChoiceChip(
+                      avatar: Icon(layer.getIconData(),
+                          size: 16, color: layer.getColor()),
+                      label: Text(layer.name),
+                      selected: _layer == layer.id,
+                      onSelected: busy
+                          ? null
+                          : (selected) =>
+                              setState(() => _layer = selected ? layer.id : null),
                     ),
-                    const SizedBox(width: AppDimensions.space12),
-                    Text(
-                      'Creating post...',
-                      style: AppTypography.bodyMedium.copyWith(
-                        color: AppColors.textPrimary,
-                      ),
-                    ),
-                  ],
+                ],
+              ),
+              const SizedBox(height: AppDimensions.space8),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                value: _withLocation,
+                onChanged:
+                    busy ? null : (v) => setState(() => _withLocation = v),
+                title: const Text('Mostrar en el mapa de Cerca de ti'),
+                subtitle: const Text(
+                  'Guarda tu ubicación actual con la publicación.',
                 ),
               ),
               const SizedBox(height: AppDimensions.space16),
-            ],
-
-            // Visibility selector
-            if (!state.isCreatingPost && !state.isUploading) ...[
-              Row(
-                children: [
-                  Text(
-                    'Visibility',
-                    style: AppTypography.labelMedium.copyWith(
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(width: AppDimensions.space12),
-                  VisibilitySelector(
-                    selectedVisibility: _visibility,
-                    onChanged: (value) {
-                      setState(() {
-                        _visibility = value;
-                      });
-                    },
-                  ),
-                  const Spacer(),
-                  const ContentDnaBadge(
-                    isVerified: true,
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppDimensions.space16),
-            ],
-
-            // Media buttons
-            if (!state.isCreatingPost && !state.isUploading)
               Row(
                 children: [
                   Expanded(
                     child: NexusButton(
-                      onPressed: _pickImage,
+                      onPressed:
+                          busy ? null : () => _addImage(ImageSource.gallery),
                       type: NexusButtonType.secondary,
-                      text: 'Gallery',
+                      text: 'Galería',
                       icon: Icons.photo_library,
                     ),
                   ),
                   const SizedBox(width: AppDimensions.space12),
                   Expanded(
                     child: NexusButton(
-                      onPressed: _takePhoto,
+                      onPressed:
+                          busy ? null : () => _addImage(ImageSource.camera),
                       type: NexusButtonType.secondary,
-                      text: 'Camera',
+                      text: 'Cámara',
                       icon: Icons.camera_alt,
                     ),
                   ),
                 ],
               ),
-          ],
+            ],
+          ),
         ),
       ),
     );

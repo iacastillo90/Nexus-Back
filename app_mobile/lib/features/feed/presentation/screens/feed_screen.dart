@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/widgets/state_views.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/theme/app_dimensions.dart';
@@ -82,50 +83,34 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.view_in_ar, color: AppColors.plasmaGreen),
-            onPressed: () {
-              context.push('/layers');
-            },
-            tooltip: 'Reality Layers',
-          ),
-          IconButton(
-            icon: const Icon(Icons.search, color: AppColors.nexusBlue),
-            onPressed: () {
-              context.push('/search');
-            },
+            icon: const Icon(Icons.place_outlined, color: AppColors.plasmaGreen),
+            onPressed: () => context.push('/layers'),
+            tooltip: 'Cerca de ti',
           ),
           IconButton(
             icon: const Icon(Icons.notifications_outlined, color: AppColors.holoRose),
-            onPressed: () {
-              context.push('/notifications');
-            },
+            onPressed: () => context.push('/notifications'),
+            tooltip: 'Notificaciones',
           ),
         ],
       ),
       body: feedState.when(
         data: (posts) {
           if (posts.isEmpty) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
+            return RefreshIndicator(
+              onRefresh: _onRefresh,
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
                 children: [
-                  const Icon(
-                    Icons.hub_outlined,
-                    size: 64,
-                    color: AppColors.textTertiary,
-                  ),
-                  const SizedBox(height: AppDimensions.space16),
-                  Text(
-                    'No posts yet',
-                    style: AppTypography.titleMedium.copyWith(
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: AppDimensions.space8),
-                  Text(
-                    'Start following users to see their posts',
-                    style: AppTypography.bodySmall.copyWith(
-                      color: AppColors.textTertiary,
+                  const SizedBox(height: 120),
+                  EmptyView(
+                    icon: Icons.hub_outlined,
+                    title: 'Aún no hay publicaciones',
+                    message: 'Publica algo o busca personas a quien seguir.',
+                    action: OutlinedButton.icon(
+                      onPressed: () => context.push('/home/create-post'),
+                      icon: const Icon(Icons.edit_outlined),
+                      label: const Text('Publicar'),
                     ),
                   ),
                 ],
@@ -140,7 +125,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
             child: ListView.builder(
               controller: _scrollController,
               physics: const AlwaysScrollableScrollPhysics(),
-              cacheExtent: 500, // Optimize scrolling by preloading items
+              scrollCacheExtent: const ScrollCacheExtent.pixels(500), // Optimize scrolling by preloading items
               itemCount: posts.length + (hasMore ? 1 : 0),
               itemBuilder: (context, index) {
                 if (index == posts.length) {
@@ -170,8 +155,9 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
                     context.push('/post/${post.id}');
                   },
                   onShare: () {
-                    final shareText = '${post.username} on Nexus:\n\n${post.content}\n\nJoin the discussion on Nexus App!';
-                    Share.share(shareText);
+                    SharePlus.instance.share(ShareParams(
+                      text: '@${post.username ?? 'nexus'} en Nexus:\n\n${post.content}',
+                    ));
                   },
                   onBookmark: () {
                     ref
@@ -190,43 +176,11 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
           itemCount: 3,
           itemBuilder: (context, index) => const PostCardShimmer(),
         ),
-        error: (error, stack) => Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(
-                Icons.error_outline,
-                size: 64,
-                color: AppColors.errorFlare,
-              ),
-              const SizedBox(height: AppDimensions.space16),
-              Text(
-                'Error loading feed',
-                style: AppTypography.titleMedium.copyWith(
-                  color: AppColors.textSecondary,
-                ),
-              ),
-              const SizedBox(height: AppDimensions.space8),
-              Text(
-                error.toString(),
-                style: AppTypography.bodySmall.copyWith(
-                  color: AppColors.textTertiary,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: AppDimensions.space24),
-              ElevatedButton(
-                onPressed: _onRefresh,
-                child: const Text('Retry'),
-              ),
-            ],
-          ),
-        ),
+        error: (error, stack) => ErrorView(error: error, onRetry: _onRefresh),
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          context.push('/create-post');
-        },
+        tooltip: 'Publicar',
+        onPressed: () => context.push('/home/create-post'),
         child: const Icon(Icons.add),
       ),
     );

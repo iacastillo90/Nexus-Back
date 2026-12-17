@@ -9,6 +9,7 @@ const {
 const { NotFoundError, ForbiddenError, ValidationError } = require('../../utils/errors');
 const notifications = require('../notifications/notification.service');
 const { presentPosts, presentComments, presentPost, authorInclude } = require('./presenter');
+const { hideBlocked } = require('./moderation.service');
 
 async function findPost(postId) {
     const post = await Post.findByPk(postId, { attributes: ['id', 'userId', 'visibility'] });
@@ -57,7 +58,8 @@ async function listBookmarks(userId, { limit, offset }) {
     });
     const posts = await Post.findAll({ where: { id: rows.map((r) => r.postId) }, include: [authorInclude()] });
     const byId = new Map(posts.map((p) => [p.id, p]));
-    return presentPosts(rows.map((r) => byId.get(r.postId)).filter(Boolean), userId);
+    const ordered = rows.map((r) => byId.get(r.postId)).filter(Boolean);
+    return presentPosts(await hideBlocked(userId, ordered), userId);
 }
 
 // ---------- Comentarios ----------
@@ -67,7 +69,7 @@ async function listComments(viewerId, postId, { limit, offset }) {
     const rows = await Comment.findAll({
         where: { postId }, include: [authorInclude()], order: [['createdAt', 'ASC']], limit, offset,
     });
-    return presentComments(rows, viewerId);
+    return presentComments(await hideBlocked(viewerId, rows), viewerId);
 }
 
 async function addComment(userId, postId, content) {
@@ -205,6 +207,7 @@ async function updateProfile(userId, data) {
 /** Publicaciones de un usuario. */
 async function listUserPosts(userId, viewerId, { limit, offset }) {
     await findActiveUser(userId);
+    if (userId !== viewerId && await isBlocked(userId, viewerId)) throw new NotFoundError('Usuario no encontrado.');
     const posts = await Post.findAll({
         where: { userId }, include: [authorInclude()], order: [['createdAt', 'DESC']], limit, offset,
     });

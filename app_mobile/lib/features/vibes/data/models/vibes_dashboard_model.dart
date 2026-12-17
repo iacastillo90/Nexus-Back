@@ -6,7 +6,7 @@ part 'vibes_dashboard_model.g.dart';
 
 /// Vibes dashboard model for JSON serialization
 @freezed
-class VibesDashboardModel with _$VibesDashboardModel {
+abstract class VibesDashboardModel with _$VibesDashboardModel {
   const factory VibesDashboardModel({
     required String userId,
     required double vibeScore,

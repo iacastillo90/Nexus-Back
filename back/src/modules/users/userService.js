@@ -12,6 +12,7 @@ const {
     NotFoundError,
     UnauthorizedError,
     ForbiddenError,
+    ValidationError,
 } = require('../../utils/errors');
 
 const SALT_ROUNDS = 12;
@@ -150,14 +151,15 @@ async function updateUser(userId, updateData) {
 
 /**
  * Cambia la contraseña pidiendo la actual, y cierra las demás sesiones.
- * @throws {UnauthorizedError} Si la contraseña actual no coincide.
+ * @throws {ValidationError} Si la contraseña actual no coincide.
  */
 async function changePassword(userId, { currentPassword, newPassword }) {
     const { User } = require('../../models');
     const user = await User.unscoped().findByPk(userId);
     if (!user) throw new NotFoundError('Usuario no encontrado.');
     if (!(await bcrypt.compare(currentPassword, user.passwordHash))) {
-        throw new UnauthorizedError('La contraseña actual no es correcta.');
+        // 400 y no 401: la sesión es válida, lo que falla es el dato del formulario.
+        throw new ValidationError('La contraseña actual no es correcta.');
     }
     await userRepository.update(userId, { passwordHash: await bcrypt.hash(newPassword, SALT_ROUNDS) });
     await tokenService.revokeAllForUser(userId);

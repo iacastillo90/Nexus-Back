@@ -34,7 +34,7 @@ class PushNotificationService {
     );
 
     await _localNotifications.initialize(
-      initSettings,
+      settings: initSettings,
       onDidReceiveNotificationResponse: (details) {
         // Handle notification tap
         LoggerService.i('Notification tapped: ${details.payload}');
@@ -81,6 +81,9 @@ class PushNotificationService {
   /// Get FCM token
   Future<String?> getToken() async {
     try {
+      // El backend todavía envía por token FCM; el registro por FID
+      // (register/onRegistered) exige cambiar también el envío.
+      // ignore: deprecated_member_use
       return await _firebaseMessaging.getToken();
     } catch (e) {
       LoggerService.e('Error getting FCM token: $e');
@@ -106,15 +109,15 @@ class PushNotificationService {
 
     if (notification != null && android != null) {
       await _localNotifications.show(
-        notification.hashCode,
-        notification.title,
-        notification.body,
-        const NotificationDetails(
+        id: notification.hashCode,
+        title: notification.title,
+        body: notification.body,
+        notificationDetails: const NotificationDetails(
           android: AndroidNotificationDetails(
             'high_importance_channel',
-            'High Importance Notifications',
+            'Avisos de Nexus',
             channelDescription:
-                'This channel is used for important notifications.',
+                'Mensajes, menciones y actividad de tu cuenta.',
             importance: Importance.max,
             priority: Priority.high,
             icon: '@mipmap/ic_launcher',

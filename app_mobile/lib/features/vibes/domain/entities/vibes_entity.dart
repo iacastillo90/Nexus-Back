@@ -16,7 +16,7 @@ part 'vibes_entity.freezed.dart';
 /// **Referencias:**
 /// - Servicio: `lib/core/services/local_ai_service.dart`
 @freezed
-class VibesEntity with _$VibesEntity {
+abstract class VibesEntity with _$VibesEntity {
   const factory VibesEntity({
     /// ID del usuario analizado.
     required String userId,
@@ -101,16 +101,17 @@ class VibesEntity with _$VibesEntity {
   ///
   /// Texto amigable para el usuario basado en el score global.
   String getVibeScoreInterpretation() {
+    if (emotions.isEmpty) {
+      return 'Aún no hay publicaciones analizadas. Publica algo y vuelve más tarde.';
+    }
     if (vibeScore >= 80) {
-      return 'Excellent vibes! 🌟';
+      return 'Tus publicaciones recientes tienen un tono muy positivo';
     } else if (vibeScore >= 60) {
-      return 'Good energy ✨';
+      return 'Tono positivo en lo que publicas';
     } else if (vibeScore >= 40) {
-      return 'Balanced mood ⚖️';
-    } else if (vibeScore >= 20) {
-      return 'Low energy 🌙';
+      return 'Tono equilibrado en lo que publicas';
     } else {
-      return 'Need support 💙';
+      return 'Tono más apagado en tus publicaciones recientes';
     }
   }
 
@@ -129,5 +130,28 @@ class VibesEntity with _$VibesEntity {
     } else {
       return [const Color(0xFFFF006E), const Color(0xFFFF4444)]; // Pink to Red
     }
+  }
+}
+
+/// Emociones que analiza el backend (`vibes.service.js`), en el orden de los gráficos.
+const kEmotions = ['joy', 'anger', 'sadness', 'fear', 'surprise'];
+
+/// Nombre en español de una emoción.
+String emotionLabel(String emotion) {
+  switch (emotion.toLowerCase()) {
+    case 'joy':
+      return 'Alegría';
+    case 'anger':
+      return 'Enojo';
+    case 'sadness':
+      return 'Tristeza';
+    case 'fear':
+      return 'Miedo';
+    case 'surprise':
+      return 'Sorpresa';
+    case 'disgust':
+      return 'Rechazo';
+    default:
+      return 'Neutral';
   }
 }

@@ -6,7 +6,7 @@ part 'message_model.g.dart';
 
 /// Message model for JSON serialization
 @freezed
-class MessageModel with _$MessageModel {
+abstract class MessageModel with _$MessageModel {
   const factory MessageModel({
     required String id,
     required String conversationId,

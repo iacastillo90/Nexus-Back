@@ -1,7 +1,6 @@
 import 'package:nexus_mobile/core/network/dio_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import '../../../auth/presentation/providers/auth_providers.dart';
-import '../../../../core/services/offline_service.dart';
+import '../../../../core/storage/cache_service.dart';
 import '../../data/datasources/feed_remote_datasource.dart';
 import '../../data/repositories/feed_repository_impl.dart';
 import '../../domain/repositories/feed_repository.dart';
@@ -12,7 +11,7 @@ part 'feed_providers.g.dart';
 
 /// ☁️ **Proveedor de DataSource Remoto (Feed)**
 @riverpod
-FeedRemoteDataSource feedRemoteDataSource(FeedRemoteDataSourceRef ref) {
+FeedRemoteDataSource feedRemoteDataSource(Ref ref) {
   return FeedRemoteDataSource(ref.watch(networkDioProvider));
 }
 
@@ -20,10 +19,10 @@ FeedRemoteDataSource feedRemoteDataSource(FeedRemoteDataSourceRef ref) {
 ///
 /// Inyecta la estrategia Offline-First (Remote + Local DB).
 @riverpod
-FeedRepository feedRepository(FeedRepositoryRef ref) {
+FeedRepository feedRepository(Ref ref) {
   return FeedRepositoryImpl(
     remoteDataSource: ref.watch(feedRemoteDataSourceProvider),
-    offlineService: ref.watch(offlineServiceProvider),
+    cache: ref.watch(cacheServiceProvider),
   );
 }
 
@@ -91,6 +90,32 @@ class FeedController extends _$FeedController {
         }
       },
     );
+  }
+
+  /// Quita publicaciones de la lista sin volver a pedirla (al borrar una
+  /// propia o bloquear a su autor).
+  void removeWhere(bool Function(PostEntity post) test) {
+    final current = state.value;
+    if (current == null) return;
+    state = AsyncData(current.where((p) => !test(p)).toList());
+  }
+
+  /// Pone arriba una publicación recién creada.
+  void prepend(PostEntity post) {
+    final current = state.value ?? const <PostEntity>[];
+    state = AsyncData([post, ...current.where((p) => p.id != post.id)]);
+  }
+
+  /// Reemplaza una publicación ya cargada (por ejemplo, tras darle "me gusta"
+  /// desde el detalle) para que la lista no muestre datos viejos.
+  void replacePost(PostEntity post) {
+    final current = state.value;
+    if (current == null) return;
+    final i = current.indexWhere((p) => p.id == post.id);
+    if (i == -1) return;
+    final next = [...current];
+    next[i] = post;
+    state = AsyncData(next);
   }
 
   /// 🔄 **Refrescar Feed**
@@ -179,6 +204,107 @@ class FeedController extends _$FeedController {
 
   /// 🏁 **¿Hay más posts?**
   bool get hasMore => _hasMore;
+}
+
+/// Publicaciones de una persona (para su perfil), con paginación y me gusta.
+@riverpod
+class UserPosts extends _$UserPosts {
+  static const int _pageSize = 12;
+  int _offset = 0;
+  bool _hasMore = true;
+  bool _loadingMore = false;
+
+  bool get hasMore => _hasMore;
+
+  @override
+  Future<List<PostEntity>> build(String userId) async {
+    _offset = 0;
+    _hasMore = true;
+    return _page(0);
+  }
+
+  Future<List<PostEntity>> _page(int offset) async {
+    final result = await ref.read(feedRepositoryProvider).getUserPosts(
+          userId: userId,
+          offset: offset,
+          limit: _pageSize,
+        );
+    return result.fold(
+      (failure) => throw Exception(failure.message),
+      (posts) {
+        _offset = offset + posts.length;
+        _hasMore = posts.length >= _pageSize;
+        return posts;
+      },
+    );
+  }
+
+  Future<void> loadMore() async {
+    final current = state.value;
+    if (!_hasMore || _loadingMore || current == null) return;
+    _loadingMore = true;
+    try {
+      final more = await _page(_offset);
+      state = AsyncData([...current, ...more]);
+    } catch (_) {
+      // Se mantiene lo que ya se ve; el próximo scroll lo intenta de nuevo.
+    } finally {
+      _loadingMore = false;
+    }
+  }
+
+  /// Quita publicaciones de la lista sin volver a pedirla (al borrar una
+  /// propia o bloquear a su autor).
+  void removeWhere(bool Function(PostEntity post) test) {
+    final current = state.value;
+    if (current == null) return;
+    state = AsyncData(current.where((p) => !test(p)).toList());
+  }
+
+  /// Reemplaza una publicación ya cargada (por ejemplo, tras darle "me gusta"
+  /// desde el detalle) para que la lista no muestre datos viejos.
+  void replacePost(PostEntity post) {
+    final current = state.value;
+    if (current == null) return;
+    final i = current.indexWhere((p) => p.id == post.id);
+    if (i == -1) return;
+    final next = [...current];
+    next[i] = post;
+    state = AsyncData(next);
+  }
+
+  Future<void> refresh() async {
+    state = const AsyncLoading();
+    state = await AsyncValue.guard(() => _page(0));
+  }
+
+  Future<void> toggleLike(String postId) async {
+    final current = state.value ?? [];
+    final i = current.indexWhere((p) => p.id == postId);
+    if (i == -1) return;
+    final post = current[i];
+    final updated = [...current]
+      ..[i] = post.copyWith(
+        isLiked: !post.isLiked,
+        likesCount: post.likesCount + (post.isLiked ? -1 : 1),
+      );
+    state = AsyncData(updated);
+    final repo = ref.read(feedRepositoryProvider);
+    final result = post.isLiked ? await repo.unlikePost(postId) : await repo.likePost(postId);
+    result.fold((_) => state = AsyncData(current), (_) {});
+  }
+
+  Future<void> toggleBookmark(String postId) async {
+    final current = state.value ?? [];
+    final i = current.indexWhere((p) => p.id == postId);
+    if (i == -1) return;
+    final post = current[i];
+    final updated = [...current]..[i] = post.copyWith(isBookmarked: !post.isBookmarked);
+    state = AsyncData(updated);
+    final repo = ref.read(feedRepositoryProvider);
+    final result = post.isBookmarked ? await repo.unbookmarkPost(postId) : await repo.bookmarkPost(postId);
+    result.fold((_) => state = AsyncData(current), (_) {});
+  }
 }
 
 /// 📦 **Estado del Detalle del Post**
@@ -321,17 +447,49 @@ class PostDetailController extends _$PostDetailController {
     );
   }
 
+  /// ❤️ **Like / guardado de la publicación (optimista)**
+  Future<void> toggleLikePost() async {
+    final post = state.post;
+    if (post == null) return;
+    final updated = post.copyWith(
+      isLiked: !post.isLiked,
+      likesCount: post.isLiked ? post.likesCount - 1 : post.likesCount + 1,
+    );
+    _setPost(updated);
+    final repo = ref.read(feedRepositoryProvider);
+    final result =
+        post.isLiked ? await repo.unlikePost(post.id) : await repo.likePost(post.id);
+    result.fold((_) => _setPost(post), (_) {});
+  }
+
+  Future<void> toggleBookmarkPost() async {
+    final post = state.post;
+    if (post == null) return;
+    final updated = post.copyWith(isBookmarked: !post.isBookmarked);
+    _setPost(updated);
+    final repo = ref.read(feedRepositoryProvider);
+    final result = post.isBookmarked
+        ? await repo.unbookmarkPost(post.id)
+        : await repo.bookmarkPost(post.id);
+    result.fold((_) => _setPost(post), (_) {});
+  }
+
+  void _setPost(PostEntity post) {
+    state = state.copyWith(post: post);
+    ref.read(feedControllerProvider.notifier).replacePost(post);
+  }
+
   /// ➕ **Agregar Comentario**
-  Future<void> addComment(String content) async {
+  ///
+  /// Devuelve un mensaje de error o `null` si salió bien.
+  Future<String?> addComment(String content) async {
     final result = await ref.read(feedRepositoryProvider).addComment(
           postId: postId,
           content: content,
         );
 
-    result.fold(
-      (failure) {
-        // Show error
-      },
+    return result.fold(
+      (failure) => failure.message,
       (newComment) {
         // Add to beginning of list
         state = state.copyWith(
@@ -340,12 +498,11 @@ class PostDetailController extends _$PostDetailController {
 
         // Update post comment count
         if (state.post != null) {
-          state = state.copyWith(
-            post: state.post!.copyWith(
-              commentsCount: state.post!.commentsCount + 1,
-            ),
-          );
+          _setPost(state.post!.copyWith(
+            commentsCount: state.post!.commentsCount + 1,
+          ));
         }
+        return null;
       },
     );
   }

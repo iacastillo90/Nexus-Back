@@ -118,10 +118,14 @@ class DreamCard extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        '${dream.currentContributions}/${dream.maxContributions} contributions',
-                        style: AppTypography.labelSmall.copyWith(
-                          color: AppColors.textTertiary,
+                      Flexible(
+                        child: Text(
+                          '${dream.currentContributions}/${dream.maxContributions} aportes',
+                          style: AppTypography.labelSmall.copyWith(
+                            color: AppColors.textTertiary,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                       Text(
@@ -188,13 +192,18 @@ class DreamCard extends StatelessWidget {
                       fontSize: 10,
                     ),
                   ),
-                  const Spacer(),
-                  Text(
-                    dream.getTimeRemainingText(),
-                    style: AppTypography.labelSmall.copyWith(
-                      color: statusColor,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 10,
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      dream.getTimeRemainingText(),
+                      textAlign: TextAlign.end,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.labelSmall.copyWith(
+                        color: statusColor,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 10,
+                      ),
                     ),
                   ),
                 ],

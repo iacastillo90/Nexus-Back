@@ -5,7 +5,7 @@
 const { Op, fn, col } = require('sequelize');
 const { Like, Comment, Bookmark, CommentLike, User } = require('../../models');
 
-const AUTHOR_ATTRS = ['id', 'username', 'avatarUrl'];
+const AUTHOR_ATTRS = ['id', 'username', 'avatarUrl', 'karmaPoints'];
 
 /** Cuenta filas agrupadas por una columna: { id: n } */
 async function countBy(Model, key, ids) {
@@ -53,6 +53,7 @@ async function presentPosts(posts, viewerId) {
             userId: p.userId,
             username: p.author ? p.author.username : null,
             userAvatar: p.author ? p.author.avatarUrl : null,
+            userKarma: (p.author && p.author.karmaPoints) || 0,
             content: p.content,
             mediaUrls,
             mediaType: mediaTypeOf(mediaUrls),
@@ -90,6 +91,7 @@ async function presentComments(comments, viewerId) {
         userId: c.userId,
         username: c.author ? c.author.username : '',
         userAvatar: c.author ? c.author.avatarUrl : null,
+        userKarma: (c.author && c.author.karmaPoints) || 0,
         content: c.content,
         likesCount: likes[c.id] || 0,
         isLiked: liked.has(c.id),

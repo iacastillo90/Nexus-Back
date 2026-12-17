@@ -1,137 +1,118 @@
 import 'package:nexus_mobile/core/network/dio_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import '../../../auth/presentation/providers/auth_providers.dart';
+import '../../../content/presentation/providers/content_providers.dart';
 import '../../data/datasources/profile_datasource.dart';
 import '../../data/repositories/profile_repository_impl.dart';
-import '../../domain/repositories/profile_repository.dart';
+import '../../domain/entities/karma_entity.dart';
 import '../../domain/entities/profile_entity.dart';
+import '../../domain/repositories/profile_repository.dart';
 
 part 'profile_providers.g.dart';
 
-/// ☁️ **Proveedor de DataSource (Profile)**
 @riverpod
-ProfileDataSource profileDataSource(ProfileDataSourceRef ref) {
+ProfileDataSource profileDataSource(Ref ref) {
   return ProfileDataSource(ref.watch(networkDioProvider));
 }
 
-/// 🛡️ **Proveedor de Repositorio (Profile)**
 @riverpod
-ProfileRepository profileRepository(ProfileRepositoryRef ref) {
+ProfileRepository profileRepository(Ref ref) {
   return ProfileRepositoryImpl(
     profileDataSource: ref.watch(profileDataSourceProvider),
   );
 }
 
-/// 👤 **Controlador del Perfil Actual**
-///
-/// Gestiona el estado del perfil del usuario logueado.
-/// Permite editar datos y ver estadísticas propias.
+/// Perfil de la persona que usa la app.
 @riverpod
 class CurrentProfile extends _$CurrentProfile {
-  /// 🏗️ **Carga Inicial**
   @override
-  Future<ProfileEntity> build() async {
-    return await _loadProfile();
-  }
+  Future<ProfileEntity> build() => _load();
 
-  /// 📥 **Cargar Perfil**
-  Future<ProfileEntity> _loadProfile() async {
+  Future<ProfileEntity> _load() async {
     final result = await ref.read(profileRepositoryProvider).getCurrentProfile();
-
-    return result.fold(
-      (failure) => throw Exception(failure.message),
-      (profile) => profile,
-    );
+    return result.fold((failure) => throw Exception(failure.message), (p) => p);
   }
 
-  /// 🔄 **Refrescar**
   Future<void> refresh() async {
     state = const AsyncLoading();
-    state = await AsyncValue.guard(() => _loadProfile());
+    state = await AsyncValue.guard(_load);
   }
 
-  /// ✏️ **Actualizar Datos**
-  Future<void> updateProfile({
+  /// Guarda los cambios. Devuelve el mensaje de error, o null si salió bien.
+  Future<String?> updateProfile({
     String? bio,
     String? location,
     String? website,
+    String? avatarUrl,
+    String? coverImageUrl,
   }) async {
     final result = await ref.read(profileRepositoryProvider).updateProfile(
           bio: bio,
           location: location,
           website: website,
+          avatarUrl: avatarUrl,
+          coverImageUrl: coverImageUrl,
         );
+    return result.fold((failure) => failure.message, (updated) {
+      state = AsyncData(updated);
+      return null;
+    });
+  }
 
-    result.fold(
-      (failure) {
-        // Show error
-      },
-      (updatedProfile) {
-        state = AsyncData(updatedProfile);
-      },
+  /// Sube una imagen y la deja como foto de perfil o portada.
+  /// Devuelve el mensaje de error, o null si salió bien.
+  Future<String?> uploadImage(String filePath, {bool cover = false}) async {
+    final upload = await ref.read(contentRepositoryProvider).uploadMedia(
+          filePath: filePath,
+          type: 'image',
+        );
+    return upload.fold(
+      (failure) => failure.message,
+      (media) => cover
+          ? updateProfile(coverImageUrl: media.url)
+          : updateProfile(avatarUrl: media.url),
     );
   }
 }
 
-/// 👥 **Controlador de Perfil de Usuario**
-///
-/// Gestiona la vista del perfil de OTRO usuario.
-/// Permite seguir/dejar de seguir.
-///
-/// **Argumentos:**
-/// - [userId]: ID del usuario a visualizar.
+/// Perfil de otra persona, con seguir y dejar de seguir.
 @riverpod
 class UserProfile extends _$UserProfile {
   @override
-  Future<ProfileEntity> build(String userId) async {
-    return await _loadProfile();
-  }
+  Future<ProfileEntity> build(String userId) => _load();
 
-  Future<ProfileEntity> _loadProfile() async {
+  Future<ProfileEntity> _load() async {
     final result = await ref.read(profileRepositoryProvider).getProfile(userId);
-
-    return result.fold(
-      (failure) => throw Exception(failure.message),
-      (profile) => profile,
-    );
+    return result.fold((failure) => throw Exception(failure.message), (p) => p);
   }
 
-  /// ➕/➖ **Toggle Follow (Optimista)**
-  Future<void> toggleFollow() async {
-    final currentProfile = state.value;
-    if (currentProfile == null) return;
+  /// Cambia seguir/dejar de seguir. Devuelve el error, o null si salió bien.
+  Future<String?> toggleFollow() async {
+    final current = state.value;
+    if (current == null) return null;
+    final following = current.isFollowing ?? false;
 
-    final isFollowing = currentProfile.isFollowing ?? false;
+    state = AsyncData(current.copyWith(
+      isFollowing: !following,
+      followersCount: current.followersCount + (following ? -1 : 1),
+    ));
 
-    // Optimistic update
-    state = AsyncData(
-      currentProfile.copyWith(
-        isFollowing: !isFollowing,
-        followersCount: isFollowing
-            ? currentProfile.followersCount - 1
-            : currentProfile.followersCount + 1,
-      ),
-    );
-
-    // API call
-    final result = isFollowing
-        ? await ref.read(profileRepositoryProvider).unfollowUser(userId)
-        : await ref.read(profileRepositoryProvider).followUser(userId);
-
-    result.fold(
-      (failure) {
-        // Revert on error
-        state = AsyncData(currentProfile);
-      },
-      (_) {
-        // Success - keep optimistic update
-      },
-    );
+    final repo = ref.read(profileRepositoryProvider);
+    final result = following ? await repo.unfollowUser(userId) : await repo.followUser(userId);
+    return result.fold((failure) {
+      state = AsyncData(current);
+      return failure.message;
+    }, (_) => null);
   }
 
-  /// 🔄 **Refrescar**
   Future<void> refresh() async {
     state = const AsyncLoading();
-    state = await AsyncValue.guard(() => _loadProfile());
+    state = await AsyncValue.guard(_load);
   }
+}
+
+/// Detalle del karma de una persona.
+@riverpod
+Future<KarmaEntity> karmaDetails(Ref ref, String userId) async {
+  final result = await ref.read(profileRepositoryProvider).getKarmaDetails(userId);
+  return result.fold((failure) => throw Exception(failure.message), (k) => k);
 }

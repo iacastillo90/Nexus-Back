@@ -44,7 +44,8 @@ class SearchResultCard extends StatelessWidget {
                   color: color.withValues(alpha: 0.5),
                   width: 2,
                 ),
-                    ),
+              ),
+              child: Icon(icon, color: color),
             ),
 
             const SizedBox(width: AppDimensions.space12),

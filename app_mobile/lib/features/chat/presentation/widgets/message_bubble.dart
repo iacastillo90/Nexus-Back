@@ -17,16 +17,22 @@ import '../../domain/entities/message_entity.dart';
 class MessageBubble extends StatelessWidget {
   final MessageEntity message;
   final bool isOwn;
+  final bool showSender;
+  final VoidCallback? onLongPress;
 
   const MessageBubble({
     super.key,
     required this.message,
     required this.isOwn,
+    this.showSender = false,
+    this.onLongPress,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Align(
+    return GestureDetector(
+      onLongPress: onLongPress,
+      child: Align(
       alignment: isOwn ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
         margin: EdgeInsets.only(
@@ -86,7 +92,7 @@ class MessageBubble extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Sender name (for other messages)
-                  if (!isOwn) ...[
+                  if (!isOwn && showSender) ...[
                     Text(
                       message.senderName,
                       style: AppTypography.labelSmall.copyWith(
@@ -101,9 +107,7 @@ class MessageBubble extends StatelessWidget {
                   Text(
                     message.content,
                     style: AppTypography.bodyMedium.copyWith(
-                      color: isOwn
-                          ? AppColors.textPrimary
-                          : AppColors.textPrimary,
+                      color: isOwn ? AppColors.voidBlack : AppColors.textPrimary,
                     ),
                   ),
                 ],
@@ -125,14 +129,15 @@ class MessageBubble extends StatelessWidget {
                 ),
                 if (isOwn) ...[
                   const SizedBox(width: 4),
-                  Text(
-                    message.statusIcon,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: message.isRead
-                          ? AppColors.nexusBlue
-                          : AppColors.textTertiary,
-                    ),
+                  Icon(
+                    message.isSending
+                        ? Icons.schedule
+                        : (message.isRead ? Icons.done_all : Icons.done),
+                    size: 14,
+                    semanticLabel: message.isSending
+                        ? 'Enviando'
+                        : (message.isRead ? 'Leído' : 'Enviado'),
+                    color: message.isRead ? AppColors.nexusBlue : AppColors.textTertiary,
                   ),
                 ],
               ],
@@ -140,6 +145,7 @@ class MessageBubble extends StatelessWidget {
           ],
         ),
       ),
+    ),
     );
   }
 }

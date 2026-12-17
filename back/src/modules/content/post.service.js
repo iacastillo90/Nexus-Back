@@ -184,7 +184,7 @@ async function getPostsByLocation(lat, lng, radiusInMeters = 1000, { layer = nul
     return Post.findAll({
         where,
         attributes: { include: [[distance, 'distance']] },
-        include: [{ model: User, as: 'author', attributes: ['id', 'username', 'avatarUrl'] }],
+        include: [{ model: User, as: 'author', attributes: ['id', 'username', 'avatarUrl', 'karmaPoints'] }],
         order: [[distance, 'ASC']],
         limit: Math.min(limit, 100),
     });

@@ -1,262 +1,299 @@
+import 'dart:async';
+
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../../core/network/dio_provider.dart';
 import '../../../../core/services/socket_service.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../data/datasources/chat_datasource.dart';
 import '../../data/datasources/chat_websocket_datasource.dart';
-import '../../data/datasources/mentor_datasource.dart';
+import '../../data/models/mentor.dart';
 import '../../data/repositories/chat_repository_impl.dart';
-import '../../domain/repositories/chat_repository.dart';
-import '../../domain/entities/mentor_entity.dart';
+import '../../domain/entities/conversation_entity.dart';
 import '../../domain/entities/message_entity.dart';
-import 'dart:async';
+import '../../domain/repositories/chat_repository.dart';
 
 part 'chat_providers.g.dart';
 
-/// ☁️ **Proveedor de DataSource REST (Chat)**
 @riverpod
-ChatDataSource chatDataSource(ChatDataSourceRef ref) {
-  return ChatDataSource(ref.watch(networkDioProvider));
-}
+ChatDataSource chatDataSource(Ref ref) => ChatDataSource(ref.watch(networkDioProvider));
 
-/// 🧠 **Proveedor de DataSource de Mentores**
-@riverpod
-MentorDataSource mentorDataSource(MentorDataSourceRef ref) {
-  return MentorDataSource();
-}
-
-/// 🔌 **Proveedor de WebSocket (Singleton)**
-///
-/// Mantiene la conexión persistente del chat.
-/// Se conecta automáticamente cuando el usuario se autentica.
+/// Conexión en vivo del chat; se abre cuando hay sesión.
 @Riverpod(keepAlive: true)
-ChatWebSocketDataSource chatWebSocketDataSource(
-  ChatWebSocketDataSourceRef ref,
-) {
-  final socketService = ref.watch(socketServiceProvider);
-  final dataSource = ChatWebSocketDataSource(socketService);
-
-  // Auto-connect with auth token
-  final authState = ref.watch(authControllerProvider);
-  authState.whenData((state) {
-    if (state != null) {
-      dataSource.connect();
-    }
-  });
-
-  // Dispose on provider disposal
-  ref.onDispose(() {
-    dataSource.dispose();
-  });
-
+ChatWebSocketDataSource chatWebSocketDataSource(Ref ref) {
+  final dataSource = ChatWebSocketDataSource(ref.watch(socketServiceProvider));
+  if (ref.watch(currentUserProvider) != null) dataSource.connect();
+  ref.onDispose(dataSource.dispose);
   return dataSource;
 }
 
-/// 🔌 **Estado de Conexión del Socket**
 @riverpod
-Stream<bool> socketStatus(SocketStatusRef ref) {
-  return ref.watch(socketServiceProvider).connectionStatusStream;
-}
+Stream<bool> socketStatus(Ref ref) => ref.watch(socketServiceProvider).connectionStatusStream;
 
-/// 🛡️ **Proveedor de Repositorio (Chat)**
-///
-/// Combina REST y WebSockets.
 @riverpod
-ChatRepository chatRepository(ChatRepositoryRef ref) {
-  return ChatRepositoryImpl(
-    chatDataSource: ref.watch(chatDataSourceProvider),
-    webSocketDataSource: ref.watch(chatWebSocketDataSourceProvider),
-  );
-}
-
-/// 👥 **Lista de Mentores**
-///
-/// Provee la lista estática de mentores AI disponibles.
-@riverpod
-class Mentors extends _$Mentors {
-  @override
-  List<MentorEntity> build() {
-    return ref.watch(mentorDataSourceProvider).getMentors();
-  }
-}
-
-/// 💬 **Controlador de Mensajes de Chat**
-///
-/// Gestiona la lista de mensajes de una conversación específica.
-/// Escucha eventos de WebSocket para actualizaciones en tiempo real.
-///
-/// **Argumentos:**
-/// - [mentorId]: ID de la conversación/mentor.
-@riverpod
-class ChatMessages extends _$ChatMessages {
-  Timer? _typingTimer;
-  String? _conversationId;
-
-  /// 🏗️ **Inicialización**
-  ///
-  /// 1. Obtiene/Crea la conversación usando el mentorId (recipientId).
-  /// 2. Se une a la sala del socket.
-  /// 3. Carga historial vía REST.
-  /// 4. Escucha nuevos mensajes entrantes.
-  @override
-  Future<List<MessageEntity>> build(String mentorId) async {
-    // 1. Get or Create Conversation to get the real ID
-    final conversationResult = await ref.read(chatRepositoryProvider).createConversation(mentorId);
-    
-    return conversationResult.fold(
-      (failure) => throw Exception(failure.message),
-      (conversation) async {
-        _conversationId = conversation.id;
-
-        // 2. Listen for new messages
-        ref.listen(
-          chatRepositoryProvider.select((repo) => repo.onNewMessage),
-          (previous, next) {
-            next.listen((message) {
-              if (message.conversationId == _conversationId) {
-                // Add new message to state
-                state.whenData((messages) {
-                  state = AsyncData([...messages, message]);
-                });
-              }
-            });
-          },
-        );
-
-        // 3. Join conversation
-        ref.read(chatWebSocketDataSourceProvider).joinConversation(_conversationId!);
-
-        // Cleanup on dispose
-        ref.onDispose(() {
-          _typingTimer?.cancel();
-          if (_conversationId != null) {
-            ref.read(chatWebSocketDataSourceProvider).leaveConversation(_conversationId!);
-          }
-        });
-
-        // 4. Load initial messages
-        return await _loadMessages();
-      },
+ChatRepository chatRepository(Ref ref) => ChatRepositoryImpl(
+      chatDataSource: ref.watch(chatDataSourceProvider),
+      webSocketDataSource: ref.watch(chatWebSocketDataSourceProvider),
     );
+
+/// Lista de chats, que se reordena cuando llega un mensaje.
+@riverpod
+class Conversations extends _$Conversations {
+  @override
+  Future<List<ConversationEntity>> build() async {
+    final repo = ref.watch(chatRepositoryProvider);
+    final sub = repo.onNewMessage.listen(_onMessage);
+    final status = repo.onUserStatus.listen((map) {
+      final list = state.value;
+      if (list == null) return;
+      state = AsyncData([
+        for (final c in list) map.containsKey(c.participantId) ? c.copyWith(isOnline: map[c.participantId]!) : c,
+      ]);
+    });
+    ref.onDispose(() {
+      sub.cancel();
+      status.cancel();
+    });
+    return _load();
   }
 
-  /// 📥 **Cargar Historial**
-  Future<List<MessageEntity>> _loadMessages() async {
-    if (_conversationId == null) return [];
-
-    final result = await ref.read(chatRepositoryProvider).getMessages(
-          conversationId: _conversationId!,
-          offset: 0,
-          limit: 50,
-        );
-
-    return result.fold(
-      (failure) => throw Exception(failure.message),
-      (messages) => messages.reversed.toList(), // Reverse for chat order
-    );
+  Future<List<ConversationEntity>> _load() async {
+    final result = await ref.read(chatRepositoryProvider).getConversations();
+    return result.fold((f) => throw Exception(f.message), (list) => list);
   }
 
-  /// 📤 **Enviar Mensaje**
-  ///
-  /// Aplica actualización optimista (agrega mensaje localmente)
-  /// y luego envía al servidor.
-  Future<void> sendMessage(String content) async {
-    if (content.trim().isEmpty) return;
-    
-    if (_conversationId == null) {
-      print('ChatController: ⚠️ Cannot send message, _conversationId is null. Chat might not be initialized.');
+  void _onMessage(MessageEntity message) {
+    final list = state.value;
+    if (list == null) return;
+    final i = list.indexWhere((c) => c.id == message.conversationId);
+    if (i == -1) {
+      refresh();
       return;
     }
-
-    // Stop typing indicator
-    stopTyping();
-
-    // Optimistic update
-    final optimisticMessage = MessageEntity(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
-      conversationId: _conversationId!,
-      senderId: 'current_user',
-      senderName: 'You',
-      content: content,
-      timestamp: DateTime.now(),
-      isSending: true,
+    final updated = list[i].copyWith(
+      lastMessage: message.content,
+      lastMessageTime: message.timestamp,
+      unreadCount: list[i].unreadCount + 1,
     );
-
-    state.whenData((messages) {
-      state = AsyncData([...messages, optimisticMessage]);
-    });
-
-    // Send via repository
-    final result = await ref.read(chatRepositoryProvider).sendMessage(
-          conversationId: _conversationId!,
-          content: content,
-        );
-
-    result.fold(
-      (failure) {
-        // Remove optimistic message on error
-        state.whenData((messages) {
-          state = AsyncData(
-            messages.where((m) => m.id != optimisticMessage.id).toList(),
-          );
-        });
-      },
-      (_) {
-        // Message will be updated via WebSocket event
-      },
-    );
+    state = AsyncData([updated, ...list.where((c) => c.id != message.conversationId)]);
   }
 
-  /// ⌨️ **Empezar a Escribir**
-  void startTyping() {
-    if (_conversationId == null) return;
-    ref.read(chatRepositoryProvider).startTyping(_conversationId!);
-
-    // Auto-stop after 3 seconds
-    _typingTimer?.cancel();
-    _typingTimer = Timer(const Duration(seconds: 3), () {
-      stopTyping();
-    });
+  /// Marca un chat como leído en la lista (al abrirlo).
+  void markSeen(String conversationId) {
+    final list = state.value;
+    if (list == null) return;
+    state = AsyncData([for (final c in list) c.id == conversationId ? c.copyWith(unreadCount: 0) : c]);
   }
 
-  /// 🛑 **Dejar de Escribir**
-  void stopTyping() {
-    if (_conversationId == null) return;
-    _typingTimer?.cancel();
-    ref.read(chatRepositoryProvider).stopTyping(_conversationId!);
-  }
-
-  /// 🔄 **Refrescar Chat**
   Future<void> refresh() async {
-    state = const AsyncLoading();
-    state = await AsyncValue.guard(() => _loadMessages());
+    state = await AsyncValue.guard(_load);
   }
-
-
 }
 
-/// ⌨️ **Indicador de Typing Global**
-///
-/// Mantiene un mapa de usuarios que están escribiendo.
+/// Chat con otra persona (se crea si todavía no existe).
+@riverpod
+Future<ConversationEntity> chatConversation(Ref ref, String userId) async {
+  final result = await ref.read(chatRepositoryProvider).createConversation(userId);
+  return result.fold((f) => throw Exception(f.message), (c) => c);
+}
+
+/// Mensajes de un chat, del más nuevo (índice 0) al más viejo.
+@riverpod
+class ChatMessages extends _$ChatMessages {
+  static const int _pageSize = 30;
+  Timer? _typingTimer;
+  String? _conversationId;
+  bool _hasMore = true;
+  bool _loadingOlder = false;
+
+  bool get hasMore => _hasMore;
+
+  @override
+  Future<List<MessageEntity>> build(String userId) async {
+    final conversation = await ref.watch(chatConversationProvider(userId).future);
+    final conversationId = conversation.id;
+    _conversationId = conversationId;
+    final repo = ref.read(chatRepositoryProvider);
+
+    final incoming = repo.onNewMessage.listen((message) {
+      if (message.conversationId != conversationId) return;
+      final messages = state.value;
+      if (messages == null || messages.any((m) => m.id == message.id)) return;
+      state = AsyncData([message, ...messages]);
+      repo.markAsRead(conversationId);
+    });
+    final deleted = repo.onMessageDeleted.listen((id) {
+      final messages = state.value;
+      if (messages == null) return;
+      state = AsyncData(messages.where((m) => m.id != id).toList());
+    });
+
+    repo.joinConversation(conversationId);
+    ref.onDispose(() {
+      incoming.cancel();
+      deleted.cancel();
+      _typingTimer?.cancel();
+      repo.leaveConversation(conversationId);
+    });
+
+    final page = await _page(0);
+    repo.markAsRead(conversationId);
+    ref.read(conversationsProvider.notifier).markSeen(conversationId);
+    return page;
+  }
+
+  Future<List<MessageEntity>> _page(int offset) async {
+    final result = await ref.read(chatRepositoryProvider).getMessages(
+          conversationId: _conversationId!,
+          offset: offset,
+          limit: _pageSize,
+        );
+    return result.fold((f) => throw Exception(f.message), (messages) {
+      _hasMore = messages.length >= _pageSize;
+      return messages.reversed.toList();
+    });
+  }
+
+  Future<void> loadOlder() async {
+    final current = state.value;
+    if (!_hasMore || _loadingOlder || current == null || _conversationId == null) return;
+    _loadingOlder = true;
+    try {
+      final sent = current.where((m) => m.isSent && !m.isSending).length;
+      final older = await _page(sent);
+      final known = current.map((m) => m.id).toSet();
+      state = AsyncData([...current, ...older.where((m) => !known.contains(m.id))]);
+    } catch (_) {
+      // Se reintenta en el próximo scroll.
+    } finally {
+      _loadingOlder = false;
+    }
+  }
+
+  /// Envía un mensaje. Devuelve el error, o null si salió bien.
+  Future<String?> sendMessage(String content) async {
+    final text = content.trim();
+    final conversationId = _conversationId;
+    if (text.isEmpty || conversationId == null) return null;
+    stopTyping();
+
+    final me = ref.read(currentUserProvider);
+    final pending = MessageEntity(
+      id: 'local-${DateTime.now().microsecondsSinceEpoch}',
+      conversationId: conversationId,
+      senderId: me?.id ?? '',
+      senderName: me?.username ?? '',
+      content: text,
+      timestamp: DateTime.now(),
+      isSending: true,
+      isSent: false,
+    );
+    state = AsyncData([pending, ...?state.value]);
+
+    final result = await ref.read(chatRepositoryProvider).sendMessage(
+          conversationId: conversationId,
+          content: text,
+        );
+    final messages = state.value ?? [];
+    return result.fold((f) {
+      state = AsyncData(messages.where((m) => m.id != pending.id).toList());
+      return f.message;
+    }, (saved) {
+      state = AsyncData([
+        for (final m in messages)
+          if (m.id == pending.id) saved else m,
+      ]);
+      return null;
+    });
+  }
+
+  /// Borra un mensaje propio. Devuelve el error, o null si salió bien.
+  Future<String?> deleteMessage(String messageId) async {
+    final before = state.value ?? [];
+    state = AsyncData(before.where((m) => m.id != messageId).toList());
+    final result = await ref.read(chatRepositoryProvider).deleteMessage(messageId);
+    return result.fold((f) {
+      state = AsyncData(before);
+      return f.message;
+    }, (_) => null);
+  }
+
+  void startTyping() {
+    final id = _conversationId;
+    if (id == null) return;
+    if (_typingTimer == null || !_typingTimer!.isActive) {
+      ref.read(chatRepositoryProvider).startTyping(id);
+    }
+    _typingTimer?.cancel();
+    _typingTimer = Timer(const Duration(seconds: 3), stopTyping);
+  }
+
+  void stopTyping() {
+    final id = _conversationId;
+    if (id == null) return;
+    _typingTimer?.cancel();
+    ref.read(chatRepositoryProvider).stopTyping(id);
+  }
+}
+
+/// Quién está escribiendo (por id de persona).
 @riverpod
 class TypingIndicator extends _$TypingIndicator {
   @override
   Map<String, bool> build() {
-    // Listen for typing events
-    ref.listen(
-      chatRepositoryProvider.select((repo) => repo.onUserTyping),
-      (previous, next) {
-        next.listen((typingMap) {
-          state = {...state, ...typingMap};
-        });
-      },
-    );
-
+    final sub = ref.read(chatRepositoryProvider).onUserTyping.listen((map) {
+      state = {...state, ...map};
+    });
+    ref.onDispose(sub.cancel);
     return {};
   }
+}
 
-  /// 🔍 **Verificar si Usuario Escribe**
-  bool isTyping(String userId) {
-    return state[userId] ?? false;
+/// Mentores de IA disponibles.
+@riverpod
+Future<List<Mentor>> mentors(Ref ref) async {
+  final result = await ref.read(chatRepositoryProvider).getMentors();
+  return result.fold((f) => throw Exception(f.message), (list) => list);
+}
+
+/// Estado de una conversación con un mentor (solo en el teléfono).
+class MentorChatState {
+  const MentorChatState({this.turns = const [], this.waiting = false});
+
+  /// Del más nuevo (índice 0) al más viejo.
+  final List<MentorTurn> turns;
+  final bool waiting;
+}
+
+@riverpod
+class MentorChat extends _$MentorChat {
+  @override
+  MentorChatState build(String mentorId) => const MentorChatState();
+
+  Future<String?> send(String content) async {
+    final text = content.trim();
+    if (text.isEmpty || state.waiting) return null;
+    final history = state.turns.reversed.toList();
+    final mine = MentorTurn(fromMentor: false, content: text, at: DateTime.now());
+    state = MentorChatState(turns: [mine, ...state.turns], waiting: true);
+
+    final result = await ref.read(chatRepositoryProvider).askMentor(
+          mentorId: mentorId,
+          message: text,
+          history: history,
+        );
+    return result.fold((f) {
+      state = MentorChatState(
+        turns: [
+          MentorTurn(fromMentor: false, content: text, at: mine.at, failed: true),
+          ...state.turns.skip(1),
+        ],
+      );
+      return f.message;
+    }, (reply) {
+      state = MentorChatState(
+        turns: [MentorTurn(fromMentor: true, content: reply, at: DateTime.now()), ...state.turns],
+      );
+      return null;
+    });
   }
 }

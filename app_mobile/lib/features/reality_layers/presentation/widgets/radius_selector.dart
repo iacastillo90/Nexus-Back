@@ -3,7 +3,7 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/theme/app_dimensions.dart';
 
-/// Radius selector widget with chips
+/// Selector de radio de búsqueda (km).
 class RadiusSelector extends StatelessWidget {
   final double selectedRadius;
   final Function(double) onRadiusChanged;
@@ -16,7 +16,7 @@ class RadiusSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radii = [1.0, 5.0, 10.0];
+    final radii = [1.0, 5.0, 10.0, 25.0];
 
     return Container(
       padding: const EdgeInsets.symmetric(
@@ -74,7 +74,7 @@ class RadiusSelector extends StatelessWidget {
                       : null,
                 ),
                 child: Text(
-                  '${radius.toInt()}km',
+                  '${radius.toInt()} km',
                   style: AppTypography.labelMedium.copyWith(
                     color: isSelected
                         ? AppColors.textPrimary

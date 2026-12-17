@@ -15,6 +15,9 @@ const router = express.Router();
 
 router.use(authMiddleware.authenticate);
 
+// GET /api/v1/voice/profile - Estado de la voz clonada
+router.get('/profile', voiceController.getProfile);
+
 // POST /api/v1/voice/clone - Upload samples and clone voice
 router.post('/clone',
     checkQuota('VOICE_CLONING'),

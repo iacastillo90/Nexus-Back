@@ -1,73 +1,38 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:nexus_mobile/core/network/dio_provider.dart';
 import '../../data/datasources/verify_datasource.dart';
-import '../../data/repositories/verify_repository_impl.dart';
-import '../../domain/repositories/verify_repository.dart';
 import '../../domain/entities/verification_result_entity.dart';
 
 part 'verify_providers.g.dart';
 
-/// Verify datasource provider
 @riverpod
-VerifyDataSource verifyDataSource(VerifyDataSourceRef ref) {
+VerifyDataSource verifyDataSource(Ref ref) {
   return VerifyDataSource(ref.watch(networkDioProvider));
 }
 
-/// Verify repository provider
-@riverpod
-VerifyRepository verifyRepository(VerifyRepositoryRef ref) {
-  return VerifyRepositoryImpl(
-    dataSource: ref.watch(verifyDataSourceProvider),
-  );
-}
-
-/// Verification result provider
+/// Resultado de la última verificación. `null` mientras se escanea.
 @riverpod
 class VerificationResult extends _$VerificationResult {
   @override
-  Future<VerificationResultEntity?> build() async {
-    return null;
-  }
+  Future<VerificationResultEntity?> build() async => null;
+
+  /// El escáner avisa muchas veces por segundo: solo se atiende la primera
+  /// lectura hasta que el usuario vuelva a escanear.
+  bool get _busy => state.isLoading || state.value != null;
 
   Future<void> verifyByQR(String qrData) async {
+    if (_busy) return;
     state = const AsyncLoading();
-
-    final result = await ref.read(verifyRepositoryProvider).verifyByQR(qrData);
-
-    state = result.fold(
-      (failure) => AsyncError(failure, StackTrace.current),
-      (verification) => AsyncData(verification),
-    );
+    state = await AsyncValue.guard(
+        () => ref.read(verifyDataSourceProvider).verifyByQR(qrData));
   }
 
-  Future<void> verifyById(String contentId) async {
+  Future<void> verifyById(String contentRef) async {
+    if (state.isLoading) return;
     state = const AsyncLoading();
-
-    final result =
-        await ref.read(verifyRepositoryProvider).verifyById(contentId);
-
-    state = result.fold(
-      (failure) => AsyncError(failure, StackTrace.current),
-      (verification) => AsyncData(verification),
-    );
+    state = await AsyncValue.guard(
+        () => ref.read(verifyDataSourceProvider).verifyById(contentRef.trim()));
   }
 
-  void clear() {
-    state = const AsyncData(null);
-  }
-}
-
-/// Content DNA provider
-@riverpod
-class ContentDNA extends _$ContentDNA {
-  @override
-  Future<String?> build(String contentId) async {
-    final result =
-        await ref.read(verifyRepositoryProvider).getContentDNA(contentId);
-
-    return result.fold(
-      (failure) => null,
-      (dna) => dna,
-    );
-  }
+  void clear() => state = const AsyncData(null);
 }

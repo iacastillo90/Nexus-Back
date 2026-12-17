@@ -12,7 +12,7 @@ part 'badge_entity.freezed.dart';
 /// - Categorizar logros (Karma, Contenido, Comunidad).
 /// - Indicar rareza y nivel.
 @freezed
-class BadgeEntity with _$BadgeEntity {
+abstract class BadgeEntity with _$BadgeEntity {
   const factory BadgeEntity({
     /// ID único de la insignia.
     required String id,

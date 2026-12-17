@@ -29,7 +29,6 @@ class NexusButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     
     // Definir estilos según el tipo
     Color backgroundColor;

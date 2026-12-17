@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import '../../../../core/network/api_error.dart';
 import '../models/vibes_dashboard_model.dart';
 
 /// Vibes remote data source
@@ -27,11 +28,5 @@ class VibesRemoteDataSource {
     }
   }
 
-  Exception _handleDioError(DioException e) {
-    if (e.response != null) {
-      return Exception(e.response?.data['error'] ?? 'Server error');
-    } else {
-      return Exception('Network error');
-    }
-  }
+  Exception _handleDioError(DioException e) => ApiException.fromDio(e);
 }

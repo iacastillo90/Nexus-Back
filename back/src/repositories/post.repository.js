@@ -37,7 +37,7 @@ async function findAllPaginated(limit = 20, offset = 0) {
             include: [{
                 model: User,
                 as: 'author',
-                attributes: ['id', 'username', 'avatarUrl']
+                attributes: ['id', 'username', 'avatarUrl', 'karmaPoints']
             }]
         });
     } catch (error) {
@@ -57,7 +57,7 @@ async function findById(id) {
             include: [{
                 model: User,
                 as: 'author',
-                attributes: ['id', 'username', 'avatarUrl']
+                attributes: ['id', 'username', 'avatarUrl', 'karmaPoints']
             }]
         });
     } catch (error) {
@@ -80,7 +80,7 @@ async function findAllByIds(ids) {
             include: [{
                 model: User,
                 as: 'author',
-                attributes: ['id', 'username', 'avatarUrl']
+                attributes: ['id', 'username', 'avatarUrl', 'karmaPoints']
             }]
         });
     } catch (error) {

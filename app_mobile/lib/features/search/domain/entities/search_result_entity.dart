@@ -22,7 +22,7 @@ enum SearchResultType {
 /// **Referencias:**
 /// - Backend: `src/controllers/search.controller.js`
 @freezed
-class SearchResultEntity with _$SearchResultEntity {
+abstract class SearchResultEntity with _$SearchResultEntity {
   const factory SearchResultEntity({
     /// ID del objeto encontrado (User ID, Post ID, Tag Name).
     required String id,
@@ -73,11 +73,11 @@ class SearchResultEntity with _$SearchResultEntity {
   String getTypeLabel() {
     switch (type) {
       case SearchResultType.user:
-        return 'User';
+        return 'Persona';
       case SearchResultType.post:
-        return 'Post';
+        return 'Publicación';
       case SearchResultType.tag:
-        return 'Tag';
+        return 'Etiqueta';
     }
   }
 

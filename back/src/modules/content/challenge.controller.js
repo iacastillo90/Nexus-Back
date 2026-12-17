@@ -11,7 +11,7 @@ class ChallengeController {
      */
     async listChallenges(req, res, next) {
         try {
-            const challenges = await challengeService.getActiveChallenges();
+            const challenges = await challengeService.getActiveChallenges(req.user.id);
             res.status(200).json({
                 success: true,
                 data: challenges
@@ -37,7 +37,6 @@ class ChallengeController {
 
             res.status(200).json({
                 success: true,
-                message: 'Joined challenge successfully',
                 data: participation
             });
         } catch (error) {

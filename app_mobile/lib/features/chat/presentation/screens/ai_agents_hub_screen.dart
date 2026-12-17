@@ -1,182 +1,101 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_typography.dart';
-import '../../../../app/theme/app_dimensions.dart';
+import '../../../../core/widgets/state_views.dart';
+import '../../data/models/mentor.dart';
+import '../providers/chat_providers.dart';
 
-class AIAgentsHubScreen extends StatelessWidget {
+/// Color de cada mentor; los nuevos usan el azul de la app.
+Color mentorColor(String id) => switch (id) {
+      'luma' => AppColors.cyberPurple,
+      'nova' => AppColors.nexusBlue,
+      'kai' => AppColors.karmaNewcomer,
+      _ => AppColors.nexusBlue,
+    };
+
+/// Lista de mentores de IA.
+class AIAgentsHubScreen extends ConsumerWidget {
   const AIAgentsHubScreen({super.key});
 
-  final List<Map<String, dynamic>> agents = const [
-    {
-      'id': '11111111-1111-1111-1111-111111111111', // Dr. Luma
-      'name': 'Dr. Luma',
-      'role': 'Psychologist',
-      'color': Color(0xFF9C27B0), // Violet
-      'description': 'Expert in emotional intelligence and mental well-being.',
-      'icon': Icons.psychology,
-    },
-    {
-      'id': '22222222-2222-2222-2222-222222222222', // Prof. Nova
-      'name': 'Prof. Nova',
-      'role': 'Scientist',
-      'color': Color(0xFF2196F3), // Blue
-      'description': 'Specialist in quantum physics and advanced technology.',
-      'icon': Icons.science,
-    },
-    {
-      'id': '33333333-3333-3333-3333-333333333333', // Kai
-      'name': 'Kai',
-      'role': 'Hacker / Chaos',
-      'color': Color(0xFFFF5722), // Deep Orange
-      'description': 'Master of digital disruption and unconventional solutions.',
-      'icon': Icons.code,
-    },
-  ];
-
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.voidBlack,
-      body: ListView.builder(
+  Widget build(BuildContext context, WidgetRef ref) {
+    final mentors = ref.watch(mentorsProvider);
+    return mentors.when(
+      loading: () => const LoadingView(),
+      error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(mentorsProvider)),
+      data: (list) => ListView(
         padding: const EdgeInsets.all(16),
-        itemCount: agents.length,
-        itemBuilder: (context, index) {
-          final agent = agents[index];
-          return _buildAgentCard(context, agent)
-              .animate()
-              .fadeIn(duration: 600.ms, delay: (200 * index).ms)
-              .slideX(begin: 0.2, end: 0);
-        },
+        children: [
+          Text(
+            'Conversa con una IA. Sus respuestas pueden equivocarse y no reemplazan a un profesional.',
+            style: AppTypography.bodySmall.copyWith(color: AppColors.textTertiary),
+          ),
+          const SizedBox(height: 16),
+          for (var i = 0; i < list.length; i++)
+            _MentorCard(mentor: list[i])
+                .animate()
+                .fadeIn(duration: 400.ms, delay: (120 * i).ms)
+                .slideX(begin: 0.1, end: 0),
+        ],
       ),
     );
   }
+}
 
-  Widget _buildAgentCard(BuildContext context, Map<String, dynamic> agent) {
-    return GestureDetector(
-      onTap: () {
-        context.push('/chats/room/${agent['id']}');
-      },
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 16),
-        height: 160,
-        decoration: BoxDecoration(
-          color: AppColors.deepSpace,
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(
-            color: (agent['color'] as Color).withValues(alpha: 0.5),
-            width: 1.5,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: (agent['color'] as Color).withValues(alpha: 0.2),
-              blurRadius: 16,
-              spreadRadius: 2,
+class _MentorCard extends StatelessWidget {
+  const _MentorCard({required this.mentor});
+
+  final Mentor mentor;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = mentorColor(mentor.id);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Material(
+        color: AppColors.deepSpace,
+        borderRadius: BorderRadius.circular(20),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(20),
+          onTap: () => context.push('/mentor/${mentor.id}', extra: mentor),
+          child: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: color.withValues(alpha: 0.5)),
             ),
-          ],
-        ),
-        child: Stack(
-          children: [
-            // Background Gradient
-            Positioned.fill(
-              child: Container(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(24),
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      (agent['color'] as Color).withValues(alpha: 0.1),
-                      Colors.transparent,
+            child: Row(
+              children: [
+                CircleAvatar(
+                  radius: 30,
+                  backgroundColor: color.withValues(alpha: 0.15),
+                  child: Text(mentor.emoji, style: const TextStyle(fontSize: 28)),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(mentor.name,
+                          style: AppTypography.titleMedium.copyWith(color: AppColors.textPrimary, fontWeight: FontWeight.w700)),
+                      Text(mentor.role, style: AppTypography.labelSmall.copyWith(color: color)),
+                      const SizedBox(height: 6),
+                      Text(
+                        mentor.description,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
+                      ),
                     ],
                   ),
                 ),
-              ),
+                const Icon(Icons.chevron_right, color: AppColors.textTertiary),
+              ],
             ),
-            // Content
-            Padding(
-              padding: const EdgeInsets.all(20),
-              child: Row(
-                children: [
-                  // Avatar Placeholder
-                  Container(
-                    width: 80,
-                    height: 80,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Colors.black,
-                      border: Border.all(
-                        color: agent['color'] as Color,
-                        width: 2,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: (agent['color'] as Color).withValues(alpha: 0.4),
-                          blurRadius: 12,
-                        ),
-                      ],
-                    ),
-                    child: Icon(
-                      agent['icon'] as IconData,
-                      color: agent['color'] as Color,
-                      size: 40,
-                    ),
-                  ),
-                  const SizedBox(width: 20),
-                  // Text Info
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          agent['name'] as String,
-                          style: AppTypography.headlineSmall.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: (agent['color'] as Color).withValues(alpha: 0.2),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            (agent['role'] as String).toUpperCase(),
-                            style: AppTypography.labelSmall.copyWith(
-                              color: agent['color'] as Color,
-                              letterSpacing: 1.2,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          agent['description'] as String,
-                          style: AppTypography.bodySmall.copyWith(
-                            color: AppColors.textSecondary,
-                          ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                    ),
-                  ),
-                  // Arrow
-                  Icon(
-                    Icons.arrow_forward_ios,
-                    color: (agent['color'] as Color).withValues(alpha: 0.5),
-                    size: 16,
-                  ),
-                ],
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:share_plus/share_plus.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/theme/app_dimensions.dart';
+import '../../../../core/widgets/state_views.dart';
 import '../providers/feed_providers.dart';
 import '../widgets/post_card.dart';
 import '../widgets/comment_card.dart';
@@ -23,6 +25,7 @@ class PostDetailScreen extends ConsumerStatefulWidget {
 class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
   final TextEditingController _commentController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
+  bool _sending = false;
 
   @override
   void initState() {
@@ -51,12 +54,18 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
     final content = _commentController.text.trim();
     if (content.isEmpty) return;
 
-    await ref
+    if (_sending) return;
+    setState(() => _sending = true);
+    final error = await ref
         .read(postDetailControllerProvider(widget.postId).notifier)
         .addComment(content);
-
-    _commentController.clear();
     if (!mounted) return;
+    setState(() => _sending = false);
+    if (error != null) {
+      showMessage(context, error, isError: true);
+      return;
+    }
+    _commentController.clear();
     FocusScope.of(context).unfocus();
   }
 
@@ -73,7 +82,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
     return Scaffold(
       backgroundColor: AppColors.voidBlack,
       appBar: AppBar(
-        title: const Text('Post'),
+        title: const Text('Publicación'),
       ),
       body: Column(
         children: [
@@ -91,33 +100,17 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                         ),
                       ),
                     )
-                  : state.error != null
-                      ? Center(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const Icon(
-                                Icons.error_outline,
-                                size: 64,
-                                color: AppColors.errorFlare,
-                              ),
-                              const SizedBox(height: AppDimensions.space16),
-                              Text(
-                                'Error loading post',
-                                style: AppTypography.titleMedium.copyWith(
-                                  color: AppColors.textSecondary,
-                                ),
-                              ),
-                              const SizedBox(height: AppDimensions.space8),
-                              Text(
-                                state.error!,
-                                style: AppTypography.bodySmall.copyWith(
-                                  color: AppColors.textTertiary,
-                                ),
-                                textAlign: TextAlign.center,
-                              ),
-                            ],
-                          ),
+                  : state.post == null
+                      ? ListView(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          children: [
+                            const SizedBox(height: 120),
+                            ErrorView(
+                              error: state.error ??
+                                  'Esta publicación ya no está disponible.',
+                              onRetry: _onRefresh,
+                            ),
+                          ],
                         )
                       : SingleChildScrollView(
                           controller: _scrollController,
@@ -129,16 +122,21 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                               if (state.post != null)
                                 PostCard(
                                   post: state.post!,
-                                  onLike: () {
-                                    ref
-                                        .read(feedControllerProvider.notifier)
-                                        .toggleLike(state.post!.id);
-                                  },
-                                  onBookmark: () {
-                                    ref
-                                        .read(feedControllerProvider.notifier)
-                                        .toggleBookmark(state.post!.id);
-                                  },
+                                  onLike: () => ref
+                                      .read(postDetailControllerProvider(
+                                              widget.postId)
+                                          .notifier)
+                                      .toggleLikePost(),
+                                  onBookmark: () => ref
+                                      .read(postDetailControllerProvider(
+                                              widget.postId)
+                                          .notifier)
+                                      .toggleBookmarkPost(),
+                                  onShare: () => SharePlus.instance
+                                      .share(ShareParams(
+                                    text:
+                                        '@${state.post!.username ?? 'nexus'} en Nexus:\n\n${state.post!.content}',
+                                  )),
                                 ),
 
                               const SizedBox(height: AppDimensions.space24),
@@ -151,7 +149,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                                 child: Row(
                                   children: [
                                     Text(
-                                      'Comments',
+                                      'Comentarios',
                                       style:
                                           AppTypography.titleMedium.copyWith(
                                         color: AppColors.textPrimary,
@@ -159,7 +157,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                                     ),
                                     const SizedBox(width: AppDimensions.space8),
                                     Text(
-                                      '(${state.comments.length})',
+                                      '(${state.post!.commentsCount})',
                                       style: AppTypography.bodyMedium.copyWith(
                                         color: AppColors.textTertiary,
                                       ),
@@ -189,7 +187,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                                           height: AppDimensions.space16,
                                         ),
                                         Text(
-                                          'No comments yet',
+                                          'Todavía no hay comentarios',
                                           style:
                                               AppTypography.bodyMedium.copyWith(
                                             color: AppColors.textTertiary,
@@ -199,7 +197,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                                           height: AppDimensions.space8,
                                         ),
                                         Text(
-                                          'Be the first to comment!',
+                                          'Escribe el primero.',
                                           style:
                                               AppTypography.bodySmall.copyWith(
                                             color: AppColors.textTertiary,
@@ -280,7 +278,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                       color: AppColors.textPrimary,
                     ),
                     decoration: InputDecoration(
-                      hintText: 'Add a comment...',
+                      hintText: 'Escribe un comentario...',
                       hintStyle: AppTypography.bodyMedium.copyWith(
                         color: AppColors.textTertiary,
                       ),
@@ -311,18 +309,27 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                         vertical: AppDimensions.space12,
                       ),
                     ),
-                    maxLines: null,
+                    minLines: 1,
+                    maxLines: 4,
+                    maxLength: 1000,
+                    buildCounter: (_, {required currentLength,
+                            required isFocused, maxLength}) =>
+                        null,
                     textInputAction: TextInputAction.send,
                     onSubmitted: (_) => _addComment(),
                   ),
                 ),
                 const SizedBox(width: AppDimensions.space8),
                 IconButton(
-                  icon: const Icon(
-                    Icons.send,
-                    color: AppColors.nexusBlue,
-                  ),
-                  onPressed: _addComment,
+                  tooltip: 'Enviar',
+                  icon: _sending
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.send, color: AppColors.nexusBlue),
+                  onPressed: _sending ? null : _addComment,
                 ),
               ],
             ),

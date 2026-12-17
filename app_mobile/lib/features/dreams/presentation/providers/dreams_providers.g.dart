@@ -6,530 +6,465 @@ part of 'dreams_providers.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$dreamsDataSourceHash() => r'f6eb12b66ff56473bcbfd444ae7009832172c119';
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, type=warning
 
-/// Dreams datasource provider
-///
-/// Copied from [dreamsDataSource].
 @ProviderFor(dreamsDataSource)
-final dreamsDataSourceProvider = AutoDisposeProvider<DreamsDataSource>.internal(
-  dreamsDataSource,
-  name: r'dreamsDataSourceProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$dreamsDataSourceHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
+final dreamsDataSourceProvider = DreamsDataSourceProvider._();
 
-typedef DreamsDataSourceRef = AutoDisposeProviderRef<DreamsDataSource>;
-String _$dreamsRepositoryHash() => r'54d38cf16b40de07c73a95a7f98b3f4a0b09ba4b';
+final class DreamsDataSourceProvider
+    extends
+        $FunctionalProvider<
+          DreamsDataSource,
+          DreamsDataSource,
+          DreamsDataSource
+        >
+    with $Provider<DreamsDataSource> {
+  DreamsDataSourceProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'dreamsDataSourceProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
-/// Dreams repository provider
-///
-/// Copied from [dreamsRepository].
+  @override
+  String debugGetCreateSourceHash() => _$dreamsDataSourceHash();
+
+  @$internal
+  @override
+  $ProviderElement<DreamsDataSource> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  DreamsDataSource create(Ref ref) {
+    return dreamsDataSource(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(DreamsDataSource value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<DreamsDataSource>(value),
+    );
+  }
+}
+
+String _$dreamsDataSourceHash() => r'a1b670e400ce228315825795a8702ba39863d21b';
+
 @ProviderFor(dreamsRepository)
-final dreamsRepositoryProvider = AutoDisposeProvider<DreamsRepository>.internal(
-  dreamsRepository,
-  name: r'dreamsRepositoryProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$dreamsRepositoryHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
+final dreamsRepositoryProvider = DreamsRepositoryProvider._();
 
-typedef DreamsRepositoryRef = AutoDisposeProviderRef<DreamsRepository>;
-String _$dreamsListHash() => r'faf15708a03c31f0b645ac4f9506fec4578cb49b';
+final class DreamsRepositoryProvider
+    extends
+        $FunctionalProvider<
+          DreamsRepository,
+          DreamsRepository,
+          DreamsRepository
+        >
+    with $Provider<DreamsRepository> {
+  DreamsRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'dreamsRepositoryProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
-/// Copied from Dart SDK
-class _SystemHash {
-  _SystemHash._();
+  @override
+  String debugGetCreateSourceHash() => _$dreamsRepositoryHash();
 
-  static int combine(int hash, int value) {
-    // ignore: parameter_assignments
-    hash = 0x1fffffff & (hash + value);
-    // ignore: parameter_assignments
-    hash = 0x1fffffff & (hash + ((0x0007ffff & hash) << 10));
-    return hash ^ (hash >> 6);
+  @$internal
+  @override
+  $ProviderElement<DreamsRepository> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  DreamsRepository create(Ref ref) {
+    return dreamsRepository(ref);
   }
 
-  static int finish(int hash) {
-    // ignore: parameter_assignments
-    hash = 0x1fffffff & (hash + ((0x03ffffff & hash) << 3));
-    // ignore: parameter_assignments
-    hash = hash ^ (hash >> 11);
-    return 0x1fffffff & (hash + ((0x00003fff & hash) << 15));
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(DreamsRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<DreamsRepository>(value),
+    );
   }
 }
 
-abstract class _$DreamsList
-    extends BuildlessAutoDisposeAsyncNotifier<List<DreamEntity>> {
-  late final DreamStatus? status;
+String _$dreamsRepositoryHash() => r'a6e538e4754f85a5177cb66431d61909dab0a96f';
 
-  FutureOr<List<DreamEntity>> build({
-    DreamStatus? status,
-  });
-}
+/// Lista de sueños (por estado, o todos salvo archivados si es null).
 
-/// Dreams list provider
-///
-/// Copied from [DreamsList].
 @ProviderFor(DreamsList)
-const dreamsListProvider = DreamsListFamily();
+final dreamsListProvider = DreamsListFamily._();
 
-/// Dreams list provider
-///
-/// Copied from [DreamsList].
-class DreamsListFamily extends Family<AsyncValue<List<DreamEntity>>> {
-  /// Dreams list provider
-  ///
-  /// Copied from [DreamsList].
-  const DreamsListFamily();
+/// Lista de sueños (por estado, o todos salvo archivados si es null).
+final class DreamsListProvider
+    extends $AsyncNotifierProvider<DreamsList, List<DreamEntity>> {
+  /// Lista de sueños (por estado, o todos salvo archivados si es null).
+  DreamsListProvider._({
+    required DreamsListFamily super.from,
+    required DreamStatus? super.argument,
+  }) : super(
+         retry: null,
+         name: r'dreamsListProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
 
-  /// Dreams list provider
-  ///
-  /// Copied from [DreamsList].
-  DreamsListProvider call({
-    DreamStatus? status,
-  }) {
-    return DreamsListProvider(
-      status: status,
-    );
+  @override
+  String debugGetCreateSourceHash() => _$dreamsListHash();
+
+  @override
+  String toString() {
+    return r'dreamsListProvider'
+        ''
+        '($argument)';
   }
 
+  @$internal
   @override
-  DreamsListProvider getProviderOverride(
-    covariant DreamsListProvider provider,
-  ) {
-    return call(
-      status: provider.status,
-    );
-  }
-
-  static const Iterable<ProviderOrFamily>? _dependencies = null;
-
-  @override
-  Iterable<ProviderOrFamily>? get dependencies => _dependencies;
-
-  static const Iterable<ProviderOrFamily>? _allTransitiveDependencies = null;
-
-  @override
-  Iterable<ProviderOrFamily>? get allTransitiveDependencies =>
-      _allTransitiveDependencies;
-
-  @override
-  String? get name => r'dreamsListProvider';
-}
-
-/// Dreams list provider
-///
-/// Copied from [DreamsList].
-class DreamsListProvider extends AutoDisposeAsyncNotifierProviderImpl<
-    DreamsList, List<DreamEntity>> {
-  /// Dreams list provider
-  ///
-  /// Copied from [DreamsList].
-  DreamsListProvider({
-    DreamStatus? status,
-  }) : this._internal(
-          () => DreamsList()..status = status,
-          from: dreamsListProvider,
-          name: r'dreamsListProvider',
-          debugGetCreateSourceHash:
-              const bool.fromEnvironment('dart.vm.product')
-                  ? null
-                  : _$dreamsListHash,
-          dependencies: DreamsListFamily._dependencies,
-          allTransitiveDependencies:
-              DreamsListFamily._allTransitiveDependencies,
-          status: status,
-        );
-
-  DreamsListProvider._internal(
-    super._createNotifier, {
-    required super.name,
-    required super.dependencies,
-    required super.allTransitiveDependencies,
-    required super.debugGetCreateSourceHash,
-    required super.from,
-    required this.status,
-  }) : super.internal();
-
-  final DreamStatus? status;
-
-  @override
-  FutureOr<List<DreamEntity>> runNotifierBuild(
-    covariant DreamsList notifier,
-  ) {
-    return notifier.build(
-      status: status,
-    );
-  }
-
-  @override
-  Override overrideWith(DreamsList Function() create) {
-    return ProviderOverride(
-      origin: this,
-      override: DreamsListProvider._internal(
-        () => create()..status = status,
-        from: from,
-        name: null,
-        dependencies: null,
-        allTransitiveDependencies: null,
-        debugGetCreateSourceHash: null,
-        status: status,
-      ),
-    );
-  }
-
-  @override
-  AutoDisposeAsyncNotifierProviderElement<DreamsList, List<DreamEntity>>
-      createElement() {
-    return _DreamsListProviderElement(this);
-  }
+  DreamsList create() => DreamsList();
 
   @override
   bool operator ==(Object other) {
-    return other is DreamsListProvider && other.status == status;
+    return other is DreamsListProvider && other.argument == argument;
   }
 
   @override
   int get hashCode {
-    var hash = _SystemHash.combine(0, runtimeType.hashCode);
-    hash = _SystemHash.combine(hash, status.hashCode);
-
-    return _SystemHash.finish(hash);
+    return argument.hashCode;
   }
 }
 
-mixin DreamsListRef on AutoDisposeAsyncNotifierProviderRef<List<DreamEntity>> {
-  /// The parameter `status` of this provider.
-  DreamStatus? get status;
-}
+String _$dreamsListHash() => r'2283f827ca775c7111efb9cf72ac830f08783371';
 
-class _DreamsListProviderElement
-    extends AutoDisposeAsyncNotifierProviderElement<DreamsList,
-        List<DreamEntity>> with DreamsListRef {
-  _DreamsListProviderElement(super.provider);
+/// Lista de sueños (por estado, o todos salvo archivados si es null).
+
+final class DreamsListFamily extends $Family
+    with
+        $ClassFamilyOverride<
+          DreamsList,
+          AsyncValue<List<DreamEntity>>,
+          List<DreamEntity>,
+          FutureOr<List<DreamEntity>>,
+          DreamStatus?
+        > {
+  DreamsListFamily._()
+    : super(
+        retry: null,
+        name: r'dreamsListProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Lista de sueños (por estado, o todos salvo archivados si es null).
+
+  DreamsListProvider call({DreamStatus? status}) =>
+      DreamsListProvider._(argument: status, from: this);
 
   @override
-  DreamStatus? get status => (origin as DreamsListProvider).status;
+  String toString() => r'dreamsListProvider';
 }
 
-String _$dreamDetailHash() => r'8b511b4c8b8057e6d169400838fecda2d5cbd0c3';
+/// Lista de sueños (por estado, o todos salvo archivados si es null).
 
-abstract class _$DreamDetail
-    extends BuildlessAutoDisposeAsyncNotifier<DreamEntity> {
-  late final String dreamId;
+abstract class _$DreamsList extends $AsyncNotifier<List<DreamEntity>> {
+  late final _$args = ref.$arg as DreamStatus?;
+  DreamStatus? get status => _$args;
 
-  FutureOr<DreamEntity> build(
-    String dreamId,
-  );
+  FutureOr<List<DreamEntity>> build({DreamStatus? status});
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref =
+        this.ref as $Ref<AsyncValue<List<DreamEntity>>, List<DreamEntity>>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<AsyncValue<List<DreamEntity>>, List<DreamEntity>>,
+              AsyncValue<List<DreamEntity>>,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, () => build(status: _$args));
+  }
 }
 
-/// Dream detail provider
-///
-/// Copied from [DreamDetail].
+/// Crea un sueño y devuelve el creado, o lanza un error legible.
+
+@ProviderFor(DreamCreator)
+final dreamCreatorProvider = DreamCreatorProvider._();
+
+/// Crea un sueño y devuelve el creado, o lanza un error legible.
+final class DreamCreatorProvider
+    extends $AsyncNotifierProvider<DreamCreator, DreamEntity?> {
+  /// Crea un sueño y devuelve el creado, o lanza un error legible.
+  DreamCreatorProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'dreamCreatorProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$dreamCreatorHash();
+
+  @$internal
+  @override
+  DreamCreator create() => DreamCreator();
+}
+
+String _$dreamCreatorHash() => r'58bce6fe6c43d27a94ccc255df74617c84aef6d3';
+
+/// Crea un sueño y devuelve el creado, o lanza un error legible.
+
+abstract class _$DreamCreator extends $AsyncNotifier<DreamEntity?> {
+  FutureOr<DreamEntity?> build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<AsyncValue<DreamEntity?>, DreamEntity?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<AsyncValue<DreamEntity?>, DreamEntity?>,
+              AsyncValue<DreamEntity?>,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
+/// Detalle de un sueño. Escucha la sala en tiempo real para recibir la
+/// narración cuando la IA integra nuevos aportes.
+
 @ProviderFor(DreamDetail)
-const dreamDetailProvider = DreamDetailFamily();
+final dreamDetailProvider = DreamDetailFamily._();
 
-/// Dream detail provider
-///
-/// Copied from [DreamDetail].
-class DreamDetailFamily extends Family<AsyncValue<DreamEntity>> {
-  /// Dream detail provider
-  ///
-  /// Copied from [DreamDetail].
-  const DreamDetailFamily();
+/// Detalle de un sueño. Escucha la sala en tiempo real para recibir la
+/// narración cuando la IA integra nuevos aportes.
+final class DreamDetailProvider
+    extends $AsyncNotifierProvider<DreamDetail, DreamEntity> {
+  /// Detalle de un sueño. Escucha la sala en tiempo real para recibir la
+  /// narración cuando la IA integra nuevos aportes.
+  DreamDetailProvider._({
+    required DreamDetailFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'dreamDetailProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
 
-  /// Dream detail provider
-  ///
-  /// Copied from [DreamDetail].
-  DreamDetailProvider call(
-    String dreamId,
-  ) {
-    return DreamDetailProvider(
-      dreamId,
-    );
+  @override
+  String debugGetCreateSourceHash() => _$dreamDetailHash();
+
+  @override
+  String toString() {
+    return r'dreamDetailProvider'
+        ''
+        '($argument)';
   }
 
+  @$internal
   @override
-  DreamDetailProvider getProviderOverride(
-    covariant DreamDetailProvider provider,
-  ) {
-    return call(
-      provider.dreamId,
-    );
-  }
-
-  static const Iterable<ProviderOrFamily>? _dependencies = null;
-
-  @override
-  Iterable<ProviderOrFamily>? get dependencies => _dependencies;
-
-  static const Iterable<ProviderOrFamily>? _allTransitiveDependencies = null;
-
-  @override
-  Iterable<ProviderOrFamily>? get allTransitiveDependencies =>
-      _allTransitiveDependencies;
-
-  @override
-  String? get name => r'dreamDetailProvider';
-}
-
-/// Dream detail provider
-///
-/// Copied from [DreamDetail].
-class DreamDetailProvider
-    extends AutoDisposeAsyncNotifierProviderImpl<DreamDetail, DreamEntity> {
-  /// Dream detail provider
-  ///
-  /// Copied from [DreamDetail].
-  DreamDetailProvider(
-    String dreamId,
-  ) : this._internal(
-          () => DreamDetail()..dreamId = dreamId,
-          from: dreamDetailProvider,
-          name: r'dreamDetailProvider',
-          debugGetCreateSourceHash:
-              const bool.fromEnvironment('dart.vm.product')
-                  ? null
-                  : _$dreamDetailHash,
-          dependencies: DreamDetailFamily._dependencies,
-          allTransitiveDependencies:
-              DreamDetailFamily._allTransitiveDependencies,
-          dreamId: dreamId,
-        );
-
-  DreamDetailProvider._internal(
-    super._createNotifier, {
-    required super.name,
-    required super.dependencies,
-    required super.allTransitiveDependencies,
-    required super.debugGetCreateSourceHash,
-    required super.from,
-    required this.dreamId,
-  }) : super.internal();
-
-  final String dreamId;
-
-  @override
-  FutureOr<DreamEntity> runNotifierBuild(
-    covariant DreamDetail notifier,
-  ) {
-    return notifier.build(
-      dreamId,
-    );
-  }
-
-  @override
-  Override overrideWith(DreamDetail Function() create) {
-    return ProviderOverride(
-      origin: this,
-      override: DreamDetailProvider._internal(
-        () => create()..dreamId = dreamId,
-        from: from,
-        name: null,
-        dependencies: null,
-        allTransitiveDependencies: null,
-        debugGetCreateSourceHash: null,
-        dreamId: dreamId,
-      ),
-    );
-  }
-
-  @override
-  AutoDisposeAsyncNotifierProviderElement<DreamDetail, DreamEntity>
-      createElement() {
-    return _DreamDetailProviderElement(this);
-  }
+  DreamDetail create() => DreamDetail();
 
   @override
   bool operator ==(Object other) {
-    return other is DreamDetailProvider && other.dreamId == dreamId;
+    return other is DreamDetailProvider && other.argument == argument;
   }
 
   @override
   int get hashCode {
-    var hash = _SystemHash.combine(0, runtimeType.hashCode);
-    hash = _SystemHash.combine(hash, dreamId.hashCode);
-
-    return _SystemHash.finish(hash);
+    return argument.hashCode;
   }
 }
 
-mixin DreamDetailRef on AutoDisposeAsyncNotifierProviderRef<DreamEntity> {
-  /// The parameter `dreamId` of this provider.
-  String get dreamId;
-}
+String _$dreamDetailHash() => r'58083262b2200237b3054c0ca835911c3826888a';
 
-class _DreamDetailProviderElement
-    extends AutoDisposeAsyncNotifierProviderElement<DreamDetail, DreamEntity>
-    with DreamDetailRef {
-  _DreamDetailProviderElement(super.provider);
+/// Detalle de un sueño. Escucha la sala en tiempo real para recibir la
+/// narración cuando la IA integra nuevos aportes.
+
+final class DreamDetailFamily extends $Family
+    with
+        $ClassFamilyOverride<
+          DreamDetail,
+          AsyncValue<DreamEntity>,
+          DreamEntity,
+          FutureOr<DreamEntity>,
+          String
+        > {
+  DreamDetailFamily._()
+    : super(
+        retry: null,
+        name: r'dreamDetailProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Detalle de un sueño. Escucha la sala en tiempo real para recibir la
+  /// narración cuando la IA integra nuevos aportes.
+
+  DreamDetailProvider call(String dreamId) =>
+      DreamDetailProvider._(argument: dreamId, from: this);
 
   @override
-  String get dreamId => (origin as DreamDetailProvider).dreamId;
+  String toString() => r'dreamDetailProvider';
+}
+
+/// Detalle de un sueño. Escucha la sala en tiempo real para recibir la
+/// narración cuando la IA integra nuevos aportes.
+
+abstract class _$DreamDetail extends $AsyncNotifier<DreamEntity> {
+  late final _$args = ref.$arg as String;
+  String get dreamId => _$args;
+
+  FutureOr<DreamEntity> build(String dreamId);
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<AsyncValue<DreamEntity>, DreamEntity>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<AsyncValue<DreamEntity>, DreamEntity>,
+              AsyncValue<DreamEntity>,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, () => build(_$args));
+  }
+}
+
+/// Aportes de un sueño, en orden.
+
+@ProviderFor(DreamContributions)
+final dreamContributionsProvider = DreamContributionsFamily._();
+
+/// Aportes de un sueño, en orden.
+final class DreamContributionsProvider
+    extends
+        $AsyncNotifierProvider<
+          DreamContributions,
+          List<DreamContributionEntity>
+        > {
+  /// Aportes de un sueño, en orden.
+  DreamContributionsProvider._({
+    required DreamContributionsFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'dreamContributionsProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$dreamContributionsHash();
+
+  @override
+  String toString() {
+    return r'dreamContributionsProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  DreamContributions create() => DreamContributions();
+
+  @override
+  bool operator ==(Object other) {
+    return other is DreamContributionsProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
 }
 
 String _$dreamContributionsHash() =>
-    r'eff491e7c68de7eb47372969be1c18eabbeed24f';
+    r'b600e60d7411d220e7f19cb12dfeef5e64b0985e';
+
+/// Aportes de un sueño, en orden.
+
+final class DreamContributionsFamily extends $Family
+    with
+        $ClassFamilyOverride<
+          DreamContributions,
+          AsyncValue<List<DreamContributionEntity>>,
+          List<DreamContributionEntity>,
+          FutureOr<List<DreamContributionEntity>>,
+          String
+        > {
+  DreamContributionsFamily._()
+    : super(
+        retry: null,
+        name: r'dreamContributionsProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Aportes de un sueño, en orden.
+
+  DreamContributionsProvider call(String dreamId) =>
+      DreamContributionsProvider._(argument: dreamId, from: this);
+
+  @override
+  String toString() => r'dreamContributionsProvider';
+}
+
+/// Aportes de un sueño, en orden.
 
 abstract class _$DreamContributions
-    extends BuildlessAutoDisposeAsyncNotifier<List<DreamContributionEntity>> {
-  late final String dreamId;
+    extends $AsyncNotifier<List<DreamContributionEntity>> {
+  late final _$args = ref.$arg as String;
+  String get dreamId => _$args;
 
-  FutureOr<List<DreamContributionEntity>> build(
-    String dreamId,
-  );
-}
-
-/// Dream contributions provider
-///
-/// Copied from [DreamContributions].
-@ProviderFor(DreamContributions)
-const dreamContributionsProvider = DreamContributionsFamily();
-
-/// Dream contributions provider
-///
-/// Copied from [DreamContributions].
-class DreamContributionsFamily
-    extends Family<AsyncValue<List<DreamContributionEntity>>> {
-  /// Dream contributions provider
-  ///
-  /// Copied from [DreamContributions].
-  const DreamContributionsFamily();
-
-  /// Dream contributions provider
-  ///
-  /// Copied from [DreamContributions].
-  DreamContributionsProvider call(
-    String dreamId,
-  ) {
-    return DreamContributionsProvider(
-      dreamId,
-    );
-  }
-
+  FutureOr<List<DreamContributionEntity>> build(String dreamId);
+  @$mustCallSuper
   @override
-  DreamContributionsProvider getProviderOverride(
-    covariant DreamContributionsProvider provider,
-  ) {
-    return call(
-      provider.dreamId,
-    );
-  }
-
-  static const Iterable<ProviderOrFamily>? _dependencies = null;
-
-  @override
-  Iterable<ProviderOrFamily>? get dependencies => _dependencies;
-
-  static const Iterable<ProviderOrFamily>? _allTransitiveDependencies = null;
-
-  @override
-  Iterable<ProviderOrFamily>? get allTransitiveDependencies =>
-      _allTransitiveDependencies;
-
-  @override
-  String? get name => r'dreamContributionsProvider';
-}
-
-/// Dream contributions provider
-///
-/// Copied from [DreamContributions].
-class DreamContributionsProvider extends AutoDisposeAsyncNotifierProviderImpl<
-    DreamContributions, List<DreamContributionEntity>> {
-  /// Dream contributions provider
-  ///
-  /// Copied from [DreamContributions].
-  DreamContributionsProvider(
-    String dreamId,
-  ) : this._internal(
-          () => DreamContributions()..dreamId = dreamId,
-          from: dreamContributionsProvider,
-          name: r'dreamContributionsProvider',
-          debugGetCreateSourceHash:
-              const bool.fromEnvironment('dart.vm.product')
-                  ? null
-                  : _$dreamContributionsHash,
-          dependencies: DreamContributionsFamily._dependencies,
-          allTransitiveDependencies:
-              DreamContributionsFamily._allTransitiveDependencies,
-          dreamId: dreamId,
-        );
-
-  DreamContributionsProvider._internal(
-    super._createNotifier, {
-    required super.name,
-    required super.dependencies,
-    required super.allTransitiveDependencies,
-    required super.debugGetCreateSourceHash,
-    required super.from,
-    required this.dreamId,
-  }) : super.internal();
-
-  final String dreamId;
-
-  @override
-  FutureOr<List<DreamContributionEntity>> runNotifierBuild(
-    covariant DreamContributions notifier,
-  ) {
-    return notifier.build(
-      dreamId,
-    );
-  }
-
-  @override
-  Override overrideWith(DreamContributions Function() create) {
-    return ProviderOverride(
-      origin: this,
-      override: DreamContributionsProvider._internal(
-        () => create()..dreamId = dreamId,
-        from: from,
-        name: null,
-        dependencies: null,
-        allTransitiveDependencies: null,
-        debugGetCreateSourceHash: null,
-        dreamId: dreamId,
-      ),
-    );
-  }
-
-  @override
-  AutoDisposeAsyncNotifierProviderElement<DreamContributions,
-      List<DreamContributionEntity>> createElement() {
-    return _DreamContributionsProviderElement(this);
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return other is DreamContributionsProvider && other.dreamId == dreamId;
-  }
-
-  @override
-  int get hashCode {
-    var hash = _SystemHash.combine(0, runtimeType.hashCode);
-    hash = _SystemHash.combine(hash, dreamId.hashCode);
-
-    return _SystemHash.finish(hash);
+  WhenComplete runBuild() {
+    final ref =
+        this.ref
+            as $Ref<
+              AsyncValue<List<DreamContributionEntity>>,
+              List<DreamContributionEntity>
+            >;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<
+                AsyncValue<List<DreamContributionEntity>>,
+                List<DreamContributionEntity>
+              >,
+              AsyncValue<List<DreamContributionEntity>>,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, () => build(_$args));
   }
 }
-
-mixin DreamContributionsRef
-    on AutoDisposeAsyncNotifierProviderRef<List<DreamContributionEntity>> {
-  /// The parameter `dreamId` of this provider.
-  String get dreamId;
-}
-
-class _DreamContributionsProviderElement
-    extends AutoDisposeAsyncNotifierProviderElement<DreamContributions,
-        List<DreamContributionEntity>> with DreamContributionsRef {
-  _DreamContributionsProviderElement(super.provider);
-
-  @override
-  String get dreamId => (origin as DreamContributionsProvider).dreamId;
-}
-// ignore_for_file: type=lint
-// ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member

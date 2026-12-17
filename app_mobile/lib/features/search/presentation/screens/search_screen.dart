@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'dart:async';
+import 'package:go_router/go_router.dart';
+import '../../../../core/widgets/state_views.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/theme/app_dimensions.dart';
@@ -63,7 +65,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               color: AppColors.textPrimary,
             ),
             decoration: InputDecoration(
-              hintText: 'Search users, posts, tags...',
+              hintText: 'Busca personas, publicaciones o #etiquetas',
               hintStyle: AppTypography.bodyMedium.copyWith(
                 color: AppColors.textTertiary,
               ),
@@ -104,13 +106,13 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             child: ListView(
               scrollDirection: Axis.horizontal,
               children: [
-                _buildFilterChip('All', null, filter),
+                _buildFilterChip('Todo', null, filter),
                 const SizedBox(width: 8),
-                _buildFilterChip('Users', SearchResultType.user, filter),
+                _buildFilterChip('Personas', SearchResultType.user, filter),
                 const SizedBox(width: 8),
-                _buildFilterChip('Posts', SearchResultType.post, filter),
+                _buildFilterChip('Publicaciones', SearchResultType.post, filter),
                 const SizedBox(width: 8),
-                _buildFilterChip('Tags', SearchResultType.tag, filter),
+                _buildFilterChip('Etiquetas', SearchResultType.tag, filter),
               ],
             ),
           ),
@@ -153,13 +155,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         ),
                       ),
                     ),
-                    error: (error, _) => Center(
-                      child: Text(
-                        'Error: $error',
-                        style: AppTypography.bodyMedium.copyWith(
-                          color: AppColors.errorFlare,
-                        ),
-                      ),
+                    error: (error, _) => ErrorView(
+                      error: error,
+                      onRetry: () => ref.invalidate(searchResultsProvider),
                     ),
                   ),
           ),
@@ -245,7 +243,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'Recent Searches',
+                        'Búsquedas recientes',
                         style: AppTypography.titleMedium.copyWith(
                           color: AppColors.textPrimary,
                         ),
@@ -255,7 +253,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                           ref.read(recentSearchesProvider.notifier).clear();
                         },
                         child: Text(
-                          'Clear',
+                          'Borrar',
                           style: AppTypography.labelSmall.copyWith(
                             color: AppColors.nexusBlue,
                           ),
@@ -290,7 +288,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               );
             },
             loading: () => const SizedBox.shrink(),
-            error: (_, __) => const SizedBox.shrink(),
+            error: (_, _) => const SizedBox.shrink(),
           ),
 
           // Trending tags
@@ -302,7 +300,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Trending Tags',
+                    'Etiquetas en tendencia',
                     style: AppTypography.titleMedium.copyWith(
                       color: AppColors.textPrimary,
                     ),
@@ -319,7 +317,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               );
             },
             loading: () => const SizedBox.shrink(),
-            error: (_, __) => const SizedBox.shrink(),
+            error: (_, _) => const SizedBox.shrink(),
           ),
         ],
       ),
@@ -338,14 +336,14 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           ),
           const SizedBox(height: AppDimensions.space16),
           Text(
-            'No results found',
+            'No encontramos resultados',
             style: AppTypography.titleMedium.copyWith(
               color: AppColors.textSecondary,
             ),
           ),
           const SizedBox(height: AppDimensions.space8),
           Text(
-            'Try different keywords',
+            'Prueba con otras palabras',
             style: AppTypography.bodySmall.copyWith(
               color: AppColors.textTertiary,
             ),
@@ -358,12 +356,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   void _handleResultTap(SearchResultEntity result) {
     switch (result.type) {
       case SearchResultType.user:
-        // Navigate to user profile
-        // context.push('/profile/${result.id}');
+        context.push('/u/${result.id}');
         break;
       case SearchResultType.post:
-        // Navigate to post detail
-        // context.push('/post/${result.id}');
+        context.push('/post/${result.id}');
         break;
       case SearchResultType.tag:
         // Search for tag

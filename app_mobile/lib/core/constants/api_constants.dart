@@ -1,15 +1,15 @@
-import 'package:flutter_dotenv/flutter_dotenv.dart';
+import '../config/app_config.dart';
 
+/// Rutas y URLs de la API.
 class ApiConstants {
-  static String get baseUrl => dotenv.env['API_BASE_URL'] ?? 'http://10.0.2.2:3000/api/v1';
-  static String get socketUrl => dotenv.env['SOCKET_URL'] ?? 'http://10.0.2.2:3000';
-  
-  static const int connectTimeout = 30000; // 30 seconds
-  static const int receiveTimeout = 30000; // 30 seconds
-  
-  // Endpoints
+  const ApiConstants._();
+
+  static String get baseUrl => AppConfig.apiBaseUrl;
+  static String get socketUrl => AppConfig.socketUrl;
+
   static const String login = '/auth/login';
   static const String register = '/auth/register';
-  static const String feed = '/posts/feed';
-  static const String createPost = '/posts';
+  static const String refresh = '/auth/refresh';
+  static const String logout = '/auth/logout';
+  static const String me = '/auth/me';
 }

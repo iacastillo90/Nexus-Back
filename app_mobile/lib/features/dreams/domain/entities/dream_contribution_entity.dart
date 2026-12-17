@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import '../../../../core/utils/time_format.dart' as tf;
 
 part 'dream_contribution_entity.freezed.dart';
 
@@ -11,7 +12,7 @@ part 'dream_contribution_entity.freezed.dart';
 /// - Mantener el orden secuencial de la narrativa.
 /// - Vincular al autor con el sueño padre.
 @freezed
-class DreamContributionEntity with _$DreamContributionEntity {
+abstract class DreamContributionEntity with _$DreamContributionEntity {
   const factory DreamContributionEntity({
     /// ID único de la contribución.
     required String id,
@@ -47,27 +48,8 @@ class DreamContributionEntity with _$DreamContributionEntity {
   const DreamContributionEntity._();
 
   /// ⏱️ **Tiempo Transcurrido**
-  String timeAgo() {
-    final now = DateTime.now();
-    final difference = now.difference(createdAt);
+  String timeAgo() => tf.timeAgo(createdAt);
 
-    if (difference.inSeconds < 60) {
-      return 'Just now';
-    } else if (difference.inMinutes < 60) {
-      return '${difference.inMinutes}m ago';
-    } else if (difference.inHours < 24) {
-      return '${difference.inHours}h ago';
-    } else if (difference.inDays < 7) {
-      return '${difference.inDays}d ago';
-    } else {
-      return '${(difference.inDays / 7).floor()}w ago';
-    }
-  }
-
-  /// 🔢 **Etiqueta de Orden**
-  ///
-  /// Ej: "Part 1", "Part 5".
-  String getOrderLabel() {
-    return 'Part $order';
-  }
+  /// "Parte 3"
+  String getOrderLabel() => 'Parte $order';
 }

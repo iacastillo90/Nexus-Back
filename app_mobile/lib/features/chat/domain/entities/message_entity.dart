@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import '../../../../core/utils/time_format.dart' as time_format;
 
 part 'message_entity.freezed.dart';
 
@@ -16,7 +17,7 @@ part 'message_entity.freezed.dart';
 /// - Backend: `src/models/message.model.js`
 /// - Base de Datos Local: `lib/core/local/schemas/message_schema.dart`
 @freezed
-class MessageEntity with _$MessageEntity {
+abstract class MessageEntity with _$MessageEntity {
   const factory MessageEntity({
     /// ID único del mensaje (UUID v4).
     required String id,
@@ -60,22 +61,8 @@ class MessageEntity with _$MessageEntity {
   ///
   /// Devuelve una representación textual del tiempo relativo.
   /// Formatos: "Just now", "5m ago", "2h ago", "5d ago", "DD/MM/YYYY".
-  String get timeAgo {
-    final now = DateTime.now();
-    final difference = now.difference(timestamp);
+  String get timeAgo => time_format.timeAgo(timestamp);
 
-    if (difference.inSeconds < 60) {
-      return 'Just now';
-    } else if (difference.inMinutes < 60) {
-      return '${difference.inMinutes}m ago';
-    } else if (difference.inHours < 24) {
-      return '${difference.inHours}h ago';
-    } else if (difference.inDays < 7) {
-      return '${difference.inDays}d ago';
-    } else {
-      return '${timestamp.day}/${timestamp.month}/${timestamp.year}';
-    }
-  }
 
   /// 👤 **Es Propio**
   ///
@@ -102,9 +89,6 @@ class MessageEntity with _$MessageEntity {
   /// ⌚ **Hora Formateada**
   ///
   /// Devuelve la hora del mensaje en formato HH:MM (24h).
-  String get formattedTime {
-    final hour = timestamp.hour.toString().padLeft(2, '0');
-    final minute = timestamp.minute.toString().padLeft(2, '0');
-    return '$hour:$minute';
-  }
+  String get formattedTime => time_format.clockTime(timestamp);
+
 }

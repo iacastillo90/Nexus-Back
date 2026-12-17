@@ -15,7 +15,7 @@ part 'comment_model.g.dart';
 /// **Referencias:**
 /// - Backend: `src/models/comment.model.js`
 @freezed
-class CommentModel with _$CommentModel {
+abstract class CommentModel with _$CommentModel {
   const factory CommentModel({
     /// ID único del comentario.
     required String id,
@@ -31,6 +31,9 @@ class CommentModel with _$CommentModel {
 
     /// Avatar del autor.
     String? userAvatar,
+
+    /// Karma del autor (0 a 1000), para el anillo del avatar.
+    @Default(0) int userKarma,
 
     /// Contenido textual.
     required String content,
@@ -62,6 +65,7 @@ class CommentModel with _$CommentModel {
       userId: userId,
       username: username,
       userAvatar: userAvatar,
+      userKarma: userKarma,
       content: content,
       likesCount: likesCount,
       isLiked: isLiked,

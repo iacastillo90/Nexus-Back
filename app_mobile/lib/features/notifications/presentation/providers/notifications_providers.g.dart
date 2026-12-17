@@ -6,83 +6,221 @@ part of 'notifications_providers.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$notificationsDataSourceHash() =>
-    r'411dabcb9d2e706fcb6b2aebbcf3e3f40c4dbeb4';
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, type=warning
+/// Notifications datasource provider
+
+@ProviderFor(notificationsDataSource)
+final notificationsDataSourceProvider = NotificationsDataSourceProvider._();
 
 /// Notifications datasource provider
-///
-/// Copied from [notificationsDataSource].
-@ProviderFor(notificationsDataSource)
-final notificationsDataSourceProvider =
-    AutoDisposeProvider<NotificationsDataSource>.internal(
-  notificationsDataSource,
-  name: r'notificationsDataSourceProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$notificationsDataSourceHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
 
-typedef NotificationsDataSourceRef
-    = AutoDisposeProviderRef<NotificationsDataSource>;
-String _$notificationsRepositoryHash() =>
-    r'1bc3f966030832f4eb2e8e29e06f2933c187b037';
+final class NotificationsDataSourceProvider
+    extends
+        $FunctionalProvider<
+          NotificationsDataSource,
+          NotificationsDataSource,
+          NotificationsDataSource
+        >
+    with $Provider<NotificationsDataSource> {
+  /// Notifications datasource provider
+  NotificationsDataSourceProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'notificationsDataSourceProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$notificationsDataSourceHash();
+
+  @$internal
+  @override
+  $ProviderElement<NotificationsDataSource> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  NotificationsDataSource create(Ref ref) {
+    return notificationsDataSource(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(NotificationsDataSource value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<NotificationsDataSource>(value),
+    );
+  }
+}
+
+String _$notificationsDataSourceHash() =>
+    r'a462812c3c022360247661c6083a6f141eb18908';
 
 /// Notifications repository provider
-///
-/// Copied from [notificationsRepository].
-@ProviderFor(notificationsRepository)
-final notificationsRepositoryProvider =
-    AutoDisposeProvider<NotificationsRepository>.internal(
-  notificationsRepository,
-  name: r'notificationsRepositoryProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$notificationsRepositoryHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
 
-typedef NotificationsRepositoryRef
-    = AutoDisposeProviderRef<NotificationsRepository>;
-String _$userNotificationsHash() => r'657ecc416bdcfa67fab8880160682bdffe1a67f9';
+@ProviderFor(notificationsRepository)
+final notificationsRepositoryProvider = NotificationsRepositoryProvider._();
+
+/// Notifications repository provider
+
+final class NotificationsRepositoryProvider
+    extends
+        $FunctionalProvider<
+          NotificationsRepository,
+          NotificationsRepository,
+          NotificationsRepository
+        >
+    with $Provider<NotificationsRepository> {
+  /// Notifications repository provider
+  NotificationsRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'notificationsRepositoryProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$notificationsRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<NotificationsRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  NotificationsRepository create(Ref ref) {
+    return notificationsRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(NotificationsRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<NotificationsRepository>(value),
+    );
+  }
+}
+
+String _$notificationsRepositoryHash() =>
+    r'f58cb99aad463a5c8722d292adf01bc559edef92';
 
 /// User notifications provider
-///
-/// Copied from [UserNotifications].
-@ProviderFor(UserNotifications)
-final userNotificationsProvider = AutoDisposeAsyncNotifierProvider<
-    UserNotifications, List<NotificationEntity>>.internal(
-  UserNotifications.new,
-  name: r'userNotificationsProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$userNotificationsHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
 
-typedef _$UserNotifications
-    = AutoDisposeAsyncNotifier<List<NotificationEntity>>;
-String _$unreadNotificationsCountHash() =>
-    r'2966b113cbf3fc19253bc2821987bd13c155060d';
+@ProviderFor(UserNotifications)
+final userNotificationsProvider = UserNotificationsProvider._();
+
+/// User notifications provider
+final class UserNotificationsProvider
+    extends
+        $AsyncNotifierProvider<UserNotifications, List<NotificationEntity>> {
+  /// User notifications provider
+  UserNotificationsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'userNotificationsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$userNotificationsHash();
+
+  @$internal
+  @override
+  UserNotifications create() => UserNotifications();
+}
+
+String _$userNotificationsHash() => r'50d2cbd565d1405bfd79c103356ec4c5b96d1f58';
+
+/// User notifications provider
+
+abstract class _$UserNotifications
+    extends $AsyncNotifier<List<NotificationEntity>> {
+  FutureOr<List<NotificationEntity>> build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref =
+        this.ref
+            as $Ref<
+              AsyncValue<List<NotificationEntity>>,
+              List<NotificationEntity>
+            >;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<
+                AsyncValue<List<NotificationEntity>>,
+                List<NotificationEntity>
+              >,
+              AsyncValue<List<NotificationEntity>>,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
 
 /// Unread notifications count provider
-///
-/// Copied from [UnreadNotificationsCount].
-@ProviderFor(UnreadNotificationsCount)
-final unreadNotificationsCountProvider =
-    AutoDisposeAsyncNotifierProvider<UnreadNotificationsCount, int>.internal(
-  UnreadNotificationsCount.new,
-  name: r'unreadNotificationsCountProvider',
-  debugGetCreateSourceHash: const bool.fromEnvironment('dart.vm.product')
-      ? null
-      : _$unreadNotificationsCountHash,
-  dependencies: null,
-  allTransitiveDependencies: null,
-);
 
-typedef _$UnreadNotificationsCount = AutoDisposeAsyncNotifier<int>;
-// ignore_for_file: type=lint
-// ignore_for_file: subtype_of_sealed_class, invalid_use_of_internal_member, invalid_use_of_visible_for_testing_member
+@ProviderFor(UnreadNotificationsCount)
+final unreadNotificationsCountProvider = UnreadNotificationsCountProvider._();
+
+/// Unread notifications count provider
+final class UnreadNotificationsCountProvider
+    extends $AsyncNotifierProvider<UnreadNotificationsCount, int> {
+  /// Unread notifications count provider
+  UnreadNotificationsCountProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'unreadNotificationsCountProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$unreadNotificationsCountHash();
+
+  @$internal
+  @override
+  UnreadNotificationsCount create() => UnreadNotificationsCount();
+}
+
+String _$unreadNotificationsCountHash() =>
+    r'514cd54833a24b8f7151dfa29c2156a06bb91d30';
+
+/// Unread notifications count provider
+
+abstract class _$UnreadNotificationsCount extends $AsyncNotifier<int> {
+  FutureOr<int> build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<AsyncValue<int>, int>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<AsyncValue<int>, int>,
+              AsyncValue<int>,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}

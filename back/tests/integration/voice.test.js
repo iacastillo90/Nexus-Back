@@ -67,6 +67,20 @@ describe('Voice Cloning Integration', () => {
     });
 
     describe('POST /api/v1/voice/clone', () => {
+        it('returns null before any voice is cloned and 400 without samples', async () => {
+            const none = await request(app)
+                .get('/api/v1/voice/profile')
+                .set('Authorization', `Bearer ${authToken}`);
+            expect(none.status).toBe(200);
+            expect(none.body.data).toBeNull();
+
+            const empty = await request(app)
+                .post('/api/v1/voice/clone')
+                .set('Authorization', `Bearer ${authToken}`)
+                .field('name', 'Sin muestras');
+            expect(empty.status).toBe(400);
+        });
+
         it('should create a voice profile', async () => {
             // Create a dummy file
             const filePath = path.join('uploads/samples/', 'test_sample.mp3');
@@ -80,8 +94,14 @@ describe('Voice Cloning Integration', () => {
 
             expect(res.status).toBe(200);
             expect(res.body.success).toBe(true);
-            expect(res.body.data).toHaveProperty('elevenLabsVoiceId');
+            expect(res.body.data).not.toHaveProperty('elevenLabsVoiceId');
             expect(res.body.data.status).toBe('ready');
+
+            const status = await request(app)
+                .get('/api/v1/voice/profile')
+                .set('Authorization', `Bearer ${authToken}`);
+            expect(status.status).toBe(200);
+            expect(status.body.data.status).toBe('ready');
 
             // Verify DB
             const profile = await VoiceProfile.findOne({ where: { userId: user.id } });

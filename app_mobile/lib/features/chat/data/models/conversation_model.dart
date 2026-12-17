@@ -6,7 +6,7 @@ part 'conversation_model.g.dart';
 
 /// Conversation model for JSON serialization
 @freezed
-class ConversationModel with _$ConversationModel {
+abstract class ConversationModel with _$ConversationModel {
   const factory ConversationModel({
     required String id,
     required String participantId,

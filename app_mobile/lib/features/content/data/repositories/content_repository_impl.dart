@@ -58,14 +58,21 @@ class ContentRepositoryImpl implements ContentRepository {
   @override
   Future<Either<Failure, Unit>> deleteMedia(String url) async {
     try {
-      // Extract public_id from Cloudinary URL
-      // Format: https://res.cloudinary.com/{cloud_name}/{resource_type}/upload/{public_id}.{format}
-      final uri = Uri.parse(url);
-      final pathSegments = uri.pathSegments;
-      if (pathSegments.length >= 4) {
-        final publicIdWithFormat = pathSegments.sublist(3).join('/');
-        final publicId = publicIdWithFormat.split('.').first;
-        await mediaUploadDataSource.deleteMedia(publicId);
+      // https://res.cloudinary.com/<cloud>/<image|video>/upload/v123/<public_id>.<ext>
+      final segments = Uri.parse(url).pathSegments;
+      final upload = segments.indexOf('upload');
+      if (upload > 0 && upload + 1 < segments.length) {
+        var rest = segments.sublist(upload + 1);
+        if (rest.isNotEmpty && RegExp(r'^v\d+$').hasMatch(rest.first)) rest = rest.sublist(1);
+        final path = rest.join('/');
+        final dot = path.lastIndexOf('.');
+        final publicId = dot > 0 ? path.substring(0, dot) : path;
+        final kind = path.contains('/audio/')
+            ? 'audio'
+            : segments[upload - 1] == 'video'
+                ? 'video'
+                : 'image';
+        await mediaUploadDataSource.deleteMedia(publicId, kind: kind);
       }
       return const Right(unit);
     } on Exception catch (e) {

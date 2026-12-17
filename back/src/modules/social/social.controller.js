@@ -2,6 +2,7 @@
  * Controladores de interacciones sociales. Respuestas { success, data }.
  */
 const service = require('./social.service');
+const moderation = require('./moderation.service');
 const { appKarma } = require('./karma');
 const { readPage } = require('../../utils/pagination');
 
@@ -20,6 +21,10 @@ const me = (req) => req.user.id;
 const targetUser = (req) => (!req.params.userId || req.params.userId === 'me' ? req.user.id : req.params.userId);
 
 module.exports = {
+    blockUser: handle(async (req) => ({ data: await moderation.blockUser(me(req), req.params.userId) })),
+    unblockUser: handle(async (req) => ({ data: await moderation.unblockUser(me(req), req.params.userId) })),
+    listBlocked: handle(async (req) => ({ data: await moderation.listBlocked(me(req), readPage(req.query)) })),
+
     likePost: handle(async (req) => ({ data: await service.likePost(me(req), req.params.id) })),
     unlikePost: handle(async (req) => ({ data: await service.unlikePost(me(req), req.params.id) })),
     bookmarkPost: handle(async (req) => ({ data: await service.bookmarkPost(me(req), req.params.id) })),

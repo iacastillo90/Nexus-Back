@@ -1,119 +1,74 @@
 import 'dart:io';
 import 'package:dio/dio.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:nexus_mobile/features/content/domain/entities/media_entity.dart';
+import '../../../../core/network/api_error.dart';
+import '../../domain/entities/media_entity.dart';
 
-/// Media upload data source (Cloudinary)
+/// Sube archivos a Cloudinary con una firma que da el backend.
+///
+/// La app nunca tiene las claves de Cloudinary: pide a `/media/signature`
+/// unos parámetros firmados, válidos solo para la carpeta del usuario, y sube
+/// el archivo directamente con ellos.
 class MediaUploadDataSource {
+  MediaUploadDataSource(this.dio, {Dio? uploadClient})
+      : _upload = uploadClient ?? Dio();
+
+  /// Cliente de la API (con sesión).
   final Dio dio;
 
-  MediaUploadDataSource(this.dio);
+  /// Cliente aparte para Cloudinary: no debe recibir el token de la API.
+  final Dio _upload;
 
-  /// Upload media to Cloudinary
   Future<MediaEntity> uploadMedia({
     required String filePath,
     required String type,
-    Function(double)? onProgress,
+    void Function(double)? onProgress,
   }) async {
+    final kind = (type == 'video' || type == 'audio') ? type : 'image';
     try {
-      final cloudName = dotenv.env['CLOUDINARY_CLOUD_NAME'];
-      final uploadPreset = dotenv.env['CLOUDINARY_UPLOAD_PRESET'];
-
-      if (cloudName == null || uploadPreset == null) {
-        throw Exception('Cloudinary credentials not configured');
-      }
+      final signed = await dio.post('/media/signature', data: {'kind': kind});
+      final data = Map<String, dynamic>.from(signed.data as Map);
+      final params = Map<String, dynamic>.from(data['params'] as Map);
+      final maxBytes = data['maxBytes'] as int?;
 
       final file = File(filePath);
-      final fileName = file.path.split('/').last;
-
-      // Determine resource type
-      String resourceType = 'image';
-      if (type == 'video') {
-        resourceType = 'video';
-      } else if (type == 'audio') {
-        resourceType = 'raw';
+      if (maxBytes != null && await file.length() > maxBytes) {
+        throw ApiException('El archivo supera el máximo de ${maxBytes ~/ (1024 * 1024)} MB.');
       }
 
-      final formData = FormData.fromMap({
-        'file': await MultipartFile.fromFile(
-          filePath,
-          filename: fileName,
-        ),
-        'upload_preset': uploadPreset,
-        'folder': 'nexus/$type',
+      final form = FormData.fromMap({
+        ...params.map((k, v) => MapEntry(k, v is List ? v.join(',') : v)),
+        'file': await MultipartFile.fromFile(filePath, filename: file.uri.pathSegments.last),
       });
 
-      final response = await dio.post(
-        'https://api.cloudinary.com/v1_1/$cloudName/$resourceType/upload',
-        data: formData,
+      final response = await _upload.post(
+        data['uploadUrl'] as String,
+        data: form,
         onSendProgress: (sent, total) {
-          if (onProgress != null) {
-            final progress = sent / total;
-            onProgress(progress);
-          }
+          if (onProgress != null && total > 0) onProgress(sent / total);
         },
       );
-
-      final data = response.data;
+      final body = response.data as Map;
 
       return MediaEntity(
-        url: data['secure_url'],
+        url: body['secure_url'] as String,
         type: type,
-        thumbnailUrl: type == 'video' ? data['thumbnail_url'] : null,
-        width: data['width'],
-        height: data['height'],
-        duration: data['duration']?.toInt(),
-        size: data['bytes'],
+        thumbnailUrl: type == 'video' ? body['thumbnail_url'] as String? : null,
+        width: body['width'] as int?,
+        height: body['height'] as int?,
+        duration: (body['duration'] as num?)?.toInt(),
+        size: body['bytes'] as int?,
       );
     } on DioException catch (e) {
-      throw _handleDioError(e);
-    } catch (e) {
-      throw Exception('Failed to upload media: $e');
+      throw ApiException.fromDio(e);
     }
   }
 
-  /// Delete media from Cloudinary
-  Future<void> deleteMedia(String publicId) async {
+  /// Borra un archivo propio (el backend comprueba que sea del usuario).
+  Future<void> deleteMedia(String publicId, {String kind = 'image'}) async {
     try {
-      final cloudName = dotenv.env['CLOUDINARY_CLOUD_NAME'];
-      final apiKey = dotenv.env['CLOUDINARY_API_KEY'];
-      final apiSecret = dotenv.env['CLOUDINARY_API_SECRET'];
-
-      if (cloudName == null || apiKey == null || apiSecret == null) {
-        throw Exception('Cloudinary credentials not configured');
-      }
-
-      // TODO: Implement Cloudinary delete with signature
-      // This requires generating a signature with timestamp and api_secret
-      // For now, we'll skip deletion (media will remain in Cloudinary)
-    } catch (e) {
-      throw Exception('Failed to delete media: $e');
-    }
-  }
-
-  /// Handle Dio errors
-  Exception _handleDioError(DioException error) {
-    if (error.response != null) {
-      final statusCode = error.response!.statusCode;
-      final message = error.response!.data['error']?['message'] ?? 'Upload failed';
-
-      switch (statusCode) {
-        case 400:
-          return Exception('Invalid file: $message');
-        case 401:
-          return Exception('Unauthorized: Check Cloudinary credentials');
-        case 413:
-          return Exception('File too large');
-        default:
-          return Exception('Upload error: $message');
-      }
-    } else if (error.type == DioExceptionType.connectionTimeout ||
-        error.type == DioExceptionType.receiveTimeout) {
-      return Exception('Upload timeout');
-    } else if (error.type == DioExceptionType.connectionError) {
-      return Exception('No internet connection');
-    } else {
-      return Exception('Upload failed');
+      await dio.delete('/media', data: {'publicId': publicId, 'kind': kind});
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
     }
   }
 }

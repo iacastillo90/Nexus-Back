@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import '../../../../core/network/api_error.dart';
 import '../models/profile_model.dart';
 import '../models/karma_model.dart';
 
@@ -40,11 +41,11 @@ class ProfileDataSource {
       final response = await dio.put(
         '/users/me/profile',
         data: {
-          if (bio != null) 'bio': bio,
-          if (location != null) 'location': location,
-          if (website != null) 'website': website,
-          if (avatarUrl != null) 'avatar': avatarUrl,
-          if (coverImageUrl != null) 'coverImage': coverImageUrl,
+          'bio': ?bio,
+          'location': ?location,
+          'website': ?website,
+          'avatar': ?avatarUrl,
+          'coverImage': ?coverImageUrl,
         },
       );
       return ProfileModel.fromJson(response.data);
@@ -81,24 +82,5 @@ class ProfileDataSource {
     }
   }
 
-  /// Handle Dio errors
-  Exception _handleDioError(DioException error) {
-    if (error.response != null) {
-      final statusCode = error.response!.statusCode;
-      final message = error.response!.data['message'] ?? 'Unknown error';
-
-      switch (statusCode) {
-        case 404:
-          return Exception('User not found');
-        case 401:
-          return Exception('Unauthorized');
-        case 500:
-          return Exception('Server error: $message');
-        default:
-          return Exception('Error $statusCode: $message');
-      }
-    } else {
-      return Exception('Network error');
-    }
-  }
+  Exception _handleDioError(DioException error) => ApiException.fromDio(error);
 }

@@ -36,11 +36,8 @@ void main() {
         id: '1',
         username: 'testuser',
         email: 'test@example.com',
-        isActive: true,
         isVerified: true,
-        echoEnabled: false,
         createdAt: DateTime.now(),
-        updatedAt: DateTime.now(),
       ),
     );
     final tAuthResponseEntity = tAuthResponseModel.toEntity();
@@ -53,17 +50,20 @@ void main() {
               email: any(named: 'email'),
               password: any(named: 'password'),
             )).thenAnswer((_) async => tAuthResponseModel);
-        when(() => mockLocalDataSource.saveToken(any()))
-            .thenAnswer((_) async => {});
-        when(() => mockLocalDataSource.saveRefreshToken(any()))
-            .thenAnswer((_) async => {});
+        when(() => mockLocalDataSource.saveSession(
+              token: any(named: 'token'),
+              refreshToken: any(named: 'refreshToken'),
+            )).thenAnswer((_) async {});
 
         // Act
         final result = await repository.login(email: tEmail, password: tPassword);
 
         // Assert
         verify(() => mockRemoteDataSource.login(email: tEmail, password: tPassword));
-        verify(() => mockLocalDataSource.saveToken(tAuthResponseModel.token));
+        verify(() => mockLocalDataSource.saveSession(
+              token: 'token',
+              refreshToken: 'refreshToken',
+            ));
         expect(result, Right(tAuthResponseEntity));
       },
     );
@@ -86,5 +86,41 @@ void main() {
         expect(result, isA<Left<Failure, AuthResponseEntity>>());
       },
     );
+  });
+
+  group('logout', () {
+    test('borra la sesión local aunque el servidor no responda', () async {
+      when(() => mockLocalDataSource.getRefreshToken()).thenAnswer((_) async => 'rt');
+      when(() => mockRemoteDataSource.logout(any())).thenThrow(Exception('sin red'));
+      when(() => mockLocalDataSource.clearAuthData()).thenAnswer((_) async {});
+
+      final result = await repository.logout();
+
+      expect(result.isRight(), isTrue);
+      verify(() => mockRemoteDataSource.logout('rt'));
+      verify(() => mockLocalDataSource.clearAuthData());
+    });
+  });
+
+  group('UserModel', () {
+    test('lee el usuario tal como lo envía /auth/me', () {
+      final user = UserModel.fromJson({
+        'id': 'u1',
+        'username': 'ana',
+        'email': 'ana@example.com',
+        'avatarUrl': null,
+        'karmaPoints': 12,
+        'isPremium': false,
+        'isVerified': true,
+        'echoEnabled': false,
+        'echoPlan': 'free',
+        'role': 'user',
+        'createdAt': '2026-12-01T10:00:00.000Z',
+      });
+      expect(user.username, 'ana');
+      expect(user.karmaPoints, 12);
+      expect(user.isActive, isTrue);
+      expect(user.updatedAt, isNull);
+    });
   });
 }

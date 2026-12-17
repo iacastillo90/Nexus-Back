@@ -1,6 +1,5 @@
 import 'package:nexus_mobile/core/network/dio_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../data/datasources/media_upload_datasource.dart';
 import '../../data/datasources/post_creation_datasource.dart';
 import '../../data/repositories/content_repository_impl.dart';
@@ -13,19 +12,19 @@ part 'content_providers.g.dart';
 
 /// Media upload datasource provider
 @riverpod
-MediaUploadDataSource mediaUploadDataSource(MediaUploadDataSourceRef ref) {
+MediaUploadDataSource mediaUploadDataSource(Ref ref) {
   return MediaUploadDataSource(ref.watch(networkDioProvider));
 }
 
 /// Post creation datasource provider
 @riverpod
-PostCreationDataSource postCreationDataSource(PostCreationDataSourceRef ref) {
+PostCreationDataSource postCreationDataSource(Ref ref) {
   return PostCreationDataSource(ref.watch(networkDioProvider));
 }
 
 /// Content repository provider
 @riverpod
-ContentRepository contentRepository(ContentRepositoryRef ref) {
+ContentRepository contentRepository(Ref ref) {
   return ContentRepositoryImpl(
     mediaUploadDataSource: ref.watch(mediaUploadDataSourceProvider),
     postCreationDataSource: ref.watch(postCreationDataSourceProvider),

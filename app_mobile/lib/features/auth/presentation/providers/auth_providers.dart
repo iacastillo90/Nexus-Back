@@ -1,10 +1,14 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:local_auth/local_auth.dart';
+import '../../../../core/errors/failures.dart';
 import '../../../../core/network/dio_provider.dart';
+import '../../../../core/storage/cache_service.dart';
+import '../../../../core/storage/storage_service.dart';
+import '../../../monetization/services/revenuecat_service.dart';
 import '../../data/datasources/auth_local_datasource.dart';
 import '../../data/datasources/auth_remote_datasource.dart';
+import '../../data/models/user_model.dart';
 import '../../data/repositories/auth_repository_impl.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../../domain/entities/user_entity.dart';
@@ -15,35 +19,27 @@ part 'auth_providers.g.dart';
 ///
 /// Expone la instancia configurada globalmente en el Core.
 @riverpod
-Dio dio(DioRef ref) {
+Dio dio(Ref ref) {
   return ref.watch(networkDioProvider);
-}
-
-/// 🔐 **Proveedor de Secure Storage**
-///
-/// Instancia única para acceso al Keychain/Keystore.
-@riverpod
-FlutterSecureStorage secureStorage(SecureStorageRef ref) {
-  return const FlutterSecureStorage();
 }
 
 /// 👆 **Proveedor de Autenticación Local**
 ///
 /// Instancia para acceder al hardware biométrico.
 @riverpod
-LocalAuthentication localAuth(LocalAuthRef ref) {
+LocalAuthentication localAuth(Ref ref) {
   return LocalAuthentication();
 }
 
 /// 💾 **Proveedor de DataSource Local**
 @riverpod
-AuthLocalDataSource authLocalDataSource(AuthLocalDataSourceRef ref) {
-  return AuthLocalDataSource(ref.watch(secureStorageProvider));
+AuthLocalDataSource authLocalDataSource(Ref ref) {
+  return AuthLocalDataSource(ref.watch(storageServiceProvider));
 }
 
 /// ☁️ **Proveedor de DataSource Remoto**
 @riverpod
-AuthRemoteDataSource authRemoteDataSource(AuthRemoteDataSourceRef ref) {
+AuthRemoteDataSource authRemoteDataSource(Ref ref) {
   return AuthRemoteDataSource(ref.watch(dioProvider));
 }
 
@@ -51,7 +47,7 @@ AuthRemoteDataSource authRemoteDataSource(AuthRemoteDataSourceRef ref) {
 ///
 /// Inyecta las dependencias necesarias para la implementación del repositorio.
 @riverpod
-AuthRepository authRepository(AuthRepositoryRef ref) {
+AuthRepository authRepository(Ref ref) {
   return AuthRepositoryImpl(
     remoteDataSource: ref.watch(authRemoteDataSourceProvider),
     localDataSource: ref.watch(authLocalDataSourceProvider),
@@ -78,7 +74,9 @@ class AuthController extends _$AuthController {
   /// 3. Si es válido, retorna el usuario. Si no, limpia todo.
   @override
   Future<UserEntity?> build() async {
-    // Try to get token from secure storage
+    // Si la sesión caduca y no se puede renovar, se vuelve al login.
+    ref.listen(sessionExpiredProvider, (_, _) => _endSession());
+
     final token = await ref.read(authLocalDataSourceProvider).getToken();
 
     if (token == null) {
@@ -89,13 +87,39 @@ class AuthController extends _$AuthController {
     final result = await ref.read(authRepositoryProvider).getCurrentUser();
 
     return result.fold(
-      (failure) {
-        // Token is invalid, clear it
-        ref.read(authLocalDataSourceProvider).clearAuthData();
-        return null;
+      // Sin conexión se entra con el último usuario guardado. Si el servidor
+      // rechazó la sesión, la renovación fallida ya la borró.
+      (failure) => failure is NetworkFailure ? _cachedUser() : null,
+      (user) {
+        _remember(user);
+        return user;
       },
-      (user) => user,
     );
+  }
+
+  static const _userCacheKey = 'auth:user';
+
+  /// Guarda el usuario para abrir la app sin conexión y asocia sus compras
+  /// de la tienda en RevenueCat.
+  void _remember(UserEntity user) {
+    ref.read(cacheServiceProvider).writeJson(_userCacheKey, UserModel.fromEntity(user).toJson());
+    RevenueCatService().logIn(user.id);
+  }
+
+  UserEntity? _cachedUser() {
+    final raw = ref.read(cacheServiceProvider).readJson(_userCacheKey);
+    if (raw is! Map) return null;
+    try {
+      return UserModel.fromJson(Map<String, dynamic>.from(raw)).toEntity();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> _endSession() async {
+    await ref.read(cacheServiceProvider).clear();
+    await RevenueCatService().logOut();
+    state = const AsyncData(null);
   }
 
   /// 🔑 **Iniciar Sesión**
@@ -114,7 +138,7 @@ class AuthController extends _$AuthController {
       return result.fold(
         (failure) => throw Exception(failure.message),
         (authResponse) {
-          // Token is saved by AuthRepositoryImpl -> AuthLocalDataSource
+          _remember(authResponse.user);
           return authResponse.user;
         },
       );
@@ -129,19 +153,19 @@ class AuthController extends _$AuthController {
   }) async {
     state = const AsyncLoading();
 
-    // We don't update state here because registration might not return a token
-    // or we want to force login.
-    // The UI will handle the navigation to login.
+    // El backend abre la sesión al registrar: se entra directo.
     final result = await ref.read(authRepositoryProvider).register(
           username: username,
           email: email,
           password: password,
         );
     
-    // Check for error
     result.fold(
       (failure) => state = AsyncError(failure.message, StackTrace.current),
-      (success) => state = const AsyncData(null),
+      (authResponse) {
+        _remember(authResponse.user);
+        state = AsyncData(authResponse.user);
+      },
     );
   }
 
@@ -150,7 +174,7 @@ class AuthController extends _$AuthController {
   /// Limpia el estado y el almacenamiento local.
   Future<void> logout() async {
     await ref.read(authRepositoryProvider).logout();
-    state = const AsyncData(null);
+    await _endSession();
   }
 
   /// 👆 **Verificar Biometría**
@@ -177,6 +201,6 @@ class AuthController extends _$AuthController {
 ///
 /// Acceso directo al usuario autenticado (si existe).
 @riverpod
-UserEntity? currentUser(CurrentUserRef ref) {
+UserEntity? currentUser(Ref ref) {
   return ref.watch(authControllerProvider).value;
 }

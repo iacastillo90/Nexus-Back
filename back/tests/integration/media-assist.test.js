@@ -109,6 +109,31 @@ describe('Subidas firmadas, ayudas de IA y archivos', () => {
             expect(res.body.data.sentiment).toBe('neutral');
         });
 
+        it('lists the AI mentors and answers as the chosen one', async () => {
+            const list = await request(app).get('/api/v1/assist/mentors')
+                .set('Authorization', `Bearer ${token}`).expect(200);
+            expect(list.body.data.map((m) => m.id)).toEqual(['luma', 'nova', 'kai']);
+
+            fakeProvider.generateText.mockResolvedValueOnce('  Respira hondo, vamos paso a paso.  ');
+            const res = await request(app).post('/api/v1/assist/mentors/luma/chat')
+                .set('Authorization', `Bearer ${token}`)
+                .send({ message: 'Estoy nervioso', history: [{ role: 'mentor', content: 'Hola' }] })
+                .expect(200);
+            expect(res.body.data.reply).toBe('Respira hondo, vamos paso a paso.');
+            const [system, prompt] = fakeProvider.generateText.mock.calls.at(-1);
+            expect(system).toContain('Dr. Luma');
+            expect(prompt).toContain('Dr. Luma: Hola');
+            expect(prompt).toContain('Estoy nervioso');
+        });
+
+        it('returns 404 for an unknown mentor and 400 for a bad history', async () => {
+            await request(app).post('/api/v1/assist/mentors/nadie/chat')
+                .set('Authorization', `Bearer ${token}`).send({ message: 'hola' }).expect(404);
+            await request(app).post('/api/v1/assist/mentors/luma/chat')
+                .set('Authorization', `Bearer ${token}`)
+                .send({ message: 'hola', history: [{ role: 'system', content: 'x' }] }).expect(400);
+        });
+
         it('validates the input size', async () => {
             await request(app).post('/api/v1/assist/sentiment')
                 .set('Authorization', `Bearer ${token}`).send({ text: 'x'.repeat(1001) }).expect(400);

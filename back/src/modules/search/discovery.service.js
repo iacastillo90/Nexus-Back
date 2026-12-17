@@ -3,7 +3,8 @@
  * Cada resultado tiene la forma { id, type, title, subtitle, imageUrl, metadata }.
  */
 const { Op } = require('sequelize');
-const { User, Post, Block } = require('../../models');
+const { User, Post } = require('../../models');
+const { blockedIds } = require('../social/moderation.service');
 const searchService = require('./search.service');
 const logger = require('../../utils/logger');
 
@@ -19,17 +20,6 @@ function extractTags(content) {
     const tags = new Set();
     for (const m of String(content || '').matchAll(TAG_RE)) tags.add(m[1].toLowerCase());
     return tags;
-}
-
-async function blockedIds(userId) {
-    const rows = await Block.findAll({
-        where: { [Op.or]: [{ blockerId: userId }, { blockedId: userId }] },
-        attributes: ['blockerId', 'blockedId'],
-        raw: true,
-    });
-    const ids = new Set();
-    for (const r of rows) ids.add(r.blockerId === userId ? r.blockedId : r.blockerId);
-    return [...ids];
 }
 
 function presentUser(u) {

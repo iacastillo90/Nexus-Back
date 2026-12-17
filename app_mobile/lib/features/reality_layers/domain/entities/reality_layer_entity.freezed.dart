@@ -1,6 +1,6 @@
-// coverage:ignore-file
 // GENERATED CODE - DO NOT MODIFY BY HAND
-// ignore_for_file: type=lint
+// coverage:ignore-file
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'reality_layer_entity.dart';
@@ -9,270 +9,298 @@ part of 'reality_layer_entity.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format off
 T _$identity<T>(T value) => value;
-
-final _privateConstructorUsedError = UnsupportedError(
-    'It seems like you constructed your class using `MyClass._()`. This constructor is only meant to be used by freezed and you are not supposed to need it nor use it.\nPlease check the documentation here for more information: https://github.com/rrousselGit/freezed#adding-getters-and-methods-to-our-models');
-
 /// @nodoc
 mixin _$RealityLayerEntity {
-  /// ID único de la capa (slug: 'tech', 'art').
-  String get id => throw _privateConstructorUsedError;
 
-  /// Nombre visible.
-  String get name => throw _privateConstructorUsedError;
+/// ID único de la capa (slug: 'tech', 'art').
+ String get id;/// Nombre visible.
+ String get name;/// Descripción de la temática.
+ String get description;/// Nombre del icono (string para mapeo).
+ String get icon;/// Color base en Hex.
+ String get colorHex;/// Cantidad de posts activos en esta capa.
+ int get postCount;
+/// Create a copy of RealityLayerEntity
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$RealityLayerEntityCopyWith<RealityLayerEntity> get copyWith => _$RealityLayerEntityCopyWithImpl<RealityLayerEntity>(this as RealityLayerEntity, _$identity);
 
-  /// Descripción de la temática.
-  String get description => throw _privateConstructorUsedError;
 
-  /// Nombre del icono (string para mapeo).
-  String get icon => throw _privateConstructorUsedError;
 
-  /// Color base en Hex.
-  String get colorHex => throw _privateConstructorUsedError;
+@override
+bool operator ==(Object other) {
+  final _this = this as RealityLayerEntity;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RealityLayerEntity&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.icon, _this.icon) || other.icon == _this.icon)&&(identical(other.colorHex, _this.colorHex) || other.colorHex == _this.colorHex)&&(identical(other.postCount, _this.postCount) || other.postCount == _this.postCount));
+}
 
-  /// Cantidad de posts activos en esta capa.
-  int get postCount => throw _privateConstructorUsedError;
 
-  @JsonKey(ignore: true)
-  $RealityLayerEntityCopyWith<RealityLayerEntity> get copyWith =>
-      throw _privateConstructorUsedError;
+@override
+int get hashCode {
+  final _this = this as RealityLayerEntity;
+  return Object.hash(runtimeType,_this.id,_this.name,_this.description,_this.icon,_this.colorHex,_this.postCount);
+}
+
+@override
+String toString() {
+  final _this = this as RealityLayerEntity;
+  return 'RealityLayerEntity(id: ${_this.id}, name: ${_this.name}, description: ${_this.description}, icon: ${_this.icon}, colorHex: ${_this.colorHex}, postCount: ${_this.postCount})';
+}
+
+
 }
 
 /// @nodoc
-abstract class $RealityLayerEntityCopyWith<$Res> {
-  factory $RealityLayerEntityCopyWith(
-          RealityLayerEntity value, $Res Function(RealityLayerEntity) then) =
-      _$RealityLayerEntityCopyWithImpl<$Res, RealityLayerEntity>;
-  @useResult
-  $Res call(
-      {String id,
-      String name,
-      String description,
-      String icon,
-      String colorHex,
-      int postCount});
-}
+abstract mixin class $RealityLayerEntityCopyWith<$Res>  {
+  factory $RealityLayerEntityCopyWith(RealityLayerEntity value, $Res Function(RealityLayerEntity) _then) = _$RealityLayerEntityCopyWithImpl;
+@useResult
+$Res call({
+ String id, String name, String description, String icon, String colorHex, int postCount
+});
 
+
+
+
+}
 /// @nodoc
-class _$RealityLayerEntityCopyWithImpl<$Res, $Val extends RealityLayerEntity>
+class _$RealityLayerEntityCopyWithImpl<$Res>
     implements $RealityLayerEntityCopyWith<$Res> {
-  _$RealityLayerEntityCopyWithImpl(this._value, this._then);
+  _$RealityLayerEntityCopyWithImpl(this._self, this._then);
 
-  // ignore: unused_field
-  final $Val _value;
-  // ignore: unused_field
-  final $Res Function($Val) _then;
+  final RealityLayerEntity _self;
+  final $Res Function(RealityLayerEntity) _then;
 
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? id = null,
-    Object? name = null,
-    Object? description = null,
-    Object? icon = null,
-    Object? colorHex = null,
-    Object? postCount = null,
-  }) {
-    return _then(_value.copyWith(
-      id: null == id
-          ? _value.id
-          : id // ignore: cast_nullable_to_non_nullable
-              as String,
-      name: null == name
-          ? _value.name
-          : name // ignore: cast_nullable_to_non_nullable
-              as String,
-      description: null == description
-          ? _value.description
-          : description // ignore: cast_nullable_to_non_nullable
-              as String,
-      icon: null == icon
-          ? _value.icon
-          : icon // ignore: cast_nullable_to_non_nullable
-              as String,
-      colorHex: null == colorHex
-          ? _value.colorHex
-          : colorHex // ignore: cast_nullable_to_non_nullable
-              as String,
-      postCount: null == postCount
-          ? _value.postCount
-          : postCount // ignore: cast_nullable_to_non_nullable
-              as int,
-    ) as $Val);
-  }
+/// Create a copy of RealityLayerEntity
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? description = null,Object? icon = null,Object? colorHex = null,Object? postCount = null,}) {
+  return _then(RealityLayerEntity(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,description: null == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
+as String,icon: null == icon ? _self.icon : icon // ignore: cast_nullable_to_non_nullable
+as String,colorHex: null == colorHex ? _self.colorHex : colorHex // ignore: cast_nullable_to_non_nullable
+as String,postCount: null == postCount ? _self.postCount : postCount // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [RealityLayerEntity].
+extension RealityLayerEntityPatterns on RealityLayerEntity {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _RealityLayerEntity value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _RealityLayerEntity() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _RealityLayerEntity value)  $default,){
+final _that = this;
+switch (_that) {
+case _RealityLayerEntity():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _RealityLayerEntity value)?  $default,){
+final _that = this;
+switch (_that) {
+case _RealityLayerEntity() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String description,  String icon,  String colorHex,  int postCount)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _RealityLayerEntity() when $default != null:
+return $default(_that.id,_that.name,_that.description,_that.icon,_that.colorHex,_that.postCount);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String description,  String icon,  String colorHex,  int postCount)  $default,) {final _that = this;
+switch (_that) {
+case _RealityLayerEntity():
+return $default(_that.id,_that.name,_that.description,_that.icon,_that.colorHex,_that.postCount);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String description,  String icon,  String colorHex,  int postCount)?  $default,) {final _that = this;
+switch (_that) {
+case _RealityLayerEntity() when $default != null:
+return $default(_that.id,_that.name,_that.description,_that.icon,_that.colorHex,_that.postCount);case _:
+  return null;
+
+}
+}
+
 }
 
 /// @nodoc
-abstract class _$$RealityLayerEntityImplCopyWith<$Res>
-    implements $RealityLayerEntityCopyWith<$Res> {
-  factory _$$RealityLayerEntityImplCopyWith(_$RealityLayerEntityImpl value,
-          $Res Function(_$RealityLayerEntityImpl) then) =
-      __$$RealityLayerEntityImplCopyWithImpl<$Res>;
-  @override
-  @useResult
-  $Res call(
-      {String id,
-      String name,
-      String description,
-      String icon,
-      String colorHex,
-      int postCount});
+
+
+class _RealityLayerEntity extends RealityLayerEntity {
+  const _RealityLayerEntity({required this.id, required this.name, required this.description, required this.icon, required this.colorHex, this.postCount = 0}): super._();
+  
+
+/// ID único de la capa (slug: 'tech', 'art').
+@override final  String id;
+/// Nombre visible.
+@override final  String name;
+/// Descripción de la temática.
+@override final  String description;
+/// Nombre del icono (string para mapeo).
+@override final  String icon;
+/// Color base en Hex.
+@override final  String colorHex;
+/// Cantidad de posts activos en esta capa.
+@override@JsonKey() final  int postCount;
+
+/// Create a copy of RealityLayerEntity
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$RealityLayerEntityCopyWith<_RealityLayerEntity> get copyWith => __$RealityLayerEntityCopyWithImpl<_RealityLayerEntity>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RealityLayerEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.description, description) || other.description == description)&&(identical(other.icon, icon) || other.icon == icon)&&(identical(other.colorHex, colorHex) || other.colorHex == colorHex)&&(identical(other.postCount, postCount) || other.postCount == postCount));
 }
 
-/// @nodoc
-class __$$RealityLayerEntityImplCopyWithImpl<$Res>
-    extends _$RealityLayerEntityCopyWithImpl<$Res, _$RealityLayerEntityImpl>
-    implements _$$RealityLayerEntityImplCopyWith<$Res> {
-  __$$RealityLayerEntityImplCopyWithImpl(_$RealityLayerEntityImpl _value,
-      $Res Function(_$RealityLayerEntityImpl) _then)
-      : super(_value, _then);
 
-  @pragma('vm:prefer-inline')
-  @override
-  $Res call({
-    Object? id = null,
-    Object? name = null,
-    Object? description = null,
-    Object? icon = null,
-    Object? colorHex = null,
-    Object? postCount = null,
-  }) {
-    return _then(_$RealityLayerEntityImpl(
-      id: null == id
-          ? _value.id
-          : id // ignore: cast_nullable_to_non_nullable
-              as String,
-      name: null == name
-          ? _value.name
-          : name // ignore: cast_nullable_to_non_nullable
-              as String,
-      description: null == description
-          ? _value.description
-          : description // ignore: cast_nullable_to_non_nullable
-              as String,
-      icon: null == icon
-          ? _value.icon
-          : icon // ignore: cast_nullable_to_non_nullable
-              as String,
-      colorHex: null == colorHex
-          ? _value.colorHex
-          : colorHex // ignore: cast_nullable_to_non_nullable
-              as String,
-      postCount: null == postCount
-          ? _value.postCount
-          : postCount // ignore: cast_nullable_to_non_nullable
-              as int,
-    ));
-  }
+@override
+int get hashCode {
+    return Object.hash(runtimeType,id,name,description,icon,colorHex,postCount);
 }
 
-/// @nodoc
-
-class _$RealityLayerEntityImpl extends _RealityLayerEntity {
-  const _$RealityLayerEntityImpl(
-      {required this.id,
-      required this.name,
-      required this.description,
-      required this.icon,
-      required this.colorHex,
-      this.postCount = 0})
-      : super._();
-
-  /// ID único de la capa (slug: 'tech', 'art').
-  @override
-  final String id;
-
-  /// Nombre visible.
-  @override
-  final String name;
-
-  /// Descripción de la temática.
-  @override
-  final String description;
-
-  /// Nombre del icono (string para mapeo).
-  @override
-  final String icon;
-
-  /// Color base en Hex.
-  @override
-  final String colorHex;
-
-  /// Cantidad de posts activos en esta capa.
-  @override
-  @JsonKey()
-  final int postCount;
-
-  @override
-  String toString() {
+@override
+String toString() {
     return 'RealityLayerEntity(id: $id, name: $name, description: $description, icon: $icon, colorHex: $colorHex, postCount: $postCount)';
-  }
-
-  @override
-  bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other.runtimeType == runtimeType &&
-            other is _$RealityLayerEntityImpl &&
-            (identical(other.id, id) || other.id == id) &&
-            (identical(other.name, name) || other.name == name) &&
-            (identical(other.description, description) ||
-                other.description == description) &&
-            (identical(other.icon, icon) || other.icon == icon) &&
-            (identical(other.colorHex, colorHex) ||
-                other.colorHex == colorHex) &&
-            (identical(other.postCount, postCount) ||
-                other.postCount == postCount));
-  }
-
-  @override
-  int get hashCode => Object.hash(
-      runtimeType, id, name, description, icon, colorHex, postCount);
-
-  @JsonKey(ignore: true)
-  @override
-  @pragma('vm:prefer-inline')
-  _$$RealityLayerEntityImplCopyWith<_$RealityLayerEntityImpl> get copyWith =>
-      __$$RealityLayerEntityImplCopyWithImpl<_$RealityLayerEntityImpl>(
-          this, _$identity);
 }
 
-abstract class _RealityLayerEntity extends RealityLayerEntity {
-  const factory _RealityLayerEntity(
-      {required final String id,
-      required final String name,
-      required final String description,
-      required final String icon,
-      required final String colorHex,
-      final int postCount}) = _$RealityLayerEntityImpl;
-  const _RealityLayerEntity._() : super._();
 
-  @override
-
-  /// ID único de la capa (slug: 'tech', 'art').
-  String get id;
-  @override
-
-  /// Nombre visible.
-  String get name;
-  @override
-
-  /// Descripción de la temática.
-  String get description;
-  @override
-
-  /// Nombre del icono (string para mapeo).
-  String get icon;
-  @override
-
-  /// Color base en Hex.
-  String get colorHex;
-  @override
-
-  /// Cantidad de posts activos en esta capa.
-  int get postCount;
-  @override
-  @JsonKey(ignore: true)
-  _$$RealityLayerEntityImplCopyWith<_$RealityLayerEntityImpl> get copyWith =>
-      throw _privateConstructorUsedError;
 }
+
+/// @nodoc
+abstract mixin class _$RealityLayerEntityCopyWith<$Res> implements $RealityLayerEntityCopyWith<$Res> {
+  factory _$RealityLayerEntityCopyWith(_RealityLayerEntity value, $Res Function(_RealityLayerEntity) _then) = __$RealityLayerEntityCopyWithImpl;
+@override @useResult
+$Res call({
+ String id, String name, String description, String icon, String colorHex, int postCount
+});
+
+
+
+
+}
+/// @nodoc
+class __$RealityLayerEntityCopyWithImpl<$Res>
+    implements _$RealityLayerEntityCopyWith<$Res> {
+  __$RealityLayerEntityCopyWithImpl(this._self, this._then);
+
+  final _RealityLayerEntity _self;
+  final $Res Function(_RealityLayerEntity) _then;
+
+/// Create a copy of RealityLayerEntity
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? description = null,Object? icon = null,Object? colorHex = null,Object? postCount = null,}) {
+  return _then(_RealityLayerEntity(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,description: null == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
+as String,icon: null == icon ? _self.icon : icon // ignore: cast_nullable_to_non_nullable
+as String,colorHex: null == colorHex ? _self.colorHex : colorHex // ignore: cast_nullable_to_non_nullable
+as String,postCount: null == postCount ? _self.postCount : postCount // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+
+}
+
+// dart format on

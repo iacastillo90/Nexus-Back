@@ -43,7 +43,7 @@ class UploadProgressIndicator extends StatelessWidget {
               ),
               const SizedBox(width: AppDimensions.space12),
               Text(
-                'Uploading ${uploadProgress.length} ${uploadProgress.length == 1 ? 'file' : 'files'}...',
+                uploadProgress.length == 1 ? 'Subiendo 1 foto...' : 'Subiendo ${uploadProgress.length} fotos...',
                 style: AppTypography.bodyMedium.copyWith(
                   color: AppColors.textPrimary,
                 ),
@@ -64,7 +64,7 @@ class UploadProgressIndicator extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        'File ${index + 1}',
+                        'Foto ${index + 1}',
                         style: AppTypography.labelSmall.copyWith(
                           color: AppColors.textSecondary,
                         ),

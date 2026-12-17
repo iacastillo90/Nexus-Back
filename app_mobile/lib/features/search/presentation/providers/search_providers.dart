@@ -10,20 +10,20 @@ part 'search_providers.g.dart';
 
 /// Shared preferences provider
 @riverpod
-Future<SharedPreferences> sharedPreferences(SharedPreferencesRef ref) async {
+Future<SharedPreferences> sharedPreferences(Ref ref) async {
   return await SharedPreferences.getInstance();
 }
 
 /// Search datasource provider
 @riverpod
-Future<SearchDataSource> searchDataSource(SearchDataSourceRef ref) async {
+Future<SearchDataSource> searchDataSource(Ref ref) async {
   final prefs = await ref.watch(sharedPreferencesProvider.future);
   return SearchDataSource(ref.watch(networkDioProvider), prefs);
 }
 
 /// Search repository provider
 @riverpod
-Future<SearchRepository> searchRepository(SearchRepositoryRef ref) async {
+Future<SearchRepository> searchRepository(Ref ref) async {
   final dataSource = await ref.watch(searchDataSourceProvider.future);
   return SearchRepositoryImpl(dataSource: dataSource);
 }
