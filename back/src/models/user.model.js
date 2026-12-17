@@ -97,6 +97,16 @@ module.exports = (sequelize) => {
         field: 'is_premium',
         comment: 'Suscripción activa (la actualiza el webhook de RevenueCat)'
       },
+      premiumExpiresAt: {
+        type: DataTypes.DATE,
+        allowNull: true,
+        field: 'premium_expires_at',
+      },
+      premiumEventAt: {
+        type: DataTypes.DATE,
+        allowNull: true,
+        field: 'premium_event_at',
+      },
     },
     {
       timestamps: true,

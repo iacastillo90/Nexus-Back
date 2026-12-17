@@ -1,127 +1,117 @@
-const { config } = require('../../config');
-const Stripe = require('stripe');
-const paypal = require('@paypal/checkout-server-sdk');
+/**
+ * @fileoverview Suscripciones vía RevenueCat (App Store y Google Play).
+ *
+ * Las compras dentro de la app pasan por las tiendas; RevenueCat avisa por
+ * webhook y aquí se actualiza el acceso del usuario. La app debe llamar a
+ * `Purchases.logIn(<id del usuario en Nexus>)` para que el evento llegue con
+ * ese id en `app_user_id`.
+ * @module modules/payments/payment.service
+ */
 const logger = require('../../utils/logger');
 const { User } = require('../../models');
 
-// Config PayPal Environment
-function environment() {
-    let clientId = config.payments.paypalClientId;
-    let clientSecret = config.payments.paypalClientSecret;
-    // For production, use LiveEnvironment instead of SandboxEnvironment
-    if (config.isDevelopment) {
-        return new paypal.core.SandboxEnvironment(clientId, clientSecret);
-    } else {
-        return new paypal.core.LiveEnvironment(clientId, clientSecret);
-    }
-}
-let stripeClient = null;
-/**
- * Devuelve el cliente de Stripe, creado solo cuando se usa por primera vez
- * para que el servidor arranque aunque Stripe no esté configurado.
- */
-function getStripe() {
-    if (!config.payments.stripeSecret) {
-        const error = new Error('Stripe no está configurado (falta STRIPE_SECRET_KEY).');
-        error.statusCode = 503;
-        throw error;
-    }
-    if (!stripeClient) stripeClient = new Stripe(config.payments.stripeSecret);
-    return stripeClient;
-}
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-function client() {
-    return new paypal.core.PayPalHttpClient(environment());
+// Eventos que dan o mantienen acceso hasta `expiration_at_ms`.
+const GRANT_EVENTS = new Set([
+    'INITIAL_PURCHASE',
+    'RENEWAL',
+    'UNCANCELLATION',
+    'PRODUCT_CHANGE',
+    'NON_RENEWING_PURCHASE',
+    'SUBSCRIPTION_EXTENDED',
+    'TEMPORARY_ENTITLEMENT_GRANT',
+]);
+// CANCELLATION y BILLING_ISSUE no quitan el acceso: sigue hasta que vence.
+const KEEP_EVENTS = new Set(['CANCELLATION', 'BILLING_ISSUE', 'SUBSCRIPTION_PAUSED']);
+
+/** Plan de Echo según los entitlements activos del evento. */
+function planFromEntitlements(entitlementIds = []) {
+    const ids = entitlementIds.map((id) => String(id).toLowerCase());
+    if (ids.includes('creator')) return 'creator';
+    return 'premium';
 }
 
 class PaymentService {
-    
     /**
-     * Create a Stripe Payment Intent (for Credit Card Checkouts)
+     * Aplica un evento del webhook de RevenueCat.
+     * Ignora eventos de usuarios anónimos, de usuarios inexistentes y eventos
+     * más viejos que el último aplicado.
+     * @param {Object} body - Cuerpo del webhook ({ event }).
+     * @returns {Promise<{applied: boolean, reason?: string}>}
      */
-    async createStripePaymentIntent(userId, amount, currency = 'usd') {
-        try {
-            const paymentIntent = await getStripe().paymentIntents.create({
-                amount: amount, // e.g., 1099 for $10.99
-                currency: currency,
-                metadata: { userId: userId }
+    async handleRevenueCatWebhook(body) {
+        const event = body && body.event;
+        if (!event || !event.type) {
+            return { applied: false, reason: 'invalid_event' };
+        }
+
+        if (event.type === 'TRANSFER') {
+            const results = [];
+            for (const id of event.transferred_from || []) {
+                results.push(await this._applyAccess(id, { active: false, eventAt: event.event_timestamp_ms }));
+            }
+            for (const id of event.transferred_to || []) {
+                results.push(
+                    await this._applyAccess(id, {
+                        active: true,
+                        expiresAt: event.expiration_at_ms,
+                        plan: planFromEntitlements(event.entitlement_ids),
+                        eventAt: event.event_timestamp_ms,
+                    })
+                );
+            }
+            return { applied: results.some((r) => r.applied) };
+        }
+
+        const userId = event.app_user_id;
+        if (GRANT_EVENTS.has(event.type)) {
+            const stillValid = !event.expiration_at_ms || event.expiration_at_ms > Date.now();
+            return this._applyAccess(userId, {
+                active: stillValid,
+                expiresAt: event.expiration_at_ms,
+                plan: planFromEntitlements(event.entitlement_ids),
+                eventAt: event.event_timestamp_ms,
             });
-            return paymentIntent.client_secret;
-        } catch (error) {
-            logger.error(`Stripe Error: ${error.message}`);
-            throw error;
         }
+        if (event.type === 'EXPIRATION') {
+            return this._applyAccess(userId, { active: false, eventAt: event.event_timestamp_ms });
+        }
+        if (KEEP_EVENTS.has(event.type)) {
+            logger.info(`[RevenueCat] ${event.type} para ${userId}: el acceso sigue hasta el vencimiento.`);
+            return { applied: false, reason: 'no_change' };
+        }
+
+        logger.info(`[RevenueCat] Evento ${event.type} sin acción.`);
+        return { applied: false, reason: 'ignored_type' };
     }
 
-    /**
-     * Create a PayPal Order
-     */
-    async createPayPalOrder(userId, amount, currency = 'USD') {
-        let request = new paypal.orders.OrdersCreateRequest();
-        request.prefer("return=representation");
-        request.requestBody({
-            intent: 'CAPTURE',
-            purchase_units: [{
-                amount: {
-                    currency_code: currency,
-                    value: (amount / 100).toFixed(2) // amount in cents
-                },
-                custom_id: userId
-            }]
-        });
-
-        try {
-            let order = await client().execute(request);
-            return order.result.id;
-        } catch (error) {
-            logger.error(`PayPal Error: ${error.message}`);
-            throw error;
+    async _applyAccess(userId, { active, expiresAt, plan, eventAt }) {
+        if (!userId || !UUID_RE.test(userId)) {
+            // Ids anónimos ($RCAnonymousID:...) no corresponden a un usuario de Nexus.
+            logger.warn('[RevenueCat] Evento con app_user_id que no es de Nexus.');
+            return { applied: false, reason: 'unknown_user' };
         }
-    }
 
-    /**
-     * Capture PayPal Order
-     */
-    async capturePayPalOrder(orderId) {
-        let request = new paypal.orders.OrdersCaptureRequest(orderId);
-        request.requestBody({});
-        try {
-            let capture = await client().execute(request);
-            return capture.result;
-        } catch (error) {
-            logger.error(`PayPal Capture Error: ${error.message}`);
-            throw error;
+        const user = await User.findByPk(userId);
+        if (!user) {
+            logger.warn(`[RevenueCat] Usuario ${userId} no encontrado.`);
+            return { applied: false, reason: 'unknown_user' };
         }
-    }
 
-    /**
-     * Handle RevenueCat Webhooks (Google Play / App Store Subscriptions)
-     */
-    async handleRevenueCatWebhook(webhookData) {
-        const { event } = webhookData;
-        const appUserId = event.app_user_id; // Nexus user ID
-        const eventType = event.type; // INITIAL_PURCHASE, RENEWAL, CANCELLATION...
-
-        try {
-            const user = await User.findByPk(appUserId);
-            if (!user) {
-                logger.warn(`RevenueCat: User ${appUserId} not found`);
-                return;
-            }
-
-            if (eventType === 'INITIAL_PURCHASE' || eventType === 'RENEWAL') {
-                user.isPremium = true;
-                await user.save();
-                logger.info(`User ${appUserId} subscription updated to premium.`);
-            } else if (eventType === 'CANCELLATION' || eventType === 'EXPIRATION') {
-                user.isPremium = false;
-                await user.save();
-                logger.info(`User ${appUserId} subscription cancelled/expired.`);
-            }
-        } catch (error) {
-            logger.error(`RevenueCat Webhook Error: ${error.message}`);
-            throw error;
+        const eventDate = eventAt ? new Date(Number(eventAt)) : new Date();
+        if (user.premiumEventAt && eventDate <= user.premiumEventAt) {
+            return { applied: false, reason: 'stale_event' };
         }
+
+        user.isPremium = active;
+        user.premiumExpiresAt = active && expiresAt ? new Date(Number(expiresAt)) : active ? null : user.premiumExpiresAt;
+        user.echoPlan = active ? plan || 'premium' : 'free';
+        user.premiumEventAt = eventDate;
+        await user.save();
+
+        logger.info(`[RevenueCat] Usuario ${userId}: premium=${active}, plan=${user.echoPlan}.`);
+        return { applied: true };
     }
 }
 

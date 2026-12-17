@@ -22,9 +22,6 @@ const env = cleanEnv(process.env, {
   // Token de acceso corto; la sesión se mantiene con el token de refresco.
   JWT_EXPIRES_IN: str({ default: '15m' }),
   REFRESH_TOKEN_TTL_DAYS: num({ default: 30 }),
-  STRIPE_SECRET_KEY: str({ default: '' }),
-  PAYPAL_CLIENT_ID: str({ default: '' }),
-  PAYPAL_CLIENT_SECRET: str({ default: '' }),
   REVENUECAT_WEBHOOK_AUTH: str({ default: '' }),
   OPENAI_API_KEY: str({ default: '' }),
   ELEVENLABS_API_KEY: str({ default: '' }),
@@ -79,9 +76,6 @@ const config = {
     refreshTtlDays: env.REFRESH_TOKEN_TTL_DAYS,
   },
   payments: {
-    stripeSecret: env.STRIPE_SECRET_KEY,
-    paypalClientId: env.PAYPAL_CLIENT_ID,
-    paypalClientSecret: env.PAYPAL_CLIENT_SECRET,
     revenuecatAuth: env.REVENUECAT_WEBHOOK_AUTH,
   },
   ai: {

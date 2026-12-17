@@ -20,7 +20,7 @@ const SALT_ROUNDS = 12;
 const DUMMY_HASH = bcrypt.hashSync('nexus-dummy-password', 10);
 
 const PUBLIC_FIELDS = ['id', 'username', 'firstName', 'lastName', 'avatarUrl', 'karmaPoints', 'isPremium', 'createdAt'];
-const PRIVATE_FIELDS = [...PUBLIC_FIELDS, 'email', 'isVerified', 'emailVerifiedAt', 'echoEnabled', 'echoPlan', 'lastLoginAt'];
+const PRIVATE_FIELDS = [...PUBLIC_FIELDS, 'email', 'isVerified', 'emailVerifiedAt', 'echoEnabled', 'echoPlan', 'premiumExpiresAt', 'lastLoginAt'];
 
 /**
  * Datos de un usuario que se pueden mostrar.

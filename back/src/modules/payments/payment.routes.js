@@ -1,63 +1,63 @@
+/**
+ * @fileoverview Rutas de pagos. Las suscripciones se compran en las tiendas
+ * mediante RevenueCat; este backend solo recibe su webhook.
+ * @module modules/payments/payment.routes
+ */
+const crypto = require('crypto');
 const express = require('express');
-const router = express.Router();
 const paymentService = require('./payment.service');
 const { authenticate } = require('../../middleware/auth');
 const logger = require('../../utils/logger');
 
-// POST /api/v1/payments/stripe/intent
-router.post('/stripe/intent', authenticate, async (req, res, next) => {
-    try {
-        const { amount, currency } = req.body;
-        const clientSecret = await paymentService.createStripePaymentIntent(req.user.id, amount, currency);
-        res.json({ clientSecret });
-    } catch (error) {
-        next(error);
-    }
-});
+const router = express.Router();
 
-// POST /api/v1/payments/paypal/order
-router.post('/paypal/order', authenticate, async (req, res, next) => {
-    try {
-        const { amount, currency } = req.body;
-        const orderId = await paymentService.createPayPalOrder(req.user.id, amount, currency);
-        res.json({ orderId });
-    } catch (error) {
-        next(error);
-    }
-});
+function isAuthorizedWebhook(req) {
+    const { config } = require('../../config');
+    const expected = config.payments.revenuecatAuth;
+    if (!expected) return null;
+    const received = Buffer.from(req.headers.authorization || '');
+    const wanted = Buffer.from(`Bearer ${expected}`);
+    return received.length === wanted.length && crypto.timingSafeEqual(received, wanted);
+}
 
-// POST /api/v1/payments/paypal/capture
-router.post('/paypal/capture', authenticate, async (req, res, next) => {
-    try {
-        const { orderId } = req.body;
-        const capture = await paymentService.capturePayPalOrder(orderId);
-        res.json({ success: true, capture });
-    } catch (error) {
-        next(error);
-    }
-});
-
-// POST /api/v1/payments/revenuecat/webhook
-// Note: No 'authenticate' middleware here because it's called by RevenueCat servers
+/**
+ * POST /api/v1/payments/revenuecat/webhook
+ * Lo llama RevenueCat con "Authorization: Bearer <REVENUECAT_WEBHOOK_AUTH>".
+ */
 router.post('/revenuecat/webhook', async (req, res, next) => {
     try {
-        const { config } = require('../../config');
-        const expected = config.payments.revenuecatAuth;
-        if (!expected) {
-            // Sin secreto configurado no se acepta ningún webhook (antes "Bearer " vacío pasaba).
-            logger.warn('RevenueCat webhook received but REVENUECAT_WEBHOOK_AUTH is not set');
+        const authorized = isAuthorizedWebhook(req);
+        if (authorized === null) {
+            logger.warn('[RevenueCat] Webhook recibido sin REVENUECAT_WEBHOOK_AUTH configurado.');
             return res.status(503).json({ error: 'Webhook not configured' });
         }
-        const crypto = require('crypto');
-        const received = Buffer.from(req.headers.authorization || '');
-        const wanted = Buffer.from(`Bearer ${expected}`);
-        if (received.length !== wanted.length || !crypto.timingSafeEqual(received, wanted)) {
-            logger.warn('Unauthorized RevenueCat webhook attempt');
+        if (!authorized) {
+            logger.warn('[RevenueCat] Webhook con autorización inválida.');
             return res.status(401).json({ error: 'Unauthorized' });
         }
 
-        await paymentService.handleRevenueCatWebhook(req.body);
-        res.status(200).send('OK');
+        const result = await paymentService.handleRevenueCatWebhook(req.body);
+        // 200 también para eventos ignorados, así RevenueCat no los reintenta.
+        res.status(200).json({ received: true, applied: result.applied });
+    } catch (error) {
+        next(error);
+    }
+});
+
+/**
+ * GET /api/v1/payments/status
+ * Estado de la suscripción del usuario con sesión.
+ */
+router.get('/status', authenticate, async (req, res, next) => {
+    try {
+        const { User } = require('../../models');
+        const user = await User.findByPk(req.user.id);
+        if (!user) return res.status(404).json({ error: 'Usuario no encontrado.' });
+        res.status(200).json({
+            isPremium: user.isPremium,
+            plan: user.echoPlan,
+            expiresAt: user.premiumExpiresAt,
+        });
     } catch (error) {
         next(error);
     }
