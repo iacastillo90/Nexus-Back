@@ -1,6 +1,6 @@
 const request = require('supertest');
-const app = require('../../server'); // Adjust path to your express app
-const contentDNAService = require('../../src/services/contentDNA.service');
+const app = require('../../src/app');
+const contentDNAService = require('../../src/modules/verification/contentDNA.service');
 const { User, Post } = require('../../src/models');
 
 describe('Content Verification Integration', () => {

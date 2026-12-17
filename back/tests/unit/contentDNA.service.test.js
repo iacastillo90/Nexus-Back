@@ -1,4 +1,4 @@
-const contentDNAService = require('../../src/services/contentDNA.service');
+const contentDNAService = require('../../src/modules/verification/contentDNA.service');
 const { ContentSignature } = require('../../src/models');
 const dnaUtils = require('../../src/utils/crypto/dna.utils');
 

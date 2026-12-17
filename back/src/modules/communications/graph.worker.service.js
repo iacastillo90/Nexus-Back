@@ -18,7 +18,7 @@ function runGraphCalculation(graphData, timeout = config.workers.graph.timeout) 
     // Envolver TODO en una promesa para capturar errores síncronos del Worker
     return new Promise((resolve, reject) => {
         try {
-            const workerPath = path.join(__dirname, '../workers/graph.worker.js');
+            const workerPath = path.join(__dirname, '../../workers/graph.worker.js');
 
             // Esta línea puede fallar síncronamente
             const worker = new Worker(workerPath, {

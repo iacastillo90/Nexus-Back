@@ -37,7 +37,7 @@ async function streamPostAudio(req, res, next) {
         res.setHeader('Content-Type', 'audio/mpeg');
         res.setHeader('Content-Length', stat.size);
         res.setHeader('Accept-Ranges', 'bytes');
-        res.setHeader('Cache-Control', 'public, max-age=604800'); // 7 días
+        res.setHeader('Cache-Control', 'private, max-age=604800'); // 7 días, solo en el dispositivo
 
         // Stream del archivo
         const readStream = fs.createReadStream(audioPath);
@@ -74,7 +74,7 @@ async function deletePostAudio(req, res, next) {
         const userId = req.user.id;
 
         // Verificar que el usuario es el autor del post o admin
-        const post = await require('../repositories/post.repository').findById(postId);
+        const post = await require('../../repositories/post.repository').findById(postId);
 
         if (!post) {
             return res.status(404).json({ error: 'Post not found' });

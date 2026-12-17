@@ -1,14 +1,14 @@
-const GraphService = require('../../src/services/graph.service');
-const { buildGraphFromDB } = require('../../src/services/graph.builder');
-const { runGraphCalculation } = require('../../src/services/graph.worker.service');
+const GraphService = require('../../src/modules/communications/graph.service');
+const { buildGraphFromDB } = require('../../src/modules/communications/graph.builder');
+const { runGraphCalculation } = require('../../src/modules/communications/graph.worker.service');
 const { getRedisClient } = require('../../src/config/redis');
 const { User } = require('../../src/models');
 const logger = require('../../src/utils/logger');
 const { pageRank } = require('../../src/utils/graph/pageRank');
 
 // Mock Dependencies
-jest.mock('../../src/services/graph.builder');
-jest.mock('../../src/services/graph.worker.service');
+jest.mock('../../src/modules/communications/graph.builder');
+jest.mock('../../src/modules/communications/graph.worker.service');
 jest.mock('../../src/config/redis');
 jest.mock('../../src/models');
 jest.mock('../../src/utils/logger');

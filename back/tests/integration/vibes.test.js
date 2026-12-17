@@ -3,7 +3,7 @@ const app = require('../../src/app');
 const { User, Post } = require('../../src/models');
 const jwt = require('jsonwebtoken');
 const AIFactory = require('../../src/services/ai/ai.factory');
-const vibesService = require('../../src/services/vibes.service');
+const vibesService = require('../../src/modules/communications/vibes.service');
 
 // Mock AIFactory
 jest.mock('../../src/services/ai/ai.factory');

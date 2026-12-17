@@ -1,6 +1,6 @@
 const authenticateSocket = require('./auth.middleware');
 const logger = require('../utils/logger');
-const presenceService = require('../services/presence.service');
+const presenceService = require('../modules/communications/presence.service');
 
 /**
  * Configura los event handlers de Socket.IO.
@@ -36,7 +36,7 @@ function setupSocketHandlers(io) {
         // Marcar notificación como leída
         socket.on('mark:notification:read', async (notificationId) => {
             try {
-                const notificationService = require('../services/notification.service');
+                const notificationService = require('../modules/notifications/notification.service');
                 await notificationService.markAsRead(notificationId, socket.userId);
                 socket.emit('notification:marked', { notificationId });
             } catch (error) {

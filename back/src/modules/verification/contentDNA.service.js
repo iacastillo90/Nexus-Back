@@ -2,6 +2,7 @@ const dnaUtils = require('../../utils/crypto/dna.utils');
 const { ContentSignature } = require('../../models');
 const { getRedisClient } = require('../../config/redis');
 const logger = require('../../utils/logger');
+const { env } = require('../../config');
 
 /**
  * Content DNA Service - Cryptographic Authenticity.
@@ -47,7 +48,7 @@ async function generateContentDNA(content) {
             mediaHash,
             contentType,
             parentId,
-            secret: process.env.CONTENT_DNA_SECRET
+            secret: env.CONTENT_DNA_SECRET
         });
 
         const dnaHash = dnaUtils.calculateDNAHash(payload);
@@ -61,7 +62,7 @@ async function generateContentDNA(content) {
             contentType: contentType || 'post', // Campo obligatorio
             parentId,
             timestamp,
-            payload: payload.replace(process.env.CONTENT_DNA_SECRET, '[REDACTED]')
+            payload: payload.split(env.CONTENT_DNA_SECRET).join('[REDACTED]')
         });
 
         // 3. Guardar en Redis

@@ -42,8 +42,16 @@ router.post('/paypal/capture', authenticate, async (req, res, next) => {
 router.post('/revenuecat/webhook', async (req, res, next) => {
     try {
         const { config } = require('../../config');
-        const authHeader = req.headers.authorization;
-        if (authHeader !== `Bearer ${config.payments.revenuecatAuth}`) {
+        const expected = config.payments.revenuecatAuth;
+        if (!expected) {
+            // Sin secreto configurado no se acepta ningún webhook (antes "Bearer " vacío pasaba).
+            logger.warn('RevenueCat webhook received but REVENUECAT_WEBHOOK_AUTH is not set');
+            return res.status(503).json({ error: 'Webhook not configured' });
+        }
+        const crypto = require('crypto');
+        const received = Buffer.from(req.headers.authorization || '');
+        const wanted = Buffer.from(`Bearer ${expected}`);
+        if (received.length !== wanted.length || !crypto.timingSafeEqual(received, wanted)) {
             logger.warn('Unauthorized RevenueCat webhook attempt');
             return res.status(401).json({ error: 'Unauthorized' });
         }

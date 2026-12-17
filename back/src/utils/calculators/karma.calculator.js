@@ -1,5 +1,5 @@
 const { User, Follow, Post, sequelize } = require('../../models');
-const graphService = require('../../services/graph.service');
+const graphService = require('../../modules/communications/graph.service');
 const logger = require('../logger');
 
 /**

@@ -1,7 +1,6 @@
 const request = require('supertest');
 const jwt = require('jsonwebtoken');
 const app = require('../../src/app');
-const { sequelize } = require('../../src/models');
 
 // Mock Redis
 jest.mock('../../src/config/redis', () => {
@@ -49,37 +48,29 @@ describe('Audio Integration', () => {
     let userId;
     let postId;
 
-    beforeAll(async () => {
-        await sequelize.sync({ alter: true });
-        const { User, Role, Post, Comment, Like, Follow } = require('../../src/models');
+    let user;
+    let post;
 
-        // Clean up
-        await Like.destroy({ where: {}, truncate: false, force: true });
-        await Comment.destroy({ where: {}, truncate: false, force: true });
-        await Post.destroy({ where: {}, truncate: false, force: true });
-        await Follow.destroy({ where: {}, truncate: false, force: true });
-        await User.destroy({ where: {}, truncate: false, force: true });
-        await Role.destroy({ where: {}, truncate: false, force: true });
+    beforeAll(async () => {
+        const { User, Role, Post } = require('../../src/models');
 
         const [role] = await Role.findOrCreate({
             where: { name: 'user' },
             defaults: { description: 'Standard user' }
         });
 
-        const [user] = await User.findOrCreate({
-            where: { username: 'audiouser' },
-            defaults: {
-                email: 'audio@example.com',
-                passwordHash: 'hashedpassword',
-                roleId: role.id
-            }
+        const uniqueId = Date.now();
+        user = await User.create({
+            username: `audiouser_${uniqueId}`,
+            email: `audio_${uniqueId}@example.com`,
+            passwordHash: 'hashedpassword',
+            roleId: role.id
         });
         userId = user.id;
 
-        token = jwt.sign({ id: userId, username: 'audiouser' }, process.env.JWT_SECRET || 'default_secret_do_not_use_in_prod');
+        token = jwt.sign({ id: userId, username: user.username }, process.env.JWT_SECRET);
 
-        // Create a test post
-        const post = await Post.create({
+        post = await Post.create({
             userId,
             content: 'This is a test post for audio generation.'
         });
@@ -87,7 +78,16 @@ describe('Audio Integration', () => {
     }, 30000);
 
     afterAll(async () => {
-        await sequelize.close();
+        const audioService = require('../../src/modules/communications/audio.service');
+        await audioService.deletePostAudio(postId).catch(() => {});
+        if (post) await post.destroy({ force: true });
+        if (user) await user.destroy({ force: true });
+    });
+
+    it('should require a session to generate audio', async () => {
+        await request(app)
+            .get(`/api/v1/audio/post/${postId}`)
+            .expect(401);
     });
 
     it('should get available voices', async () => {
@@ -103,15 +103,17 @@ describe('Audio Integration', () => {
     it('should generate and stream audio for a post', async () => {
         const res = await request(app)
             .get(`/api/v1/audio/post/${postId}`)
+            .set('Authorization', `Bearer ${token}`)
             .expect(200);
 
         expect(res.headers['content-type']).toBe('audio/mpeg');
-        expect(res.headers['cache-control']).toContain('public');
+        expect(res.headers['cache-control']).toContain('private');
     }, 15000);
 
     it('should reject invalid voice', async () => {
         const res = await request(app)
             .get(`/api/v1/audio/post/${postId}?voice=invalid`)
+            .set('Authorization', `Bearer ${token}`)
             .expect(400);
 
         expect(res.body.error).toBe('Invalid voice');

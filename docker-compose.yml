@@ -1,54 +1,82 @@
-version: '3.8'
+# Despliegue en un solo servidor: API, migraciones, MySQL y Redis Stack.
+# Antes de levantarlo: copia .env.example a .env y back/.env.example a back/.env.
+# Uso: docker compose up -d --build
 
 services:
-  nexus-api:
+  nexus-migrate:
     build:
       context: ./back
-      dockerfile: Dockerfile
-    container_name: nexus-api
-    ports:
-      - "3000:3000"
+    command: ["npx", "sequelize-cli", "db:migrate"]
+    env_file:
+      - ./back/.env
     environment:
-      - NODE_ENV=production
-      - DB_HOST=nexus-db
-      - REDIS_HOST=nexus-redis
+      NODE_ENV: production
+      DB_HOST: nexus-db
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME}
+      # Red interna de Docker: MySQL 8 entrega su clave pública sin TLS
+      DB_ALLOW_PUBLIC_KEY_RETRIEVAL: "true"
     depends_on:
       nexus-db:
         condition: service_healthy
-      nexus-redis:
-        condition: service_started
+    restart: "no"
+
+  nexus-api:
+    build:
+      context: ./back
     env_file:
-      - .env
+      - ./back/.env
+    environment:
+      NODE_ENV: production
+      DB_HOST: nexus-db
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME}
+      # Red interna de Docker: MySQL 8 entrega su clave pública sin TLS
+      DB_ALLOW_PUBLIC_KEY_RETRIEVAL: "true"
+      REDIS_URL: redis://nexus-redis:6379
+    # Solo en la interfaz local: el proxy inverso con TLS (Nginx) publica la API.
+    ports:
+      - "127.0.0.1:${API_PORT:-3000}:3000"
+    volumes:
+      - nexus-uploads:/usr/src/app/uploads
+    depends_on:
+      nexus-migrate:
+        condition: service_completed_successfully
+      nexus-redis:
+        condition: service_healthy
     restart: unless-stopped
 
   nexus-db:
     image: mysql:8.0
-    container_name: nexus-db
     environment:
-      MYSQL_ROOT_PASSWORD: root_password
-      MYSQL_DATABASE: nexus_db
-      MYSQL_USER: nexus_user
-      MYSQL_PASSWORD: nexus_password
-    ports:
-      - "3306:3306"
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Falta MYSQL_ROOT_PASSWORD en .env}
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD en .env}
     volumes:
       - nexus-db-data:/var/lib/mysql
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
       interval: 10s
       timeout: 5s
-      retries: 5
+      retries: 10
     restart: unless-stopped
 
+  # Redis Stack: incluye RediSearch y RedisJSON, que usa la búsqueda vectorial.
   nexus-redis:
-    image: redis:7-alpine
-    container_name: nexus-redis
-    ports:
-      - "6379:6379"
+    image: redis/redis-stack-server:7.4.0-v1
     volumes:
       - nexus-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     restart: unless-stopped
 
 volumes:
   nexus-db-data:
   nexus-redis-data:
+  nexus-uploads:

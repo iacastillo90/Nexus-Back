@@ -33,7 +33,6 @@ describe('Post Integration', () => {
     let userId;
 
     beforeAll(async () => {
-        await sequelize.sync({ alter: true });
         const { User, Role, Post, Comment, Like, Follow } = require('../../src/models');
 
         // Clean up
@@ -63,7 +62,6 @@ describe('Post Integration', () => {
     }, 30000);
 
     afterAll(async () => {
-        await sequelize.close();
     });
 
     it('should create a new post', async () => {

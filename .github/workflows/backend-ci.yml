@@ -1,0 +1,97 @@
+name: Backend CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Lint, migraciones y tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./back
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: rootpw
+          MYSQL_DATABASE: nexus_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "mysqladmin ping -h localhost -prootpw"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis/redis-stack-server:7.4.0-v1
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      NODE_ENV: test
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASSWORD: rootpw
+      DB_NAME: nexus_test
+      DB_NAME_TEST: nexus_test
+      DB_ALLOW_PUBLIC_KEY_RETRIEVAL: 'true'
+      REDIS_URL: redis://127.0.0.1:6379
+      JWT_SECRET: ci-only-secret-ci-only-secret-0123456789
+      LOG_LEVEL: warn
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20.x'
+          cache: 'npm'
+          cache-dependency-path: './back/package-lock.json'
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Migraciones
+        run: npx sequelize-cli db:migrate
+
+      - name: Revertir y volver a aplicar migraciones
+        run: npx sequelize-cli db:migrate:undo:all && npx sequelize-cli db:migrate
+
+      - name: Seeds
+        run: npx sequelize-cli db:seed:all
+
+      - name: Tests
+        run: npm test
+
+      - name: Auditoría de dependencias de producción
+        run: npm audit --omit=dev --audit-level=high
+
+  docker:
+    name: Imagen Docker
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construir imagen
+        run: docker build -t nexus-api:ci ./back
+      - name: Validar docker-compose
+        run: cp .env.example .env && sed -i 's/^MYSQL_ROOT_PASSWORD=$/MYSQL_ROOT_PASSWORD=x/; s/^DB_PASSWORD=$/DB_PASSWORD=x/' .env && touch back/.env && docker compose config -q

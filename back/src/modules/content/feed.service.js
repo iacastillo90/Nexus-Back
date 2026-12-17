@@ -1,5 +1,5 @@
 const { Post, User, Comment, Like } = require('../../models');
-const vibesService = require('./vibes.service');
+const vibesService = require('../communications/vibes.service');
 const cacheService = require('../../services/cache.service');
 const logger = require('../../utils/logger');
 const { Op } = require('sequelize');

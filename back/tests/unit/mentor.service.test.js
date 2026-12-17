@@ -1,13 +1,13 @@
 const mentorService = require('../../src/services/mentor.service');
 const AIFactory = require('../../src/services/ai/ai.factory');
-const vibesService = require('../../src/services/vibes.service');
-const karmaService = require('../../src/services/karma.service');
+const vibesService = require('../../src/modules/communications/vibes.service');
+const karmaService = require('../../src/modules/communications/karma.service');
 const { User, Post } = require('../../src/models');
 
 // Mock dependencies
 jest.mock('../../src/services/ai/ai.factory');
-jest.mock('../../src/services/vibes.service');
-jest.mock('../../src/services/karma.service');
+jest.mock('../../src/modules/communications/vibes.service');
+jest.mock('../../src/modules/communications/karma.service');
 jest.mock('../../src/models', () => ({
     User: { findByPk: jest.fn() },
     Post: { findAll: jest.fn() }

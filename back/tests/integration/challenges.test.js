@@ -87,7 +87,7 @@ describe('Social Challenges Integration', () => {
         it('should update progress when posting positive content', async () => {
             // 1. Create a post (triggers Vibes -> Challenge)
             // We need to wait a bit because it's async fire-and-forget
-            const vibesService = require('../../src/services/vibes.service');
+            const vibesService = require('../../src/modules/communications/vibes.service');
 
             // Manually trigger analysis to ensure it runs in test env
             // In real app, PostService triggers it, but here we want to await it
@@ -109,7 +109,7 @@ describe('Social Challenges Integration', () => {
 
         it('should complete challenge when requirements met', async () => {
             // 2. Create second post
-            const vibesService = require('../../src/services/vibes.service');
+            const vibesService = require('../../src/modules/communications/vibes.service');
 
             const post = await Post.create({
                 userId: user.id,

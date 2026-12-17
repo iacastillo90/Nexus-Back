@@ -12,6 +12,11 @@ jest.mock('../../src/services/ai/providers/elevenlabs.provider', () => {
     return jest.fn().mockImplementation(() => ({ name: 'ElevenLabs' }));
 });
 
+// La configuración se lee una sola vez al cargar; la simulamos con un objeto
+// mutable para poder cambiar el proveedor en cada test.
+const mockConfig = { ai: { provider: 'openai', audioProvider: 'openai' } };
+jest.mock('../../src/config', () => ({ config: mockConfig }));
+
 // Mock Logger
 jest.mock('../../src/utils/logger', () => ({
     info: jest.fn(),
@@ -25,6 +30,8 @@ describe('AIFactory', () => {
     beforeEach(() => {
         jest.clearAllMocks();
         process.env = { ...originalEnv };
+        mockConfig.ai.provider = 'openai';
+        mockConfig.ai.audioProvider = 'openai';
         // Reset singleton instance
         AIFactory.instance = null;
     });
@@ -35,19 +42,19 @@ describe('AIFactory', () => {
 
     describe('getProvider', () => {
         it('should return default provider (OpenAI) for text capability', () => {
-            process.env.AI_PROVIDER = 'openai';
+            mockConfig.ai.provider = 'openai';
             const provider = AIFactory.getProvider('text');
             expect(provider.name).toBe('OpenAI');
         });
 
         it('should return Gemini provider if configured', () => {
-            process.env.AI_PROVIDER = 'gemini';
+            mockConfig.ai.provider = 'gemini';
             const provider = AIFactory.getProvider('text');
             expect(provider.name).toBe('Gemini');
         });
 
         it('should use fallback if default provider does not support capability', () => {
-            process.env.AI_PROVIDER = 'gemini'; // Gemini doesn't support audio
+            mockConfig.ai.provider = 'gemini'; // Gemini doesn't support audio
             const provider = AIFactory.getProvider('audio');
 
             expect(logger.warn).toHaveBeenCalledWith(expect.stringContaining('fallback'));
@@ -55,8 +62,8 @@ describe('AIFactory', () => {
         });
 
         it('should respect specific overrides (AI_AUDIO_PROVIDER)', () => {
-            process.env.AI_PROVIDER = 'openai';
-            process.env.AI_AUDIO_PROVIDER = 'elevenlabs';
+            mockConfig.ai.provider = 'openai';
+            mockConfig.ai.audioProvider = 'elevenlabs';
 
             const provider = AIFactory.getProvider('audio');
             expect(provider.name).toBe('ElevenLabs');

@@ -37,7 +37,7 @@ async function createPost(req, res, next) {
 async function getPost(req, res, next) {
     try {
         const { id } = req.params;
-        const post = await require('../repositories/post.repository').findById(id);
+        const post = await require('../../repositories/post.repository').findById(id);
 
         if (!post) {
             return res.status(404).json({ error: 'Post not found' });
@@ -58,7 +58,7 @@ async function deletePost(req, res, next) {
         const userId = req.user.id;
         const isAdmin = req.user.role === 'admin';
 
-        const post = await require('../repositories/post.repository').findById(id);
+        const post = await require('../../repositories/post.repository').findById(id);
 
         if (!post) {
             return res.status(404).json({ error: 'Post not found' });

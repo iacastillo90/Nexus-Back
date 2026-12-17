@@ -1,5 +1,5 @@
 const { VoiceProfile, User } = require('../../models');
-const AIFactory = require('./ai/ai.factory');
+const AIFactory = require('../../services/ai/ai.factory');
 const { NotFoundError, ValidationError, ExternalAPIError } = require('../../utils/errors');
 const logger = require('../../utils/logger');
 const fs = require('fs');
@@ -14,7 +14,7 @@ const mkdir = util.promisify(fs.mkdir);
 
 class VoiceService {
     constructor() {
-        this.cacheDir = path.join(__dirname, '../../uploads/audio_cache');
+        this.cacheDir = require('../../config').env.AUDIO_CACHE_DIR || path.join(__dirname, '../../../uploads/audio_cache');
         this.ensureCacheDir();
     }
 
@@ -100,10 +100,13 @@ class VoiceService {
             logger.info(`[VoiceService] Generating audio...`);
             const audioBuffer = await provider.generateAudio(text, options);
 
-            // 4. Guardar Cache (Fire & Forget o Await seguro)
-            this.saveToCache(cacheKey, audioBuffer).catch(e =>
-                logger.warn(`[VoiceService] Cache write error: ${e.message}`)
-            );
+            // 4. Guardar en caché. Se espera la escritura para que una petición
+            // inmediata con el mismo texto encuentre el archivo; un fallo no rompe la respuesta.
+            try {
+                await this.saveToCache(cacheKey, audioBuffer);
+            } catch (e) {
+                logger.warn(`[VoiceService] Cache write error: ${e.message}`);
+            }
 
             return audioBuffer;
 
@@ -126,6 +129,7 @@ class VoiceService {
     }
 
     async saveToCache(key, buffer) {
+        await this.ensureCacheDir();
         const filePath = path.join(this.cacheDir, `${key}.mp3`);
         await writeFile(filePath, buffer);
     }

@@ -3,7 +3,7 @@ const app = require('../../src/app');
 const { User, VoiceProfile } = require('../../src/models');
 const jwt = require('jsonwebtoken');
 const AIFactory = require('../../src/services/ai/ai.factory');
-const voiceService = require('../../src/services/voice.service');
+const voiceService = require('../../src/modules/communications/voice.service');
 const path = require('path');
 const fs = require('fs');
 
@@ -86,7 +86,7 @@ describe('Voice Cloning Integration', () => {
             // Verify DB
             const profile = await VoiceProfile.findOne({ where: { userId: user.id } });
             expect(profile).toBeDefined();
-            expect(profile.elevenLabsVoiceId).toContain('mock_voice_');
+            expect(profile.elevenLabsVoiceId).toBe('mock_elevenlabs_voice_id');
 
             // Cleanup
             fs.unlinkSync(filePath);
@@ -108,11 +108,13 @@ describe('Voice Cloning Integration', () => {
         it('should use cache on second request', async () => {
             // First request (already done above, but let's do explicit check)
             mockProvider.generateAudio.mockClear();
+            // Texto único para no depender de archivos de caché de corridas anteriores
+            const text = `Cache test ${Date.now()}`;
 
             await request(app)
                 .post('/api/v1/voice/speak')
                 .set('Authorization', `Bearer ${authToken}`)
-                .send({ text: 'Cache test' });
+                .send({ text });
 
             expect(mockProvider.generateAudio).toHaveBeenCalledTimes(1);
 
@@ -120,7 +122,7 @@ describe('Voice Cloning Integration', () => {
             await request(app)
                 .post('/api/v1/voice/speak')
                 .set('Authorization', `Bearer ${authToken}`)
-                .send({ text: 'Cache test' });
+                .send({ text });
 
             expect(mockProvider.generateAudio).toHaveBeenCalledTimes(1); // Call count should NOT increase
         });

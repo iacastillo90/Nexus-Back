@@ -49,12 +49,12 @@ module.exports = (sequelize, DataTypes) => {
       profilePictureUrl: {
         type: DataTypes.STRING(255),
         allowNull: true,
-        field: 'profile_picture_url',
+        field: 'avatar_url',
       },
       coverPhotoUrl: {
         type: DataTypes.STRING(255),
         allowNull: true,
-        field: 'cover_photo_url',
+        field: 'cover_url',
       },
     },
     {

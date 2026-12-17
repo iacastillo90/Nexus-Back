@@ -1,5 +1,5 @@
 const { config } = require('../../config');
-const stripe = require('stripe')(config.payments.stripeSecret);
+const Stripe = require('stripe');
 const paypal = require('@paypal/checkout-server-sdk');
 const logger = require('../../utils/logger');
 const { User } = require('../../models');
@@ -15,6 +15,21 @@ function environment() {
         return new paypal.core.LiveEnvironment(clientId, clientSecret);
     }
 }
+let stripeClient = null;
+/**
+ * Devuelve el cliente de Stripe, creado solo cuando se usa por primera vez
+ * para que el servidor arranque aunque Stripe no esté configurado.
+ */
+function getStripe() {
+    if (!config.payments.stripeSecret) {
+        const error = new Error('Stripe no está configurado (falta STRIPE_SECRET_KEY).');
+        error.statusCode = 503;
+        throw error;
+    }
+    if (!stripeClient) stripeClient = new Stripe(config.payments.stripeSecret);
+    return stripeClient;
+}
+
 function client() {
     return new paypal.core.PayPalHttpClient(environment());
 }
@@ -26,7 +41,7 @@ class PaymentService {
      */
     async createStripePaymentIntent(userId, amount, currency = 'usd') {
         try {
-            const paymentIntent = await stripe.paymentIntents.create({
+            const paymentIntent = await getStripe().paymentIntents.create({
                 amount: amount, // e.g., 1099 for $10.99
                 currency: currency,
                 metadata: { userId: userId }

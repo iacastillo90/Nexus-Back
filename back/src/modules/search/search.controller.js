@@ -1,5 +1,5 @@
 const searchService = require('./search.service');
-const postRepository = require('../repositories/post.repository');
+const postRepository = require('../../repositories/post.repository');
 const logger = require('../../utils/logger');
 
 /**

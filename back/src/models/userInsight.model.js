@@ -55,14 +55,8 @@ module.exports = (sequelize) => {
     }, {
         tableName: 'user_insights',
         timestamps: true,
-        indexes: [
-            {
-                fields: ['userId', 'type']
-            },
-            {
-                fields: ['createdAt']
-            }
-        ]
+        underscored: true
+        // Índices definidos en la migración 20261217000000-align-schema-with-models.
     });
 
     UserInsight.associate = (models) => {

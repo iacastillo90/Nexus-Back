@@ -1,7 +1,7 @@
-const postRepository = require('../repositories/post.repository');
-const cacheService = require('./cache.service');
-const searchService = require('./search.service');
-const contentDNAService = require('./contentDNA.service');
+const postRepository = require('../../repositories/post.repository');
+const cacheService = require('../../services/cache.service');
+const searchService = require('../search/search.service');
+const contentDNAService = require('../verification/contentDNA.service');
 const logger = require('../../utils/logger');
 const { ValidationError } = require('../../utils/errors');
 
@@ -110,7 +110,7 @@ async function createPost(authorId, content, mediaUrl = null, location = null, a
         }
 
         // 6. Trigger Sentiment Analysis (Fire & Forget)
-        const vibesService = require('./vibes.service');
+        const vibesService = require('../communications/vibes.service');
         vibesService.analyzePostSentiment(post.id).catch(err =>
             logger.error(`[PostService] Error triggering sentiment analysis: ${err.message}`)
         );

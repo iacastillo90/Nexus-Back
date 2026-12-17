@@ -1,5 +1,5 @@
 const { Pinecone } = require('@pinecone-database/pinecone');
-const { env } = require('../../config/env.config');
+const { env } = require('../../config');
 const logger = require('../../utils/logger');
 
 class VectorService {

@@ -12,16 +12,13 @@ module.exports = {
       name: 'idx_posts_user_id_created_at'
     });
 
-    // Spatial Index for geolocation (Reality Layers)
-    await queryInterface.addIndex('posts', ['geolocation'], {
-      name: 'idx_posts_geolocation',
-      type: 'SPATIAL'
-    });
+    // Nota: MySQL solo permite índices SPATIAL sobre columnas NOT NULL, y
+    // `posts.geolocation` admite nulos (posts sin ubicación). El índice
+    // espacial queda para cuando las ubicaciones vivan en su propia tabla.
   },
 
   down: async (queryInterface, Sequelize) => {
     await queryInterface.removeIndex('posts', 'idx_posts_created_at_id');
     await queryInterface.removeIndex('posts', 'idx_posts_user_id_created_at');
-    await queryInterface.removeIndex('posts', 'idx_posts_geolocation');
   }
 };

@@ -1,12 +1,61 @@
+const request = require('supertest');
+const jwt = require('jsonwebtoken');
 const logger = require('../../src/utils/logger');
 
-// ... imports
+const mockProvider = {
+    generateText: jest.fn(),
+    generateEmbedding: jest.fn().mockResolvedValue([0.1, 0.2, 0.3])
+};
+
+jest.mock('../../src/services/ai/ai.factory', () => ({
+    getProvider: jest.fn(() => mockProvider)
+}));
+
+jest.mock('../../src/services/ai/vector.service', () => ({
+    searchByUser: jest.fn().mockResolvedValue([])
+}));
+
+jest.mock('../../src/services/quota.service', () => ({
+    checkQuota: jest.fn().mockResolvedValue(true)
+}));
+
+const app = require('../../src/app');
+const { User } = require('../../src/models');
 
 describe('Echo Features Integration', () => {
-    // ... setup
+    let user;
+    let authToken;
+
+    beforeAll(async () => {
+        const uniqueId = Date.now();
+        user = await User.create({
+            username: `echo_${uniqueId}`,
+            email: `echo_${uniqueId}@example.com`,
+            passwordHash: 'hashedpassword',
+            isActive: true,
+            isVerified: true
+        });
+        authToken = jwt.sign(
+            { id: user.id, username: user.username, role: user.role },
+            process.env.JWT_SECRET,
+            { expiresIn: '1h' }
+        );
+    });
+
+    afterAll(async () => {
+        if (user) await User.destroy({ where: { id: user.id } });
+    });
+
+    beforeEach(() => {
+        mockProvider.generateText.mockReset();
+    });
 
     describe('POST /api/v1/echo/predict', () => {
         it('should predict post reactions successfully', async () => {
+            mockProvider.generateText.mockResolvedValueOnce(
+                JSON.stringify({ estimatedLikes: 12, estimatedComments: 3, sentiment: 'positive', advice: 'Post it' })
+            );
+
             const res = await request(app)
                 .post('/api/v1/echo/predict')
                 .set('Authorization', `Bearer ${authToken}`)
@@ -23,7 +72,6 @@ describe('Echo Features Integration', () => {
             expect(res.body.data.sentiment).toBe('positive');
         });
 
-        // ...
     });
 
     describe('POST /api/v1/echo/auto-reply', () => {

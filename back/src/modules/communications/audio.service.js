@@ -2,7 +2,7 @@ const fs = require('fs').promises;
 const path = require('path');
 const crypto = require('crypto');
 const ttsService = require('./tts.service');
-const postRepository = require('../repositories/post.repository');
+const postRepository = require('../../repositories/post.repository');
 const logger = require('../../utils/logger');
 const { NotFoundError } = require('../../utils/errors');
 

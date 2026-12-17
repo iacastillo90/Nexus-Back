@@ -8,13 +8,13 @@ const { authenticate } = require('../../middleware/auth');
  * @module routes/audioRoutes
  */
 
-// Rutas públicas (no requieren autenticación para escuchar)
 /**
  * @route GET /api/v1/audio/post/:postId
  * @desc Obtiene el audio de un post (streaming).
- * @access Public
+ * @access Private. Generar audio tiene costo en el proveedor de TTS,
+ * así que no se expone sin sesión.
  */
-router.get('/post/:postId', audioController.streamPostAudio);
+router.get('/post/:postId', authenticate, audioController.streamPostAudio);
 
 /**
  * @route GET /api/v1/audio/voices

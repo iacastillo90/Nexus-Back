@@ -90,6 +90,13 @@ module.exports = (sequelize) => {
         field: 'karma_points',
         comment: 'Total karma points earned from challenges and engagement'
       },
+      isPremium: {
+        type: DataTypes.BOOLEAN,
+        allowNull: false,
+        defaultValue: false,
+        field: 'is_premium',
+        comment: 'Suscripción activa (la actualiza el webhook de RevenueCat)'
+      },
     },
     {
       timestamps: true,

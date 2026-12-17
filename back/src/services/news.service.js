@@ -1,5 +1,5 @@
 const AIFactory = require('./ai/ai.factory');
-const postService = require('./post.service');
+const postService = require('../modules/content/post.service');
 const { User, Post, Sequelize } = require('../models');
 const logger = require('../utils/logger');
 const { Op } = require('sequelize');

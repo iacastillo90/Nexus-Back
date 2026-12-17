@@ -2,7 +2,7 @@ const jwt = require('jsonwebtoken');
 const bcrypt = require('bcrypt');
 const mailerService = require('./mailer.service');
 const { User } = require('../../models');
-const { env } = require('../../config/env.config');
+const { env } = require('../../config');
 const logger = require('../../utils/logger');
 
 class AuthController {

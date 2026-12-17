@@ -13,7 +13,7 @@ let client = null;
 async function getRedisClient() {
   if (!client) {
     client = redis.createClient({
-      url: process.env.REDIS_URL || 'redis://localhost:6379',
+      url: require('./index').env.REDIS_URL,
       socket: {
         reconnectStrategy: (retries) => {
           if (retries > 10) {
@@ -25,7 +25,7 @@ async function getRedisClient() {
       }
     });
 
-    client.on('error', (err) => logger.error('[Redis] Error:', err));
+    client.on('error', (err) => logger.error(`[Redis] Error: ${err.message}`));
     client.on('connect', () => logger.info('[Redis] Connected successfully'));
 
     await client.connect();
@@ -44,7 +44,7 @@ async function initVectorIndex() {
     await client.ft.info(indexName);
     logger.info('[Redis] Vector index already exists');
   } catch (error) {
-    if (error.message === 'Unknown Index name') {
+    if (/unknown index|no such index/i.test(error.message)) {
       logger.info('[Redis] Creating vector index...');
       try {
         await client.ft.create(
@@ -82,5 +82,20 @@ async function initVectorIndex() {
   }
 }
 
-module.exports = { getRedisClient, initVectorIndex };
+/**
+ * Cierra la conexión con Redis si existe (apagado ordenado y tests).
+ */
+async function closeRedisClient() {
+  if (client) {
+    const current = client;
+    client = null;
+    try {
+      await current.quit();
+    } catch (error) {
+      logger.warn(`[Redis] Error al cerrar: ${error.message}`);
+    }
+  }
+}
+
+module.exports = { getRedisClient, initVectorIndex, closeRedisClient };
 

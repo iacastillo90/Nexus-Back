@@ -34,7 +34,6 @@ describe('Search Integration', () => {
     let mockRedis;
 
     beforeAll(async () => {
-        await sequelize.sync({ alter: true });
         const { User, Role, Post, Comment, Like, Follow } = require('../../src/models');
 
         // Clean up data (hard delete to avoid unique constraint issues with soft-deleted rows)
@@ -66,7 +65,6 @@ describe('Search Integration', () => {
     }, 30000);
 
     afterAll(async () => {
-        await sequelize.close();
     });
 
     beforeEach(() => {

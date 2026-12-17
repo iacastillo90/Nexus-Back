@@ -1,6 +1,6 @@
 const AIFactory = require('./ai/ai.factory');
-const vibesService = require('./vibes.service');
-const karmaService = require('./karma.service');
+const vibesService = require('../modules/communications/vibes.service');
+const karmaService = require('../modules/communications/karma.service');
 const { User, Post } = require('../models');
 const logger = require('../utils/logger');
 
