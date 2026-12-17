@@ -1,60 +1,34 @@
 const postService = require('./post.service');
 const feedService = require('./feed.service');
-const logger = require('../../utils/logger');
+const { presentPosts } = require('../social/presenter');
+const { readPage } = require('../../utils/pagination');
 
-/**
- * @fileoverview Controlador para el Feed de noticias.
- * @module controllers/feedController
- */
-
-/**
- * Obtiene el feed de posts paginado.
- * @param {import('express').Request} req - Objeto de solicitud Express.
- * @param {import('express').Response} res - Objeto de respuesta Express.
- * @param {import('express').NextFunction} next - Función next de Express.
- */
+/** GET /posts/feed y /feed — recientes, con offset/limit o page/limit. */
 async function getFeed(req, res, next) {
     try {
-        const page = parseInt(req.query.page) || 1;
-        const limit = parseInt(req.query.limit) || 20;
-
-        const posts = await postService.getFeed(page, limit);
-
-        res.json({
-            data: posts,
-            meta: {
-                page,
-                limit
-            }
-        });
+        const { limit, offset } = readPage(req.query);
+        const posts = await postService.getFeed(limit, offset);
+        res.json({ success: true, data: await presentPosts(posts, req.user.id), meta: { limit, offset } });
     } catch (error) {
         next(error);
     }
 }
 
+/** GET /feed/neuro — ordenado por afinidad de tono. */
 async function getNeuroFeed(req, res, next) {
     try {
-        const page = parseInt(req.query.page) || 1;
-        const limit = parseInt(req.query.limit) || 20;
-        const userId = req.user.id;
-
-        const posts = await feedService.getNeuroFeed(userId, page, limit);
-
+        const { limit, offset } = readPage(req.query);
+        const page = Math.floor(offset / limit) + 1;
+        const posts = await feedService.getNeuroFeed(req.user.id, page, limit);
+        const presented = await presentPosts(posts, req.user.id);
         res.json({
             success: true,
-            data: posts,
-            meta: {
-                page,
-                limit
-            }
+            data: presented.map((p, i) => ({ ...p, neuroScore: posts[i].neuroScore })),
+            meta: { limit, offset },
         });
     } catch (error) {
         next(error);
     }
 }
 
-module.exports = {
-    getFeed,
-    getNeuroFeed
-};
-
+module.exports = { getFeed, getNeuroFeed };

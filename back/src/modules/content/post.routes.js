@@ -1,37 +1,38 @@
 const express = require('express');
 const postController = require('./post.controller');
+const feedController = require('./feed.controller');
+const social = require('../social/social.controller');
 const { authenticate } = require('../../middleware/auth');
 const validate = require('../../middleware/validator');
-const { createPostSchema, nearbySchema, postIdSchema } = require('../../middleware/validators/post.validator');
+const { pageQuery } = require('../../utils/pagination');
+const v = require('../../middleware/validators/post.validator');
 
 /**
- * @fileoverview Rutas para la gestión de posts.
- * @module routes/postRoutes
+ * @fileoverview Rutas de publicaciones (/api/v1/posts).
+ * Las rutas fijas van antes de /:id para que no se lean como un id.
  */
-
 const router = express.Router();
+router.use(authenticate);
 
-/**
- * @route POST /api/v1/posts
- * @desc Crea un nuevo post.
- * @access Private
- */
-// POST /api/v1/posts - Crear un nuevo post
-router.post('/', authenticate, validate(createPostSchema), postController.createPost);
+router.post('/', validate(v.createPostSchema), postController.createPost);
+router.post('/geo', validate(v.createGeoPostSchema), postController.createGeoPost);
+router.get('/feed', validate(pageQuery), feedController.getFeed);
+router.get('/nearby', validate(v.nearbySchema), postController.getPostsNearby);
+router.get('/bookmarks', validate(pageQuery), social.listBookmarks);
 
-// GET /api/v1/posts/feed - Alias para el feed (compatibilidad con app móvil)
-// IMPORTANTE: Esta ruta debe ir ANTES de /:id para evitar que 'feed' sea interpretado como un ID
-const feedController = require('./feed.controller');
-router.get('/feed', authenticate, feedController.getFeed);
+// Me gusta en comentarios (la app usa esta ruta y /comments/:id/like)
+router.post('/comments/:commentId/like', validate(v.commentIdSchema), social.likeComment);
+router.delete('/comments/:commentId/like', validate(v.commentIdSchema), social.unlikeComment);
 
-// GET /api/v1/posts/nearby - Buscar posts cercanos
-router.get('/nearby', authenticate, validate(nearbySchema), postController.getPostsNearby);
+router.get('/:id', validate(v.postIdSchema), postController.getPost);
+router.delete('/:id', validate(v.postIdSchema), postController.deletePost);
 
-// GET /api/v1/posts/:id - Obtener un post
-router.get('/:id', authenticate, validate(postIdSchema), postController.getPost);
+router.post('/:id/like', validate(v.postIdSchema), social.likePost);
+router.delete('/:id/like', validate(v.postIdSchema), social.unlikePost);
+router.post('/:id/bookmark', validate(v.postIdSchema), social.bookmarkPost);
+router.delete('/:id/bookmark', validate(v.postIdSchema), social.unbookmarkPost);
 
-// DELETE /api/v1/posts/:id - Eliminar un post
-router.delete('/:id', authenticate, validate(postIdSchema), postController.deletePost);
+router.get('/:id/comments', validate(v.postIdSchema), validate(pageQuery), social.listComments);
+router.post('/:id/comments', validate(v.commentSchema), social.addComment);
 
 module.exports = router;
-

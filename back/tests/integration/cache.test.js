@@ -67,50 +67,41 @@ describe('Cache Integration', () => {
         jest.clearAllMocks();
     });
 
-    it('should cache GET /api/v1/feed response', async () => {
-        // Mock Redis GET to return null (Cache Miss)
+    it('caches public verification lookups', async () => {
+        const hash = 'a'.repeat(64);
         mockRedis.get.mockResolvedValueOnce(null);
-        // Mock Redis SET
         mockRedis.setEx.mockResolvedValue(true);
 
-        // 1. First request (Cache Miss)
-        const res1 = await request(app)
-            .get('/api/v1/feed')
-            .set('Authorization', `Bearer ${token}`)
-            .expect(200);
+        await request(app).get(`/api/v1/verify/${hash}`).expect(404);
+        expect(mockRedis.get).toHaveBeenCalledWith(`verify:${hash}`);
 
-        expect(res1.body.data).toBeInstanceOf(Array);
-        expect(mockRedis.get).toHaveBeenCalledWith(expect.stringContaining(`feed:${userId}`));
-        expect(mockRedis.setEx).toHaveBeenCalled(); // Should cache the result
-
-        // Mock Redis GET to return cached data (Cache Hit)
-        const cachedData = { data: [], meta: { page: 1, limit: 20 } };
-        mockRedis.get.mockResolvedValueOnce(JSON.stringify(cachedData));
-
-        // 2. Second request (Cache Hit)
-        const res2 = await request(app)
-            .get('/api/v1/feed')
-            .set('Authorization', `Bearer ${token}`)
-            .expect(200);
-
-        expect(res2.body).toEqual(cachedData);
+        const cached = { success: true, isValid: true, metadata: { authorId: userId } };
+        mockRedis.get.mockResolvedValueOnce(JSON.stringify(cached));
+        const res = await request(app).get(`/api/v1/verify/${hash}`).expect(200);
+        expect(res.body).toEqual(cached);
     });
 
-    it('should invalidate cache when creating a post', async () => {
-        // Mock Redis DEL
-        mockRedis.del.mockResolvedValue(1);
+    it('does not cache the feed, because likes and counts are per user', async () => {
+        const res = await request(app)
+            .get('/api/v1/feed')
+            .set('Authorization', `Bearer ${token}`)
+            .expect(200);
 
-        // Create Post
+        expect(res.body.data).toBeInstanceOf(Array);
+        expect(mockRedis.get).not.toHaveBeenCalledWith(expect.stringContaining('feed:'));
+    });
+
+    it('invalidates trending posts when creating a post', async () => {
+        mockRedis.del.mockResolvedValue(1);
+        mockRedis.keys.mockResolvedValue([]);
+
         await request(app)
             .post('/api/v1/posts')
             .set('Authorization', `Bearer ${token}`)
             .send({ content: 'New Post' })
             .expect(201);
 
-        // Check cache invalidation calls
-        expect(mockRedis.del).toHaveBeenCalled();
-        // Specifically check for feed invalidation
-        expect(mockRedis.del).toHaveBeenCalledWith(`feed:${userId}:page:1`);
+        const calls = [...mockRedis.del.mock.calls, ...mockRedis.keys.mock.calls].flat();
+        expect(calls.some((c) => String(c).includes('posts:trending'))).toBe(true);
     });
 });
-

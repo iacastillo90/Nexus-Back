@@ -35,6 +35,9 @@ module.exports = (sequelize, DataTypes) => {
         field: 'conversation_id',
         references: { model: 'conversations', key: 'id' },
       },
+      // Milisegundos para que el orden de los mensajes sea estable.
+      createdAt: { type: DataTypes.DATE(3), field: 'created_at' },
+      updatedAt: { type: DataTypes.DATE, field: 'updated_at' },
     },
     {
       tableName: 'messages',

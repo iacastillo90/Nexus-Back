@@ -13,17 +13,32 @@ module.exports = (sequelize, DataTypes) => {
   const ConversationParticipant = sequelize.define(
     'ConversationParticipant',
     {
+      id: {
+        type: DataTypes.UUID,
+        defaultValue: DataTypes.UUIDV4,
+        primaryKey: true,
+      },
       userId: {
         type: DataTypes.UUID,
+        allowNull: false,
         field: 'user_id',
         references: { model: 'users', key: 'id' },
-        primaryKey: true,
       },
       conversationId: {
         type: DataTypes.UUID,
+        allowNull: false,
         field: 'conversation_id',
         references: { model: 'conversations', key: 'id' },
-        primaryKey: true,
+      },
+      joinedAt: {
+        type: DataTypes.DATE,
+        field: 'joined_at',
+        defaultValue: DataTypes.NOW,
+      },
+      lastReadAt: {
+        type: DataTypes.DATE(3),
+        allowNull: true,
+        field: 'last_read_at',
       },
     },
     {
@@ -32,6 +47,11 @@ module.exports = (sequelize, DataTypes) => {
       underscored: true,
     },
   );
+
+  ConversationParticipant.associate = (models) => {
+    ConversationParticipant.belongsTo(models.User, { foreignKey: 'userId', as: 'user' });
+    ConversationParticipant.belongsTo(models.Conversation, { foreignKey: 'conversationId', as: 'conversation' });
+  };
 
   return ConversationParticipant;
 };

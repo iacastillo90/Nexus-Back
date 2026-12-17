@@ -18,10 +18,15 @@ const location = z.object({
     lng: z.number().min(-180).max(180),
 });
 
+const LAYERS = ['art', 'science', 'social', 'tech', 'underground'];
+
 const createPostSchema = z.object({
     body: z.object({
         content: z.string().trim().min(1).max(5000),
         mediaUrl: mediaUrl.optional().nullable(),
+        mediaUrls: z.array(mediaUrl).max(10).optional().nullable(),
+        realityLayer: z.enum(LAYERS).optional().nullable(),
+        locationName: z.string().trim().max(120).optional().nullable(),
         location: location.optional().nullable(),
         arMetadata: z.record(z.string(), z.unknown())
             .refine((v) => JSON.stringify(v).length <= 4000, { message: 'arMetadata demasiado grande.' })
@@ -40,4 +45,30 @@ const nearbySchema = z.object({
 
 const postIdSchema = z.object({ params: z.object({ id: z.string().uuid() }) });
 
-module.exports = { createPostSchema, nearbySchema, postIdSchema };
+const createGeoPostSchema = z.object({
+    body: z.object({
+        content: z.string().trim().min(1).max(5000),
+        realityLayer: z.enum(LAYERS),
+        latitude: z.number().min(-90).max(90),
+        longitude: z.number().min(-180).max(180),
+        locationName: z.string().trim().max(120).optional().nullable(),
+        mediaUrls: z.array(mediaUrl).max(10).optional().nullable(),
+    }),
+});
+
+const layerNearbySchema = z.object({
+    params: z.object({ layerId: z.enum(['all', ...LAYERS]) }),
+    query: nearbySchema.shape.query,
+});
+
+const commentSchema = z.object({
+    params: z.object({ id: z.string().uuid() }),
+    body: z.object({ content: z.string().trim().min(1).max(500) }),
+});
+
+const commentIdSchema = z.object({ params: z.object({ commentId: z.string().uuid() }) });
+
+module.exports = {
+    createPostSchema, nearbySchema, postIdSchema, createGeoPostSchema, layerNearbySchema,
+    commentSchema, commentIdSchema, LAYERS,
+};

@@ -73,9 +73,12 @@ describe('Post Integration', () => {
             })
             .expect(201);
 
-        expect(res.body).toHaveProperty('id');
-        expect(res.body.content).toBe('Hello World');
-        expect(res.body.userId).toBe(userId);
+        expect(res.body.success).toBe(true);
+        expect(res.body.data).toHaveProperty('id');
+        expect(res.body.data.content).toBe('Hello World');
+        expect(res.body.data.userId).toBe(userId);
+        expect(res.body.data).toMatchObject({ likesCount: 0, commentsCount: 0, isLiked: false, isBookmarked: false });
+        expect(res.body.data.contentDNA).toMatch(/^[a-f0-9]{64}$/);
     });
 
     it('should fail to create post without content', async () => {
@@ -96,15 +99,15 @@ describe('Post Integration', () => {
             .set('Authorization', `Bearer ${token}`)
             .send({ content: 'To be fetched' });
 
-        const postId = createRes.body.id;
+        const postId = createRes.body.data.id;
 
         const res = await request(app)
             .get(`/api/v1/posts/${postId}`)
             .set('Authorization', `Bearer ${token}`)
             .expect(200);
 
-        expect(res.body.id).toBe(postId);
-        expect(res.body.content).toBe('To be fetched');
+        expect(res.body.data.id).toBe(postId);
+        expect(res.body.data.content).toBe('To be fetched');
     });
 
     it('should delete a post', async () => {
@@ -113,7 +116,7 @@ describe('Post Integration', () => {
             .set('Authorization', `Bearer ${token}`)
             .send({ content: 'To be deleted' });
 
-        const postId = createRes.body.id;
+        const postId = createRes.body.data.id;
 
         await request(app)
             .delete(`/api/v1/posts/${postId}`)

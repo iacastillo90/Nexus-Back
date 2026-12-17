@@ -18,7 +18,7 @@ const { ValidationError } = require('../../utils/errors');
  * @returns {Promise<Object>} Post creado
  */
 async function createPost(authorId, content, mediaUrl = null, location = null, arMetadata = null, mediaPath = null, options = {}) {
-    const { checkDuplicate = true } = options;
+    const { checkDuplicate = true, mediaUrls = null, realityLayer = null, locationName = null } = options;
     try {
         if (!content) {
             throw new ValidationError('Content is required');
@@ -34,7 +34,7 @@ async function createPost(authorId, content, mediaUrl = null, location = null, a
             if (duplicateInfo.isDuplicate) {
                 logger.warn('[PostService] Duplicate media detected', {
                     authorId,
-                    originalAuthor: duplicateInfo.matches[0].authorId
+                    originalDna: duplicateInfo.originalDna
                 });
             }
         }
@@ -55,35 +55,18 @@ async function createPost(authorId, content, mediaUrl = null, location = null, a
         const post = await postRepository.create({
             userId: authorId,
             content,
-            mediaUrl,
-            isPrivate: false, // Default public for now
+            mediaUrls: mediaUrls && mediaUrls.length ? mediaUrls : (mediaUrl ? [mediaUrl] : null),
+            visibility: 'PUBLIC',
+            realityLayer,
+            locationName,
             geolocation,
             arMetadata,
-            contentDna: contentDNA.dnaHash // Agregar DNA al post
+            contentDna: contentDNA.dnaHash
         });
 
         // --- Cache Invalidation Strategy ---
 
         // 1. Invalidar feed del autor (si ve su propio perfil/feed)
-        await cacheService.invalidate(`feed:${authorId}:page:1`);
-
-        // 2. Invalidar feeds de seguidores
-        // Obtenemos los seguidores para invalidar sus feeds
-        const { Follow } = require('../../models');
-        const followers = await Follow.findAll({
-            where: { followingId: authorId },
-            attributes: ['followerId']
-        });
-
-        // Invalidamos el feed de cada seguidor (página 1)
-        // Nota: Para muchos seguidores, esto debería ir a una cola de tareas (Worker)
-        const invalidationPromises = followers.map(f =>
-            cacheService.invalidate(`feed:${f.followerId}:page:1`)
-        );
-
-        await Promise.all(invalidationPromises);
-
-        // 3. Invalidar trending/global si aplica
         await cacheService.invalidate('posts:trending');
 
         // 4. Indexar en Redis para búsqueda semántica (Fire & Forget)
@@ -168,9 +151,8 @@ async function createPost(authorId, content, mediaUrl = null, location = null, a
  * @param {number} limit - Posts por página
  * @returns {Promise<Object[]>} Lista de posts
  */
-async function getFeed(page = 1, limit = 20) {
+async function getFeed(limit = 20, offset = 0) {
     try {
-        const offset = (page - 1) * limit;
         return await postRepository.findAllPaginated(limit, offset);
     } catch (error) {
         logger.error(`[PostService] Error fetching feed: ${error.message}`);
@@ -185,36 +167,27 @@ async function getFeed(page = 1, limit = 20) {
  * @param {number} radiusInMeters - Radio en metros
  * @returns {Promise<Object[]>} Posts cercanos
  */
-async function getPostsByLocation(lat, lng, radiusInMeters = 1000) {
+async function getPostsByLocation(lat, lng, radiusInMeters = 1000, { layer = null, limit = 100 } = {}) {
     const { Post, User, sequelize } = require('../../models');
+    const { Op } = require('sequelize');
 
-    // Fallback to ST_Distance (degrees) if ST_Distance_Sphere is not available
-    // 1 degree approx 111320 meters
-    const radiusInDegrees = radiusInMeters / 111320;
-
-    const posts = await Post.findAll({
-        where: sequelize.where(
-            sequelize.fn(
-                'ST_Distance',
-                sequelize.col('geolocation'),
-                sequelize.fn('POINT', lng, lat) // Longitude first for POINT
-            ),
-            {
-                [require('sequelize').Op.lte]: radiusInDegrees
-            }
-        ),
-        include: [
-            { model: User, as: 'author', attributes: ['id', 'username'] }
+    // Distancia real en metros sobre la esfera; POINT va como (lng, lat).
+    const distance = sequelize.fn('ST_Distance_Sphere', sequelize.col('geolocation'), sequelize.fn('POINT', lng, lat));
+    const where = {
+        [Op.and]: [
+            { geolocation: { [Op.ne]: null } },
+            sequelize.where(distance, { [Op.lte]: radiusInMeters }),
+            ...(layer && layer !== 'all' ? [{ realityLayer: layer }] : []),
         ],
-        order: [
-            [sequelize.fn('ST_Distance', sequelize.col('geolocation'), sequelize.fn('POINT', lng, lat)), 'ASC']
-        ]
-    }).catch(err => {
-        require('../../utils/logger').error(`[PostService] Spatial query error: ${err.message}`);
-        throw err;
-    });
+    };
 
-    return posts;
+    return Post.findAll({
+        where,
+        attributes: { include: [[distance, 'distance']] },
+        include: [{ model: User, as: 'author', attributes: ['id', 'username', 'avatarUrl'] }],
+        order: [[distance, 'ASC']],
+        limit: Math.min(limit, 100),
+    });
 }
 
 module.exports = {

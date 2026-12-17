@@ -68,6 +68,15 @@ router.use('/payments', paymentRoutes);
 // Subidas firmadas a Cloudinary
 router.use('/media', require('../modules/media/media.routes'));
 
+// Chats
+const chatRoutes = require('../modules/chat/chat.routes');
+router.use('/conversations', chatRoutes.conversations);
+router.use('/messages', chatRoutes.messages);
+
+// Comentarios y capas
+router.use('/comments', require('../modules/social/comment.routes'));
+router.use('/layers', require('../modules/social/layer.routes'));
+
 // Ayudas de IA (respuestas sugeridas, tono)
 router.use('/assist', require('../modules/assist/assist.routes'));
 

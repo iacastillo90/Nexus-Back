@@ -45,7 +45,7 @@ module.exports = (sequelize, DataTypes) => {
         references: { model: 'users', key: 'id' },
       },
       type: {
-        type: DataTypes.ENUM('follow', 'like', 'comment'),
+        type: DataTypes.ENUM('follow', 'like', 'comment', 'comment_like', 'message', 'system'),
         allowNull: false,
       },
       // El post relacionado con la notificación (opcional, no aplica para 'follow')

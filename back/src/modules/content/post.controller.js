@@ -1,106 +1,112 @@
+/**
+ * @fileoverview Publicaciones: crear, ver, borrar, cercanas y por capa.
+ * Todas las respuestas usan { success, data } con la forma que lee la app.
+ */
 const postService = require('./post.service');
-const logger = require('../../utils/logger');
+const { Post } = require('../../models');
+const { NotFoundError, ForbiddenError } = require('../../utils/errors');
+const { presentPost, presentPosts, authorInclude } = require('../social/presenter');
+const cacheService = require('../../services/cache.service');
 
-/**
- * @fileoverview Controlador para las peticiones HTTP de Posts.
- * @module controllers/postController
- */
-
-/**
- * Crea un nuevo post.
- * @param {import('express').Request} req - Objeto de solicitud de Express.
- * @param {import('express').Response} res - Objeto de respuesta de Express.
- * @param {import('express').NextFunction} next - Función middleware 'next' de Express.
- */
 async function createPost(req, res, next) {
     try {
-        const { content, mediaUrl, location, arMetadata } = req.body;
-        const authorId = req.user.id;
-
-        const post = await postService.createPost(authorId, content, mediaUrl, location, arMetadata);
-
-        res.status(201).json(post);
+        const { content, mediaUrl, mediaUrls, location, arMetadata, realityLayer, locationName } = req.body;
+        const post = await postService.createPost(req.user.id, content, mediaUrl, location, arMetadata, null, {
+            mediaUrls, realityLayer, locationName,
+        });
+        const full = await Post.findByPk(post.id, { include: [authorInclude()] });
+        res.status(201).json({ success: true, data: await presentPost(full, req.user.id) });
     } catch (error) {
         next(error);
     }
 }
 
-/**
- * Obtiene un post por ID.
- */
+/** POST /posts/geo — forma que usa la pantalla de capas. */
+async function createGeoPost(req, res, next) {
+    try {
+        const { content, realityLayer, latitude, longitude, locationName, mediaUrls } = req.body;
+        const post = await postService.createPost(req.user.id, content, null, { lat: latitude, lng: longitude }, null, null, {
+            mediaUrls, realityLayer, locationName,
+        });
+        const full = await Post.findByPk(post.id, { include: [authorInclude()] });
+        res.status(201).json({ success: true, data: toGeo(await presentPost(full, req.user.id)) });
+    } catch (error) {
+        next(error);
+    }
+}
+
 async function getPost(req, res, next) {
     try {
-        const { id } = req.params;
-        const post = await require('../../repositories/post.repository').findById(id);
-
-        if (!post) {
-            return res.status(404).json({ error: 'Post not found' });
-        }
-
-        res.status(200).json(post);
+        const post = await Post.findByPk(req.params.id, { include: [authorInclude()] });
+        if (!post) throw new NotFoundError('Publicación no encontrada.');
+        res.json({ success: true, data: await presentPost(post, req.user.id) });
     } catch (error) {
         next(error);
     }
 }
 
-/**
- * Elimina un post.
- */
 async function deletePost(req, res, next) {
     try {
-        const { id } = req.params;
-        const userId = req.user.id;
-        const isAdmin = req.user.role === 'admin';
-
-        const post = await require('../../repositories/post.repository').findById(id);
-
-        if (!post) {
-            return res.status(404).json({ error: 'Post not found' });
+        const post = await Post.findByPk(req.params.id, { attributes: ['id', 'userId'] });
+        if (!post) throw new NotFoundError('Publicación no encontrada.');
+        if (post.userId !== req.user.id && req.user.role !== 'admin') {
+            throw new ForbiddenError('Solo puedes borrar tus publicaciones.');
         }
-
-        if (post.userId !== userId && !isAdmin) {
-            return res.status(403).json({ error: 'Unauthorized' });
-        }
-
-        // Usamos el repositorio o modelo directamente para eliminar
-        // Idealmente debería ser un servicio, pero para MVP:
-        const { Post } = require('../../models');
-        await Post.destroy({ where: { id } });
-
+        await post.destroy();
+        await cacheService.invalidate('posts:trending');
         res.status(204).send();
     } catch (error) {
         next(error);
     }
 }
 
-/**
- * Busca posts cercanos.
- */
+function toGeo(p, distance) {
+    return {
+        id: p.id,
+        authorId: p.userId,
+        authorName: p.username || '',
+        authorAvatar: p.userAvatar,
+        content: p.content,
+        mediaUrls: p.mediaUrls,
+        realityLayer: p.realityLayer || 'social',
+        latitude: p.location ? p.location.lat : 0,
+        longitude: p.location ? p.location.lng : 0,
+        locationName: p.locationName,
+        createdAt: p.createdAt,
+        likeCount: p.likesCount,
+        commentCount: p.commentsCount,
+        isLiked: p.isLiked,
+        distance: distance !== undefined ? Math.round(Number(distance)) : null,
+    };
+}
+
+async function nearby(req, res, { layer = null, geo = false } = {}) {
+    const lat = Number(req.query.lat);
+    const lng = Number(req.query.lng);
+    const radius = Number(req.query.radius) || 1000;
+    const posts = await postService.getPostsByLocation(lat, lng, radius, { layer });
+    const presented = await presentPosts(posts, req.user.id);
+    const data = geo
+        ? presented.map((p, i) => toGeo(p, posts[i].get('distance')))
+        : presented.map((p, i) => ({ ...p, distance: Math.round(Number(posts[i].get('distance'))) }));
+    res.json({ success: true, data });
+}
+
 async function getPostsNearby(req, res, next) {
     try {
-        const lat = parseFloat(req.query.lat);
-        const lng = parseFloat(req.query.lng);
-        const radius = parseInt(req.query.radius) || 1000;
-
-        if (isNaN(lat) || isNaN(lng)) {
-            return res.status(400).json({ error: 'Latitude and Longitude are required' });
-        }
-
-        const posts = await postService.getPostsByLocation(lat, lng, radius);
-
-        res.status(200).json({
-            success: true,
-            data: posts
-        });
+        await nearby(req, res);
     } catch (error) {
         next(error);
     }
 }
 
-module.exports = {
-    createPost,
-    getPost,
-    deletePost,
-    getPostsNearby
-};
+/** GET /layers/:layerId/posts/nearby */
+async function getLayerPostsNearby(req, res, next) {
+    try {
+        await nearby(req, res, { layer: req.params.layerId, geo: true });
+    } catch (error) {
+        next(error);
+    }
+}
 
+module.exports = { createPost, createGeoPost, getPost, deletePost, getPostsNearby, getLayerPostsNearby, toGeo };
