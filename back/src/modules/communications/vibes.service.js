@@ -1,5 +1,5 @@
 const { Post, User, Sequelize } = require('../../models');
-const AIFactory = require('./ai/ai.factory');
+const AIFactory = require('../../services/ai/ai.factory');
 const logger = require('../../utils/logger');
 const { Op } = require('sequelize');
 
@@ -34,7 +34,7 @@ class VibesService {
             logger.info(`[VibesService] Analyzed post ${postId}: ${post.sentiment}`);
 
             // Trigger Challenge Update
-            const challengeService = require('./challenge.service');
+            const challengeService = require('../content/challenge.service');
             await challengeService.updateProgress(post.userId, 'post_sentiment', {
                 sentiment: post.sentiment
             });

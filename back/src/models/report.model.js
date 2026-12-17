@@ -40,13 +40,13 @@ module.exports = (sequelize, DataTypes) => {
       reportedUserId: {
         type: DataTypes.UUID,
         allowNull: true,
-        field: 'reported_user_id',
+        field: 'reported_id',
         references: { model: 'users', key: 'id' },
       },
       reportedPostId: {
         type: DataTypes.UUID,
         allowNull: true,
-        field: 'reported_post_id',
+        field: 'post_id',
         references: { model: 'posts', key: 'id' },
       },
       // Podrías añadir reportedCommentId, etc.

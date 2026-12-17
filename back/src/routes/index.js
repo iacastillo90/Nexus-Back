@@ -6,6 +6,7 @@ const feedRoutes = require('../modules/content/feed.routes');
 const searchRoutes = require('../modules/search/search.routes');
 const notificationRoutes = require('../modules/notifications/notification.routes');
 const voiceRoutes = require('../modules/communications/voice.routes');
+const audioRoutes = require('../modules/communications/audio.routes');
 const graphRoutes = require('../modules/communications/graph.routes');
 const echoRoutes = require('../modules/communications/echo.routes');
 const vibesRoutes = require('../modules/communications/vibes.routes');
@@ -41,6 +42,7 @@ router.use('/notifications', notificationRoutes);
 
 // Rutas para Audio/Voice
 router.use('/voice', voiceRoutes);
+router.use('/audio', audioRoutes);
 
 // Rutas para Grafo 3D
 router.use('/graph', graphRoutes);

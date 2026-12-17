@@ -1,12 +1,13 @@
-const FeedService = require('../../src/services/feed.service');
-const vibesService = require('../../src/services/vibes.service');
+const FeedService = require('../../src/modules/content/feed.service');
+const vibesService = require('../../src/modules/communications/vibes.service');
 const { Post, User, Comment, Like } = require('../../src/models');
 const logger = require('../../src/utils/logger');
 
 // Mock Dependencies
-jest.mock('../../src/services/vibes.service');
+jest.mock('../../src/modules/communications/vibes.service');
 jest.mock('../../src/models');
 jest.mock('../../src/utils/logger');
+jest.mock('../../src/services/cache.service');
 
 describe('FeedService', () => {
     beforeEach(() => {

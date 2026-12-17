@@ -27,7 +27,6 @@ describe('Cache Integration', () => {
 
     beforeAll(async () => {
         // Sync DB (alter: true to avoid FK issues with force)
-        await sequelize.sync({ alter: true });
 
         const { User, Role, Post, Comment, Like } = require('../../src/models');
 
@@ -62,7 +61,6 @@ describe('Cache Integration', () => {
     }, 30000); // Increase timeout to 30s
 
     afterAll(async () => {
-        await sequelize.close();
     });
 
     beforeEach(() => {

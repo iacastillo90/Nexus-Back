@@ -1,4 +1,4 @@
-const karmaService = require('../../src/services/karma.service');
+const karmaService = require('../../src/modules/communications/karma.service');
 const { User, Follow, Post } = require('../../src/models');
 const { getRedisClient } = require('../../src/config/redis');
 

@@ -11,7 +11,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Flutter-3.x-blue.svg?logo=flutter" alt="Flutter">
-  <img src="https://img.shields.io/badge/Node.js-18.x-green.svg?logo=node.js" alt="Node.js">
+  <img src="https://img.shields.io/badge/Node.js-20.x-green.svg?logo=node.js" alt="Node.js">
   <img src="https://img.shields.io/badge/Database-MySQL-orange.svg?logo=mysql" alt="MySQL">
 </p>
 
@@ -33,41 +33,58 @@ Nexus uses a Monorepo strategy:
 
 ```text
 📦 Nexus Monorepo
- ┣ 📂 app_mobile       # Flutter application (Frontend)
- ┣ 📂 back            # Express server (Backend)
- ┣ 📂 Docs            # Architecture and historic specs
- ┣ 📜 .env            # Master Environment Variables
- ┗ 📜 sync_env.sh     # Utility to synchronize .env
+ ┣ 📂 app_mobile          # Flutter application (Frontend)
+ ┣ 📂 back                # Express server (Backend)
+ ┣ 📂 Docs                # Architecture specs
+ ┣ 📜 docker-compose.yml  # API + MySQL + Redis Stack for a single server
+ ┗ 📜 .env.example        # Variables for docker-compose
 ```
 
 ## 🛠 Getting Started
 
-### 1. Environment Setup
-Fill out the master `.env` at the root of the project (reference `.env.example`).
-Then, synchronize the `.env` to both sub-projects:
-```bash
-./sync_env.sh
-```
+Each part has its own environment file. Backend secrets never go into the app.
 
-### 2. Backend Setup
+- `back/.env` from `back/.env.example`
+- `app_mobile/.env` from `app_mobile/.env.example`
+- `.env` (repo root, only for Docker) from `.env.example`
+
+### 1. Backend (local)
+Requires Node.js 20+, MySQL 8 and Redis Stack (RediSearch is used for vector search).
 ```bash
 cd back
-npm install
+cp .env.example .env   # fill in DB_* and JWT_SECRET at least
+npm ci
 npm run db:create
 npm run db:migrate
+npm run db:seed
 npm run dev
 ```
+
+Tests need a MySQL test database with migrations applied (`DB_NAME=nexus_test`):
+```bash
+npm run lint
+npm test
+```
+
+### 2. Backend with Docker
+```bash
+cp .env.example .env
+cp back/.env.example back/.env
+docker compose up -d --build
+```
+Migrations run automatically before the API starts. The API listens on `127.0.0.1:3000`;
+put a reverse proxy with TLS (Nginx, Caddy) in front of it.
 
 ### 3. Mobile App Setup
 ```bash
 cd app_mobile
 flutter pub get
 # Generate Riverpod/Freezed files
-flutter pub run build_runner build --delete-conflicting-outputs
+dart run build_runner build --delete-conflicting-outputs
 flutter run
 ```
 
-## 🔐 Security 
+## 🔐 Security
 - Powered by `freerasp` (Anti-Tampering/Root/Jailbreak detection on mobile).
 - Strict environment validation via `envalid` on Node.js.
-- Rate limiting, Helmet headers, and JWT interceptors on network calls.
+- CI runs lint, migrations, tests and a dependency audit on every pull request.

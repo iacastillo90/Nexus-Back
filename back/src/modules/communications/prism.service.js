@@ -1,4 +1,4 @@
-const AIFactory = require('./ai/ai.factory');
+const AIFactory = require('../../services/ai/ai.factory');
 const vibesService = require('./vibes.service');
 const { User, Post, UserInsight } = require('../../models');
 const logger = require('../../utils/logger');

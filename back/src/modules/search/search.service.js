@@ -1,5 +1,5 @@
 const { getRedisClient } = require('../../config/redis');
-const embeddingService = require('./embedding.service');
+const embeddingService = require('../../services/embedding.service');
 const logger = require('../../utils/logger');
 
 const INDEX_NAME = 'posts:index';

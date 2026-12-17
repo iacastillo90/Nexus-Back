@@ -1,6 +1,6 @@
 const bcrypt = require('bcrypt');
-const userRepository = require('../repositories/userRepository');
-const roleRepository = require('../repositories/roleRepository');
+const userRepository = require('../../repositories/userRepository');
+const roleRepository = require('../../repositories/roleRepository');
 const logger = require('../../utils/logger');
 const { ConflictError, NotFoundError } = require('../../utils/errors');
 const jwt = require('jsonwebtoken');

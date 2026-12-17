@@ -1,5 +1,5 @@
 const nodemailer = require('nodemailer');
-const { env } = require('../../config/env.config');
+const { env } = require('../../config');
 const logger = require('../../utils/logger');
 
 class MailerService {

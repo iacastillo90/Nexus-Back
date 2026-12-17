@@ -3,7 +3,6 @@ const { Server } = require('socket.io');
 const Client = require('socket.io-client');
 const jwt = require('jsonwebtoken');
 const app = require('../../src/app');
-const { sequelize } = require('../../src/models');
 const { initSocketIO } = require('../../src/config/socket');
 const setupSocketHandlers = require('../../src/socket');
 
@@ -38,34 +37,26 @@ describe('Socket.IO Integration', () => {
     let clientSocket;
     let token;
     let userId;
+    let user;
 
     beforeAll(async () => {
-        await sequelize.sync({ alter: true });
-        const { User, Role, Post, Comment, Like } = require('../../src/models');
-
-        // Clean up
-        await Like.destroy({ where: {}, truncate: false, force: true });
-        await Comment.destroy({ where: {}, truncate: false, force: true });
-        await Post.destroy({ where: {}, truncate: false, force: true });
-        await User.destroy({ where: {}, truncate: false, force: true });
-        await Role.destroy({ where: {}, truncate: false, force: true });
+        const { User, Role } = require('../../src/models');
 
         const [role] = await Role.findOrCreate({
             where: { name: 'user' },
             defaults: { description: 'Standard user' }
         });
 
-        const [user] = await User.findOrCreate({
-            where: { username: 'socketuser' },
-            defaults: {
-                email: 'socket@example.com',
-                passwordHash: 'hashedpassword',
-                roleId: role.id
-            }
+        const uniqueId = Date.now();
+        user = await User.create({
+            username: `socketuser_${uniqueId}`,
+            email: `socket_${uniqueId}@example.com`,
+            passwordHash: 'hashedpassword',
+            roleId: role.id
         });
         userId = user.id;
 
-        token = jwt.sign({ id: userId, username: 'socketuser' }, process.env.JWT_SECRET || 'default_secret_do_not_use_in_prod');
+        token = jwt.sign({ id: userId, username: user.username }, process.env.JWT_SECRET);
 
         // Setup HTTP server and Socket.IO
         httpServer = http.createServer(app);
@@ -80,8 +71,8 @@ describe('Socket.IO Integration', () => {
     afterAll(async () => {
         if (clientSocket) clientSocket.close();
         if (io) io.close();
-        if (httpServer) httpServer.close();
-        await sequelize.close();
+        if (httpServer) await new Promise((resolve) => httpServer.close(resolve));
+        if (user) await user.destroy({ force: true });
     });
 
     beforeEach(() => {

@@ -1,5 +1,5 @@
 const { Dream, DreamContribution, User } = require('../../models');
-const aiFactory = require('./ai/ai.factory');
+const aiFactory = require('../../services/ai/ai.factory');
 const logger = require('../../utils/logger');
 const { NotFoundError, ValidationError } = require('../../utils/errors');
 

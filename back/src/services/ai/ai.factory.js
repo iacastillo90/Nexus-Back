@@ -71,7 +71,7 @@ class AIFactory {
         } catch (error) {
             logger.error(`[AIFactory] Critical Error getting provider: ${error.message}`);
             // Fallback de emergencia o re-lanzar error tipado
-            throw new Error('AI Service Unavailable: Configuration Error');
+            throw new Error(`AI Service Unavailable: ${error.message}`);
         }
     }
 

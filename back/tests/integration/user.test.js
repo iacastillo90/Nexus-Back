@@ -31,12 +31,6 @@ describe('User Integration', () => {
     let userId;
 
     beforeAll(async () => {
-        // Force sync to ensure clean state
-        try {
-            await sequelize.sync({ force: true });
-        } catch (error) {
-            logger.error('[UserTest] Error syncing database:', { error: error.message });
-        }
         const { User, Role, Post, Comment, Like, Follow } = require('../../src/models');
 
         // Clean up
@@ -67,7 +61,6 @@ describe('User Integration', () => {
     }, 30000);
 
     afterAll(async () => {
-        await sequelize.close();
     });
 
     it('should get user profile', async () => {

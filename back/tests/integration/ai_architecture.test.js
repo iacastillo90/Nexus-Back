@@ -76,12 +76,15 @@ describe('AI Architecture Integration', () => {
         expect(provider1).toBe(provider2);
     });
 
-    it('should switch provider if env changes (and factory logic supports it)', () => {
+    it('should switch provider when the configuration is reloaded', () => {
         process.env.AI_PROVIDER = 'openai';
         const provider1 = AIFactory.getProvider();
         expect(provider1).toBeInstanceOf(OpenAIProvider);
 
+        // La configuración se lee una vez al cargar el módulo (como en producción,
+        // donde cambiar de proveedor requiere reiniciar). Se recarga para simularlo.
         process.env.AI_PROVIDER = 'gemini';
+        jest.resetModules();
         const provider2 = AIFactory.getProvider();
         expect(provider2).toBeInstanceOf(GeminiProvider);
         expect(provider1).not.toBe(provider2);

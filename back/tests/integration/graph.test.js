@@ -33,7 +33,6 @@ describe('Graph Integration', () => {
     let user1Id, user2Id, user3Id;
 
     beforeAll(async () => {
-        await sequelize.sync({ alter: true });
         const { User, Role, Post, Comment, Like, Follow } = require('../../src/models');
 
         // Clean up
@@ -89,7 +88,6 @@ describe('Graph Integration', () => {
     }, 30000);
 
     afterAll(async () => {
-        await sequelize.close();
     });
 
     it('should get network graph', async () => {

@@ -4,29 +4,47 @@ require('dotenv').config();
 
 const { cleanEnv, str, port, num } = require('envalid');
 
+// Variables obligatorias en producción. En desarrollo y tests, `devDefault`
+// permite arrancar sin servicios externos configurados.
 const env = cleanEnv(process.env, {
+  NODE_ENV: str({ choices: ['development', 'test', 'production'], default: 'development' }),
   PORT: port({ default: 3000 }),
   DB_HOST: str({ default: 'localhost' }),
   DB_PORT: num({ default: 3306 }),
-  DB_USER: str(),
-  DB_PASSWORD: str(),
-  DB_NAME: str(),
+  DB_USER: str({ devDefault: 'root' }),
+  DB_PASSWORD: str({ devDefault: '' }),
+  DB_NAME: str({ devDefault: 'nexus_db' }),
+  REDIS_URL: str({ default: 'redis://localhost:6379' }),
   LOG_LEVEL: str({ default: 'info' }),
   GRAPH_WORKER_TIMEOUT: num({ default: 30000 }),
   MAX_GRAPH_WORKERS: num({ default: 4 }),
-  JWT_SECRET: str(),
+  JWT_SECRET: str({ devDefault: 'dev-only-insecure-secret-change-me' }),
   JWT_EXPIRES_IN: str({ default: '24h' }),
-  STRIPE_SECRET_KEY: str(),
-  PAYPAL_CLIENT_ID: str(),
-  PAYPAL_CLIENT_SECRET: str(),
-  REVENUECAT_WEBHOOK_AUTH: str(),
-  OPENAI_API_KEY: str(),
+  STRIPE_SECRET_KEY: str({ default: '' }),
+  PAYPAL_CLIENT_ID: str({ default: '' }),
+  PAYPAL_CLIENT_SECRET: str({ default: '' }),
+  REVENUECAT_WEBHOOK_AUTH: str({ default: '' }),
+  OPENAI_API_KEY: str({ default: '' }),
   ELEVENLABS_API_KEY: str({ default: '' }),
   GEMINI_API_KEY: str({ default: '' }),
+  PINECONE_API_KEY: str({ default: '' }),
+  PINECONE_INDEX: str({ default: 'nexus-ai-memory' }),
+  SMTP_HOST: str({ default: 'smtp.sendgrid.net' }),
+  SMTP_PORT: num({ default: 587 }),
+  SMTP_USER: str({ default: 'apikey' }),
+  SMTP_PASS: str({ default: '' }),
+  APP_PUBLIC_URL: str({ default: 'https://nexus-social.com' }),
   AI_PROVIDER: str({ default: 'openai' }),
   AI_AUDIO_PROVIDER: str({ default: 'openai' }),
   CORS_ORIGIN: str({ default: 'http://localhost:3000' }),
+  // Firma las huellas de contenido (Content DNA). Obligatorio en producción.
+  CONTENT_DNA_SECRET: str({ devDefault: 'dev-only-content-dna-secret' }),
+  AUDIO_CACHE_DIR: str({ default: '' }),
 });
+
+if (env.NODE_ENV === 'production' && env.JWT_SECRET.length < 32) {
+  throw new Error('JWT_SECRET debe tener al menos 32 caracteres en producción.');
+}
 
 /**
  * Configuración centralizada de la aplicación.
@@ -65,7 +83,7 @@ const config = {
     audioProvider: env.AI_AUDIO_PROVIDER,
   },
   corsOrigin: env.CORS_ORIGIN,
-  isDevelopment: process.env.NODE_ENV !== 'production'
+  isDevelopment: env.NODE_ENV !== 'production'
 };
 
 /**
@@ -97,6 +115,7 @@ const testDbConnection = async () => {
 };
 
 module.exports = {
+  env,
   config,
   sequelize,
   testDbConnection,
