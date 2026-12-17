@@ -97,6 +97,8 @@ const sequelize = new Sequelize(
     host: config.db.host,
     dialect: 'mysql',
     port: config.db.port,
+    dialectOptions: require('./database').dialectOptions(),
+    pool: { max: 10, min: 0, acquire: 30000, idle: 10000 },
     logging: (msg) => logger.debug(`[Sequelize] ${msg}`),
   },
 );

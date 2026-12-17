@@ -15,6 +15,8 @@ services:
       DB_USER: ${DB_USER}
       DB_PASSWORD: ${DB_PASSWORD}
       DB_NAME: ${DB_NAME}
+      # Red interna de Docker: MySQL 8 entrega su clave pública sin TLS
+      DB_ALLOW_PUBLIC_KEY_RETRIEVAL: "true"
     depends_on:
       nexus-db:
         condition: service_healthy
@@ -31,6 +33,8 @@ services:
       DB_USER: ${DB_USER}
       DB_PASSWORD: ${DB_PASSWORD}
       DB_NAME: ${DB_NAME}
+      # Red interna de Docker: MySQL 8 entrega su clave pública sin TLS
+      DB_ALLOW_PUBLIC_KEY_RETRIEVAL: "true"
       REDIS_URL: redis://nexus-redis:6379
     # Solo en la interfaz local: el proxy inverso con TLS (Nginx) publica la API.
     ports:

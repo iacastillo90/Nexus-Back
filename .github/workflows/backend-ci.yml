@@ -51,6 +51,7 @@ jobs:
       DB_PASSWORD: rootpw
       DB_NAME: nexus_test
       DB_NAME_TEST: nexus_test
+      DB_ALLOW_PUBLIC_KEY_RETRIEVAL: 'true'
       REDIS_URL: redis://127.0.0.1:6379
       JWT_SECRET: ci-only-secret-ci-only-secret-0123456789
       LOG_LEVEL: warn
