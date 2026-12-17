@@ -1,90 +1,63 @@
-<p align="center">
-  <img src="app_mobile/assets/images/app_icon.png" width="120" alt="Nexus Logo">
-</p>
-<h1 align="center">Nexus: Consciencia Digital</h1>
+# Nexus
 
-<p align="center">
-  <a href="#features"><strong>Features</strong></a> ·
-  <a href="#architecture"><strong>Architecture</strong></a> ·
-  <a href="#getting-started"><strong>Getting Started</strong></a>
-</p>
+Red social con capas de realidad aumentada por ubicación, karma por
+autenticidad, voz propia, mentores con IA y proyectos en grupo ("sueños").
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Flutter-3.x-blue.svg?logo=flutter" alt="Flutter">
-  <img src="https://img.shields.io/badge/Node.js-20.x-green.svg?logo=node.js" alt="Node.js">
-  <img src="https://img.shields.io/badge/Database-MySQL-orange.svg?logo=mysql" alt="MySQL">
-</p>
-
-Nexus is a cyberpunk-themed, AI-driven social network. It introduces innovative features like "Reality Layers" (AR-based location interactions), Voice Cloning, and dynamic "Karma" scoring to encourage authenticity.
-
----
-
-## 🚀 Features
-- **Echo (Digital Twin)**: Train an AI clone of yourself to interact with others on your behalf using Vector Search and Generative AI.
-- **Reality Layers**: Drop and discover posts in specific geographical locations with AR features.
-- **Karma System**: Gamified metrics (Authenticity, Community, Contribution) for verifying users.
-- **Offline-First Resilience**: Posts and likes sync via Isar local DB when connectivity drops, using Optimistic UI.
-- **Full Monetization Ready**: Integrated with RevenueCat, Stripe, Google Wallet, and Apple Pay.
-
-## 🏗 Architecture
-Nexus uses a Monorepo strategy:
-- **/app_mobile**: Flutter Mobile Client (Riverpod, Dio, Isar)
-- **/back**: Node.js/Express Backend (Sequelize, MySQL, Socket.io)
+## Estructura
 
 ```text
-📦 Nexus Monorepo
- ┣ 📂 app_mobile          # Flutter application (Frontend)
- ┣ 📂 back                # Express server (Backend)
- ┣ 📂 Docs                # Architecture specs
- ┣ 📜 docker-compose.yml  # API + MySQL + Redis Stack for a single server
- ┗ 📜 .env.example        # Variables for docker-compose
+app_mobile/          App en Flutter (Android e iOS)
+back/                API en Node.js 20 + Express 5, MySQL 8, Redis Stack, Socket.IO
+deploy/              Nginx con TLS y copias de seguridad
+docker-compose.yml   API, migraciones, MySQL y Redis en un servidor
+DEPLOY.md            Paso a paso para producción
 ```
 
-## 🛠 Getting Started
+## Backend
 
-Each part has its own environment file. Backend secrets never go into the app.
+Necesita Node.js 20, MySQL 8 y Redis Stack (la búsqueda vectorial usa
+RediSearch).
 
-- `back/.env` from `back/.env.example`
-- `app_mobile/.env` from `app_mobile/.env.example`
-- `.env` (repo root, only for Docker) from `.env.example`
-
-### 1. Backend (local)
-Requires Node.js 20+, MySQL 8 and Redis Stack (RediSearch is used for vector search).
 ```bash
 cd back
-cp .env.example .env   # fill in DB_* and JWT_SECRET at least
+cp .env.example .env   # al menos DB_* y JWT_SECRET
 npm ci
-npm run db:create
-npm run db:migrate
-npm run db:seed
+npm run db:create && npm run db:migrate && npm run db:seed
 npm run dev
 ```
 
-Tests need a MySQL test database with migrations applied (`DB_NAME=nexus_test`):
+Pruebas (base `nexus_test` con migraciones aplicadas):
+
 ```bash
 npm run lint
 npm test
 ```
 
-### 2. Backend with Docker
-```bash
-cp .env.example .env
-cp back/.env.example back/.env
-docker compose up -d --build
-```
-Migrations run automatically before the API starts. The API listens on `127.0.0.1:3000`;
-put a reverse proxy with TLS (Nginx, Caddy) in front of it.
+El contrato de la API está en `back/docs/openapi.yaml`; una prueba exige
+que cada ruta esté documentada.
 
-### 3. Mobile App Setup
+## App
+
 ```bash
 cd app_mobile
 flutter pub get
-# Generate Riverpod/Freezed files
 dart run build_runner build --delete-conflicting-outputs
-flutter run
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3000/api/v1 --dart-define=SOCKET_URL=http://10.0.2.2:3000
 ```
 
-## 🔐 Security
-- Powered by `freerasp` (Anti-Tampering/Root/Jailbreak detection on mobile).
-- Strict environment validation via `envalid` on Node.js.
-- CI runs lint, migrations, tests and a dependency audit on every pull request.
+Más detalles en `app_mobile/README.md`.
+
+## Producción
+
+Ver [DEPLOY.md](DEPLOY.md).
+
+## Seguridad
+
+- Variables de entorno validadas al arrancar (`envalid`); en producción la API
+  no arranca con secretos débiles o faltantes.
+- Sesiones con token de acceso corto y renovación rotativa.
+- Los secretos (IA, Cloudinary, correo) solo viven en el servidor; la app pide
+  firmas y respuestas a la API.
+- La app usa FreeRASP contra apps modificadas o código inyectado.
+- La CI revisa lint, migraciones (ida y vuelta), pruebas, auditoría de
+  dependencias, la imagen Docker y la app (análisis, pruebas y APK).
