@@ -1,6 +1,7 @@
 const authenticateSocket = require('./auth.middleware');
 const logger = require('../utils/logger');
 const presenceService = require('../modules/communications/presence.service');
+const chatRealtime = require('../modules/chat/chat.realtime');
 
 /**
  * Configura los event handlers de Socket.IO.
@@ -14,10 +15,14 @@ function setupSocketHandlers(io) {
         logger.info(`[Socket.IO] User ${socket.username} connected (${socket.id})`);
 
         // Marcar usuario como online
-        await presenceService.setUserOnline(socket.userId, socket.id);
+        const cameOnline = await presenceService.setUserOnline(socket.userId, socket.id);
 
-        // Unir al usuario a su sala personal (para notificaciones)
+        // Unir al usuario a su sala personal (para notificaciones y mensajes)
         socket.join(`user:${socket.userId}`);
+
+        // Chat en vivo
+        chatRealtime.register(socket);
+        if (cameOnline) chatRealtime.announcePresence(socket.userId, true).catch(() => {});
 
         // --- Event Handlers ---
 
@@ -48,7 +53,8 @@ function setupSocketHandlers(io) {
         // Desconexión
         socket.on('disconnect', async () => {
             logger.info(`[Socket.IO] User ${socket.username} disconnected (${socket.id})`);
-            await presenceService.setUserOffline(socket.userId, socket.id);
+            const wentOffline = await presenceService.setUserOffline(socket.userId, socket.id);
+            if (wentOffline) chatRealtime.announcePresence(socket.userId, false).catch(() => {});
         });
     });
 

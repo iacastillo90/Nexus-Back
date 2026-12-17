@@ -14,6 +14,11 @@ module.exports = (sequelize, DataTypes) => {
   const Bookmark = sequelize.define(
     'Bookmark',
     {
+      id: {
+        type: DataTypes.UUID,
+        defaultValue: DataTypes.UUIDV4,
+        primaryKey: true,
+      },
       userId: {
         type: DataTypes.UUID,
         field: 'user_id',
@@ -21,7 +26,6 @@ module.exports = (sequelize, DataTypes) => {
           model: 'users',
           key: 'id',
         },
-        primaryKey: true,
       },
       postId: {
         type: DataTypes.UUID,
@@ -30,7 +34,6 @@ module.exports = (sequelize, DataTypes) => {
           model: 'posts',
           key: 'id',
         },
-        primaryKey: true,
       },
     },
     {

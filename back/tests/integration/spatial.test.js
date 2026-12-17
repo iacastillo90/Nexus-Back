@@ -80,8 +80,7 @@ describe('Reality Layers Integration', () => {
                 });
 
             expect(res.status).toBe(201);
-            expect(res.body.geolocation).toBeDefined();
-            expect(res.body.geolocation.coordinates).toEqual([-73.9855, 40.7580]); // GeoJSON: [lng, lat]
+            expect(res.body.data.location).toEqual({ lat: 40.7580, lng: -73.9855 });
             // My service implementation: coordinates: [location.lat, location.lng] -> This might be wrong order for GeoJSON standard (lng, lat).
             // Let's verify what comes back.
         });
@@ -119,6 +118,8 @@ describe('Reality Layers Integration', () => {
             expect(contents).toContain('Hello from Times Square!');
             expect(contents).toContain('Nearby post');
             expect(contents).not.toContain('Far away post');
+            // Ordenados por cercanía, con la distancia en metros
+            expect(res.body.data[0].distance).toBeLessThan(1000);
         });
     });
 });

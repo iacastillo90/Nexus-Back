@@ -25,6 +25,21 @@ module.exports = (sequelize) => {
         type: DataTypes.STRING(1000), // Límite generoso, podemos validarlo en Zod
         allowNull: false,
       },
+      contentDna: {
+        type: DataTypes.STRING(64),
+        allowNull: true,
+        field: 'contentDna',
+      },
+      realityLayer: {
+        type: DataTypes.STRING(32),
+        allowNull: true,
+        field: 'reality_layer',
+      },
+      locationName: {
+        type: DataTypes.STRING(120),
+        allowNull: true,
+        field: 'location_name',
+      },
       mediaUrls: {
         type: DataTypes.JSON,
         allowNull: true,

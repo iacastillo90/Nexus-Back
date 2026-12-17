@@ -102,5 +102,38 @@ describe('Vibes Dashboard Integration', () => {
             expect(res.body.data).toHaveProperty('negative');
         });
     });
+    describe('vistas de la app', () => {
+        it('returns my vibes in the app shape', async () => {
+            const res = await request(app)
+                .get(`/api/v1/vibes/user/${user.id}`)
+                .set('Authorization', `Bearer ${authToken}`)
+                .expect(200);
+            expect(res.body.data).toMatchObject({ userId: user.id, vibeScore: 55, emotions: { joy: 0.45 } });
+            expect(res.body.data.emotions).not.toHaveProperty('boredom');
+            expect(new Date(res.body.data.timestamp).toString()).not.toBe('Invalid Date');
+        });
+
+        it('does not show another person\'s vibes', async () => {
+            await request(app)
+                .get('/api/v1/vibes/user/00000000-0000-4000-8000-000000000000')
+                .set('Authorization', `Bearer ${authToken}`)
+                .expect(403);
+        });
+
+        it('returns the community pulse with every emotion', async () => {
+            const res = await request(app)
+                .get('/api/v1/vibes/community-pulse')
+                .set('Authorization', `Bearer ${authToken}`)
+                .expect(200);
+            expect(Object.keys(res.body.data.emotions).sort())
+                .toEqual(['anger', 'disgust', 'fear', 'joy', 'sadness', 'surprise']);
+            expect(res.body.data.emotions.joy).toBeGreaterThan(0);
+        });
+
+        it('discards unknown sentiments and emotions from the model', () => {
+            expect(vibesService.sanitizeAnalysis({ sentiment: 'ecstatic', emotionalTone: { joy: 3, hack: 1, fear: 'x' } }))
+                .toEqual({ sentiment: 'neutral', emotionalTone: { joy: 1 } });
+        });
+    });
 });
 

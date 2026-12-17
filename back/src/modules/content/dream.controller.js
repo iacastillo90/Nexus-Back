@@ -1,55 +1,33 @@
+/**
+ * Sueños colectivos. Respuestas { success, data }.
+ */
 const dreamService = require('./dream.service');
+const { readPage } = require('../../utils/pagination');
 
-/**
- * Crea un nuevo sueño.
- */
-async function createDream(req, res, next) {
+const handle = (fn) => async (req, res, next) => {
     try {
-        const { title, theme } = req.body;
-        const userId = req.user.id;
-
-        const dream = await dreamService.createDream(userId, title, theme);
-
-        res.status(201).json(dream);
-    } catch (error) {
-        next(error);
+        const { status = 200, data } = await fn(req);
+        res.status(status).json({ success: true, data });
+    } catch (err) {
+        next(err);
     }
-}
-
-/**
- * Agrega una contribución a un sueño.
- */
-async function addContribution(req, res, next) {
-    try {
-        const { id } = req.params;
-        const { content } = req.body;
-        const userId = req.user.id;
-
-        const contribution = await dreamService.addContribution(id, userId, content);
-
-        res.status(201).json(contribution);
-    } catch (error) {
-        next(error);
-    }
-}
-
-/**
- * Obtiene un sueño por ID.
- */
-async function getDream(req, res, next) {
-    try {
-        const { id } = req.params;
-        const dream = await dreamService.getDream(id);
-
-        res.status(200).json(dream);
-    } catch (error) {
-        next(error);
-    }
-}
-
-module.exports = {
-    createDream,
-    addContribution,
-    getDream
 };
 
+module.exports = {
+    listDreams: handle(async (req) => ({
+        data: await dreamService.listDreams(req.user.id, { status: req.query.status, ...readPage(req.query) }),
+    })),
+    createDream: handle(async (req) => ({ status: 201, data: await dreamService.createDream(req.user.id, req.body) })),
+    getDream: handle(async (req) => ({ data: await dreamService.getDream(req.params.id, req.user.id) })),
+    listContributions: handle(async (req) => ({
+        data: await dreamService.listContributions(req.params.id, req.user.id, readPage(req.query, 50)),
+    })),
+    addContribution: handle(async (req) => ({
+        status: 201, data: await dreamService.addContribution(req.params.id, req.user.id, req.body.content),
+    })),
+    likeDream: handle(async (req) => ({ data: await dreamService.toggleDreamLike(req.params.id, req.user.id) })),
+    likeContribution: handle(async (req) => ({
+        data: await dreamService.toggleContributionLike(req.params.contributionId, req.user.id),
+    })),
+    archiveDream: handle(async (req) => ({ data: await dreamService.archiveDream(req.params.id, req.user) })),
+};

@@ -34,6 +34,12 @@ module.exports = (sequelize) => {
                 allowNull: false,
                 field: 'user_id',
             },
+            position: {
+                type: DataTypes.INTEGER,
+                allowNull: false,
+                defaultValue: 0,
+                comment: 'Orden del aporte dentro del sueño (1, 2, 3…)',
+            },
         },
         {
             tableName: 'dream_contributions',

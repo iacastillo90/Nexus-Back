@@ -100,18 +100,18 @@ describe('Graph Worker Integration', () => {
             .get('/api/v1/graph/network')
             .expect(200);
 
-        expect(res.body.nodes).toBeInstanceOf(Array);
-        expect(res.body.nodes.length).toBeGreaterThanOrEqual(3);
+        expect(res.body.data.nodes).toBeInstanceOf(Array);
+        expect(res.body.data.nodes.length).toBeGreaterThanOrEqual(3);
 
         // Check if metrics are calculated
-        const node = res.body.nodes[0];
+        const node = res.body.data.nodes[0];
         expect(node.metadata.influence).toBeDefined();
         expect(node.metadata.community).toBeDefined();
         expect(node.metadata.degree).toBeDefined();
 
         // Check stats
-        expect(res.body.metadata.totalNodes).toBeGreaterThanOrEqual(3);
-        expect(res.body.metadata.totalEdges).toBeGreaterThanOrEqual(3);
+        expect(res.body.data.metadata.totalNodes).toBeGreaterThanOrEqual(3);
+        expect(res.body.data.metadata.totalEdges).toBeGreaterThanOrEqual(3);
     }, 15000); // Increased timeout for worker spawning
 
     it('should handle worker timeouts gracefully', async () => {

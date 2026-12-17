@@ -1,26 +1,14 @@
 const express = require('express');
+const { z } = require('zod');
 const verificationController = require('./verification.controller');
 const authMiddleware = require('../../middleware/auth');
+const validate = require('../../middleware/validator');
 const { mediaUpload, handle, cleanupUploads } = require('../../middleware/upload');
 const { cacheMiddleware } = require('../../middleware/cache');
 
 const router = express.Router();
 
-/**
- * GET /api/verify/:dnaHash
- * Verify content authenticity (public, no auth)
- * Cache: 1 hour (verifications don't change)
- */
-router.get('/:dnaHash',
-    cacheMiddleware((req) => `verify:${req.params.dnaHash}`, 3600),
-    verificationController.verifyContent
-);
-
-/**
- * POST /api/verify/media
- * Verify if media is duplicate (requires auth)
- * No cache (each file is unique)
- */
+/** POST /verify/media — ¿el archivo ya existe en Nexus? (requiere sesión) */
 router.post('/media',
     authMiddleware.authenticate,
     cleanupUploads,
@@ -28,5 +16,22 @@ router.post('/media',
     verificationController.checkMediaDuplicate
 );
 
-module.exports = router;
+/** POST /verify/qr — verifica lo que leyó el escáner (público). */
+router.post('/qr',
+    validate(z.object({ body: z.object({ qrData: z.string().trim().min(1).max(2048) }) })),
+    verificationController.verifyQr
+);
 
+/** GET /verify/:ref/dna — ADN de una publicación (público). */
+router.get('/:ref/dna', verificationController.getDna);
+
+/**
+ * GET /verify/:ref — verifica por ADN o id de publicación (público).
+ * Solo se guardan en caché las respuestas 2xx, una hora.
+ */
+router.get('/:ref',
+    cacheMiddleware((req) => `verify:${req.params.ref}`, 3600),
+    verificationController.verifyContent
+);
+
+module.exports = router;

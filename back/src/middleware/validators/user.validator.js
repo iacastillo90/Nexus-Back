@@ -84,7 +84,27 @@ const logoutSchema = z.object({
     body: z.object({ refreshToken: z.string().max(200).optional() }),
 });
 
+
+/** userId uuid o "me" (el propio). */
+const userRefParamSchema = z.object({
+    params: z.object({ userId: z.union([z.string().uuid(), z.literal('me')]) }),
+});
+
+const httpsUrl = z.string().url().max(255).refine((u) => u.startsWith('https://'), { message: 'Debe ser un enlace https.' });
+
+const updateProfileSchema = z.object({
+    body: z.object({
+        bio: z.string().trim().max(255).nullable().optional(),
+        location: z.string().trim().max(100).nullable().optional(),
+        website: httpsUrl.nullable().optional(),
+        avatar: httpsUrl.nullable().optional(),
+        coverImage: httpsUrl.nullable().optional(),
+    }),
+});
+
 module.exports = {
+    userRefParamSchema,
+    updateProfileSchema,
     createUserSchema,
     loginUserSchema,
     updateUserSchema,

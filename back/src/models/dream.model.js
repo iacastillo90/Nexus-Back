@@ -29,8 +29,18 @@ module.exports = (sequelize) => {
                 field: 'current_state',
                 comment: 'Current AI-generated state (text, image url, etc.)',
             },
+            description: { type: DataTypes.TEXT, allowNull: true },
+            maxContributions: {
+                type: DataTypes.INTEGER, allowNull: false, defaultValue: 10, field: 'max_contributions',
+            },
+            contributionCount: {
+                type: DataTypes.INTEGER, allowNull: false, defaultValue: 0, field: 'contribution_count',
+            },
+            tags: { type: DataTypes.JSON, allowNull: true },
+            viewCount: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0, field: 'view_count' },
+            completedAt: { type: DataTypes.DATE, allowNull: true, field: 'completed_at' },
             status: {
-                type: DataTypes.ENUM('ACTIVE', 'COMPLETED'),
+                type: DataTypes.ENUM('ACTIVE', 'COMPLETED', 'ARCHIVED'),
                 defaultValue: 'ACTIVE',
                 allowNull: false,
             },
@@ -56,6 +66,7 @@ module.exports = (sequelize) => {
             foreignKey: 'dreamId',
             as: 'contributions',
         });
+        Dream.hasMany(models.DreamLike, { foreignKey: 'dreamId', as: 'likes' });
     };
 
     return Dream;

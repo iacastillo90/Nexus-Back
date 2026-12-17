@@ -1,17 +1,31 @@
-/**
- * @fileoverview Rutas de usuarios. El registro está en /auth/register.
- * @module modules/users/user.routes
- */
 const express = require('express');
 const userController = require('./user.controller');
+const social = require('../social/social.controller');
 const validate = require('../../middleware/validator');
 const { authenticate } = require('../../middleware/auth');
-const { updateUserSchema, userIdParamSchema } = require('../../middleware/validators/user.validator');
+const { pageQuery } = require('../../utils/pagination');
+const {
+    updateUserSchema, userIdParamSchema, userRefParamSchema, updateProfileSchema,
+} = require('../../middleware/validators/user.validator');
 
+/** /api/v1/users */
 const router = express.Router();
+router.use(authenticate);
 
-router.get('/:userId', authenticate, validate(userIdParamSchema), userController.getUserById);
-router.put('/:userId', authenticate, validate(updateUserSchema), userController.updateUser);
-router.delete('/:userId', authenticate, validate(userIdParamSchema), userController.deleteUser);
+// Perfil propio (antes de /:userId)
+router.get('/me/profile', social.getProfile);
+router.put('/me/profile', validate(updateProfileSchema), social.updateMyProfile);
+
+router.get('/:userId/profile', validate(userRefParamSchema), social.getProfile);
+router.get('/:userId/karma', validate(userRefParamSchema), social.getKarma);
+router.get('/:userId/posts', validate(userRefParamSchema), validate(pageQuery), social.userPosts);
+router.get('/:userId/followers', validate(userRefParamSchema), validate(pageQuery), social.followers);
+router.get('/:userId/following', validate(userRefParamSchema), validate(pageQuery), social.following);
+router.post('/:userId/follow', validate(userIdParamSchema), social.follow);
+router.delete('/:userId/follow', validate(userIdParamSchema), social.unfollow);
+
+router.get('/:userId', validate(userIdParamSchema), userController.getUserById);
+router.put('/:userId', validate(updateUserSchema), userController.updateUser);
+router.delete('/:userId', validate(userIdParamSchema), userController.deleteUser);
 
 module.exports = router;

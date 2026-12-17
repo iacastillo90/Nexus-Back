@@ -129,5 +129,36 @@ describe('Social Challenges Integration', () => {
             expect(participant.completedAt).not.toBeNull();
         });
     });
+    describe('creating challenges', () => {
+        const body = () => ({
+            title: 'Semana feliz',
+            type: 'weekly',
+            requirements: { type: 'post_sentiment', value: 'positive', count: 3 },
+            reward: { points: 20 },
+            startDate: new Date().toISOString(),
+            endDate: new Date(Date.now() + 86400000).toISOString(),
+        });
+
+        it('is not open to regular users', async () => {
+            await request(app)
+                .post('/api/v1/challenges')
+                .set('Authorization', `Bearer ${signTestToken({ id: user.id, username: user.username, role: 'user' })}`)
+                .send(body())
+                .expect(403);
+        });
+
+        it('lets an admin create a valid challenge and rejects bad dates', async () => {
+            const admin = `Bearer ${signTestToken({ id: user.id, username: user.username, role: 'admin' })}`;
+            const res = await request(app).post('/api/v1/challenges').set('Authorization', admin).send(body()).expect(201);
+            expect(res.body.data).toMatchObject({ title: 'Semana feliz', type: 'weekly' });
+            await Challenge.destroy({ where: { id: res.body.data.id } });
+
+            await request(app)
+                .post('/api/v1/challenges')
+                .set('Authorization', admin)
+                .send({ ...body(), endDate: new Date(Date.now() - 86400000).toISOString() })
+                .expect(400);
+        });
+    });
 });
 

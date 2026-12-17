@@ -18,7 +18,7 @@ async function getNetworkGraph(req, res, next) {
             community
         });
 
-        res.status(200).json(graph);
+        res.status(200).json({ success: true, data: graph });
     } catch (error) {
         next(error);
     }
@@ -36,7 +36,7 @@ async function getUserNeighborhood(req, res, next) {
 
         const graph = await graphService.getUserNeighborhood(userId, depth);
 
-        res.status(200).json(graph);
+        res.status(200).json({ success: true, data: graph });
     } catch (error) {
         next(error);
     }
@@ -54,6 +54,7 @@ async function getInfluentialUsers(req, res, next) {
         const influencers = await graphService.getInfluentialUsers(limit);
 
         res.status(200).json({
+            success: true,
             data: influencers,
             meta: {
                 total: influencers.length

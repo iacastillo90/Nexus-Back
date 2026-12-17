@@ -23,10 +23,14 @@ module.exports = (sequelize, DataTypes) => {
   const Profile = sequelize.define(
     'Profile',
     {
+      id: {
+        type: DataTypes.UUID,
+        defaultValue: DataTypes.UUIDV4,
+        primaryKey: true,
+      },
       // Usamos el userId como clave primaria para forzar una relación 1 a 1
       userId: {
         type: DataTypes.UUID,
-        primaryKey: true,
         allowNull: false,
         field: 'user_id',
         references: {

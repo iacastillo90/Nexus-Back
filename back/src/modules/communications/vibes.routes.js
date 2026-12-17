@@ -6,7 +6,6 @@
 const express = require('express');
 const vibesController = require('./vibes.controller');
 const authMiddleware = require('../../middleware/auth');
-const { checkQuota } = require('../../middleware/quota.middleware');
 
 const router = express.Router();
 
@@ -21,6 +20,12 @@ router.get('/dashboard',
 router.get('/community',
     vibesController.getCommunityVibes
 );
+
+// GET /api/v1/vibes/user/:userId - Vibras del usuario con la forma de la app
+router.get('/user/:userId', vibesController.getUserVibes);
+
+// GET /api/v1/vibes/community-pulse - Emociones promedio de la comunidad
+router.get('/community-pulse', vibesController.getCommunityPulse);
 
 module.exports = router;
 

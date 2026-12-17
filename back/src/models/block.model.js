@@ -14,6 +14,11 @@ module.exports = (sequelize, DataTypes) => {
   const Block = sequelize.define(
     'Block',
     {
+      id: {
+        type: DataTypes.UUID,
+        defaultValue: DataTypes.UUIDV4,
+        primaryKey: true,
+      },
       // El usuario que inicia el bloqueo
       blockerId: {
         type: DataTypes.UUID,
@@ -22,7 +27,6 @@ module.exports = (sequelize, DataTypes) => {
           model: 'users',
           key: 'id',
         },
-        primaryKey: true,
       },
       // El usuario que es bloqueado
       blockedId: {
@@ -32,7 +36,6 @@ module.exports = (sequelize, DataTypes) => {
           model: 'users',
           key: 'id',
         },
-        primaryKey: true,
       },
     },
     {

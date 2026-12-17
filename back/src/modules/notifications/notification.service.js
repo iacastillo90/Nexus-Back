@@ -1,95 +1,93 @@
-const { Notification } = require('../../models');
+/**
+ * Notificaciones dentro de la app (seguidores, me gusta, comentarios...).
+ * Se guardan en la base y se avisan en vivo por Socket.IO a `user:<id>`.
+ */
+const { Notification, User } = require('../../models');
 const logger = require('../../utils/logger');
 
-/**
- * Crea una notificación y la emite en tiempo real.
- * @param {string} userId - ID del usuario receptor
- * @param {string} type - Tipo de notificación (like, comment, follow, etc.)
- * @param {Object} data - Datos adicionales
- * @returns {Promise<Object>} Notificación creada
- */
-async function createNotification(userId, type, data) {
-    try {
-        const notification = await Notification.create({
-            userId,
-            type,
-            content: data.content || '',
-            relatedId: data.relatedId || null,
-            relatedType: data.relatedType || null,
-            isRead: false
-        });
-
-        // Emitir en tiempo real
-        const { getIO } = require('../../config/socket');
-        try {
-            const io = getIO();
-            io.to(`user:${userId}`).emit('notification:new', {
-                id: notification.id,
-                type: notification.type,
-                content: notification.content,
-                createdAt: notification.createdAt
-            });
-            logger.debug(`[NotificationService] Emitted notification to user ${userId}`);
-        } catch (socketError) {
-            // Socket.IO no inicializado o usuario no conectado - no es crítico
-            logger.debug(`[NotificationService] Could not emit notification: ${socketError.message}`);
-        }
-
-        return notification;
-    } catch (error) {
-        logger.error(`[NotificationService] Error creating notification: ${error.message}`);
-        throw error;
-    }
-}
-
-/**
- * Obtiene las notificaciones de un usuario.
- * @param {string} userId - ID del usuario
- * @param {number} limit - Cantidad de notificaciones
- * @returns {Promise<Object[]>} Lista de notificaciones
- */
-async function getNotifications(userId, limit = 20) {
-    try {
-        return await Notification.findAll({
-            where: { userId },
-            order: [['createdAt', 'DESC']],
-            limit
-        });
-    } catch (error) {
-        logger.error(`[NotificationService] Error fetching notifications: ${error.message}`);
-        throw error;
-    }
-}
-
-/**
- * Marca una notificación como leída.
- * @param {string} notificationId - ID de la notificación
- * @param {string} userId - ID del usuario (para verificar ownership)
- * @returns {Promise<boolean>} True si se marcó correctamente
- */
-async function markAsRead(notificationId, userId) {
-    try {
-        const notification = await Notification.findOne({
-            where: { id: notificationId, userId }
-        });
-
-        if (!notification) {
-            throw new Error('Notification not found');
-        }
-
-        notification.isRead = true;
-        await notification.save();
-
-        return true;
-    } catch (error) {
-        logger.error(`[NotificationService] Error marking as read: ${error.message}`);
-        throw error;
-    }
-}
-
-module.exports = {
-    createNotification,
-    getNotifications,
-    markAsRead
+const TEXT = {
+    follow: (name) => ({ title: 'Nuevo seguidor', message: `${name} empezó a seguirte` }),
+    like: (name) => ({ title: 'Nuevo me gusta', message: `A ${name} le gustó tu publicación` }),
+    comment: (name) => ({ title: 'Nuevo comentario', message: `${name} comentó tu publicación` }),
+    comment_like: (name) => ({ title: 'Nuevo me gusta', message: `A ${name} le gustó tu comentario` }),
+    message: (name) => ({ title: 'Nuevo mensaje', message: `${name} te envió un mensaje` }),
+    system: () => ({ title: 'Nexus', message: '' }),
 };
 
+/** Forma que lee la app. */
+function present(n) {
+    const sender = n.sender || {};
+    const name = sender.username || 'Alguien';
+    const text = (TEXT[n.type] || TEXT.system)(name);
+    return {
+        id: n.id,
+        userId: n.recipientId,
+        type: n.type,
+        title: text.title,
+        message: text.message,
+        actorId: n.senderId,
+        actorName: sender.username || null,
+        actorAvatar: sender.avatarUrl || null,
+        targetId: n.postId || null,
+        createdAt: n.createdAt,
+        isRead: n.read,
+    };
+}
+
+const withSender = { model: User, as: 'sender', attributes: ['id', 'username', 'avatarUrl'] };
+
+/**
+ * Crea y avisa una notificación. Nunca a uno mismo. No rompe la acción que
+ * la originó si falla.
+ * @param {{ recipientId: string, senderId: string, type: string, postId?: string }} data
+ */
+async function notify({ recipientId, senderId, type, postId = null }) {
+    if (!recipientId || recipientId === senderId) return null;
+    try {
+        const created = await Notification.create({ recipientId, senderId, type, postId, read: false });
+        const full = await Notification.findByPk(created.id, { include: [withSender] });
+        const payload = present(full);
+        try {
+            const { getIO } = require('../../config/socket');
+            getIO().to(`user:${recipientId}`).emit('notification:new', payload);
+        } catch {
+            // Socket.IO no iniciado (tests o tareas): basta con guardarla.
+        }
+        return payload;
+    } catch (error) {
+        logger.error(`[NotificationService] No se pudo crear: ${error.message}`);
+        return null;
+    }
+}
+
+async function list(userId, { limit = 20, offset = 0 } = {}) {
+    const rows = await Notification.findAll({
+        where: { recipientId: userId },
+        include: [withSender],
+        order: [['createdAt', 'DESC']],
+        limit,
+        offset,
+    });
+    return rows.map(present);
+}
+
+async function markAsRead(notificationId, userId) {
+    const [count] = await Notification.update({ read: true }, { where: { id: notificationId, recipientId: userId } });
+    return count > 0;
+}
+
+async function markAllAsRead(userId) {
+    const [count] = await Notification.update({ read: true }, { where: { recipientId: userId, read: false } });
+    return count;
+}
+
+async function remove(notificationId, userId) {
+    const count = await Notification.destroy({ where: { id: notificationId, recipientId: userId } });
+    return count > 0;
+}
+
+async function unreadCount(userId) {
+    return Notification.count({ where: { recipientId: userId, read: false } });
+}
+
+module.exports = { notify, list, markAsRead, markAllAsRead, remove, unreadCount, present };

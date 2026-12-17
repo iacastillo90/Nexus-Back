@@ -17,20 +17,13 @@ async function setUserOnline(userId, socketId) {
         await client.sAdd(`presence:user:${userId}:sockets`, socketId);
 
         // Agregar usuario al set de usuarios online
-        await client.sAdd(PRESENCE_KEY, userId);
-
-        // Emitir evento de usuario online
-        const { getIO } = require('../../config/socket');
-        try {
-            const io = getIO();
-            io.emit('user:online', { userId });
-        } catch (socketError) {
-            logger.debug(`[PresenceService] Could not emit online event: ${socketError.message}`);
-        }
+        const added = await client.sAdd(PRESENCE_KEY, userId);
 
         logger.debug(`[PresenceService] User ${userId} is now online`);
+        return added > 0;
     } catch (error) {
         logger.error(`[PresenceService] Error setting user online: ${error.message}`);
+        return false;
     }
 }
 
@@ -56,19 +49,13 @@ async function setUserOffline(userId, socketId) {
             // Limpiar set de sockets
             await client.del(`presence:user:${userId}:sockets`);
 
-            // Emitir evento de usuario offline
-            const { getIO } = require('../../config/socket');
-            try {
-                const io = getIO();
-                io.emit('user:offline', { userId });
-            } catch (socketError) {
-                logger.debug(`[PresenceService] Could not emit offline event: ${socketError.message}`);
-            }
-
             logger.debug(`[PresenceService] User ${userId} is now offline`);
+            return true;
         }
+        return false;
     } catch (error) {
         logger.error(`[PresenceService] Error setting user offline: ${error.message}`);
+        return false;
     }
 }
 

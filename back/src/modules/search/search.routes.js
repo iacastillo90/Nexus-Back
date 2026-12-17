@@ -1,22 +1,32 @@
-const express = require('express');
-const router = express.Router();
-const searchController = require('./search.controller');
-const { authenticate } = require('../../middleware/auth');
-
 /**
- * @fileoverview Rutas para la búsqueda semántica.
- * @module routes/searchRoutes
+ * @fileoverview Búsqueda de personas, publicaciones y etiquetas.
  */
+const express = require('express');
+const { z } = require('zod');
+const { authenticate } = require('../../middleware/auth');
+const validate = require('../../middleware/validator');
+const { pageQuery } = require('../../utils/pagination');
+const controller = require('./search.controller');
 
-// Todas las rutas de búsqueda requieren autenticación
+const router = express.Router();
+
+const searchSchema = pageQuery.extend({
+    query: pageQuery.shape.query.extend({
+        q: z.string().trim().min(1, 'Escribe algo para buscar.').max(100),
+        type: z.enum(['all', 'user', 'post', 'tag']).optional(),
+    }),
+});
+
+const trendingSchema = z.object({
+    query: z.object({ limit: z.coerce.number().int().min(1).max(30).optional() }).passthrough(),
+});
+
 router.use(authenticate);
 
-/**
- * @route GET /api/v1/search
- * @desc Realiza una búsqueda semántica de posts.
- * @access Private
- */
-router.get('/', searchController.searchPosts);
+/** GET /api/v1/search?q=&type=all|user|post|tag&offset=&limit= */
+router.get('/', validate(searchSchema), controller.search);
+
+/** GET /api/v1/search/trending-tags — etiquetas más usadas de la última semana. */
+router.get('/trending-tags', validate(trendingSchema), controller.trendingTags);
 
 module.exports = router;
-
