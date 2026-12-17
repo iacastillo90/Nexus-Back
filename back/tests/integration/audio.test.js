@@ -1,5 +1,5 @@
 const request = require('supertest');
-const jwt = require('jsonwebtoken');
+const { signTestToken } = require('../helpers/auth');
 const app = require('../../src/app');
 
 // Mock Redis
@@ -68,7 +68,7 @@ describe('Audio Integration', () => {
         });
         userId = user.id;
 
-        token = jwt.sign({ id: userId, username: user.username }, process.env.JWT_SECRET);
+        token = signTestToken({ id: userId, username: user.username }, process.env.JWT_SECRET);
 
         post = await Post.create({
             userId,

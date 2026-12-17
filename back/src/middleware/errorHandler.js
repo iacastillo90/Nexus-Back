@@ -31,6 +31,7 @@ function errorHandler(err, req, res, next) {
     res.status(statusCode).json({
         error: err.name || 'Error',
         message: message,
+        ...(err.details && { details: err.details }),
         // En desarrollo, podemos enviar más detalles
         ...(process.env.NODE_ENV !== 'production' && { stack: err.stack }),
     });

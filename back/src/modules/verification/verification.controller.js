@@ -82,7 +82,7 @@ async function checkMediaDuplicate(req, res, next) {
 
         logger.info('[VerificationController] Checking media duplicate', {
             userId: req.user.id,
-            filename: req.file.originalname
+            size: req.file.size
         });
 
         const result = await contentDNAService.detectDuplicateMedia(mediaPath);
@@ -90,7 +90,7 @@ async function checkMediaDuplicate(req, res, next) {
         res.json({
             success: true,
             isDuplicate: result.isDuplicate,
-            ...(result.isDuplicate && { matches: result.matches })
+            ...(result.isDuplicate && { originalDna: result.originalDna })
         });
 
     } catch (error) {

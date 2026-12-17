@@ -15,13 +15,7 @@ const logger = require('../../utils/logger');
 async function createPost(req, res, next) {
     try {
         const { content, mediaUrl, location, arMetadata } = req.body;
-        // Asumimos que req.user existe gracias al authMiddleware (que debemos asegurar que esté)
-        // Si no hay authMiddleware aún, usaremos un ID dummy o fallará.
-        const authorId = req.user ? req.user.id : req.body.authorId;
-
-        if (!authorId) {
-            return res.status(401).json({ error: 'Unauthorized: User ID required' });
-        }
+        const authorId = req.user.id;
 
         const post = await postService.createPost(authorId, content, mediaUrl, location, arMetadata);
 

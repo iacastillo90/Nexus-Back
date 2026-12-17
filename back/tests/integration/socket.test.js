@@ -1,7 +1,7 @@
 const http = require('http');
 const { Server } = require('socket.io');
 const Client = require('socket.io-client');
-const jwt = require('jsonwebtoken');
+const { signTestToken } = require('../helpers/auth');
 const app = require('../../src/app');
 const { initSocketIO } = require('../../src/config/socket');
 const setupSocketHandlers = require('../../src/socket');
@@ -56,7 +56,7 @@ describe('Socket.IO Integration', () => {
         });
         userId = user.id;
 
-        token = jwt.sign({ id: userId, username: user.username }, process.env.JWT_SECRET);
+        token = signTestToken({ id: userId, username: user.username }, process.env.JWT_SECRET);
 
         // Setup HTTP server and Socket.IO
         httpServer = http.createServer(app);

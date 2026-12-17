@@ -47,7 +47,7 @@ class VoiceService {
 
             if (profile) {
                 profile.elevenLabsVoiceId = voiceId;
-                profile.samples = samplePaths;
+                profile.samples = samplePaths.map((p) => path.basename(p));
                 profile.status = 'ready';
                 await profile.save();
             } else {
@@ -55,7 +55,7 @@ class VoiceService {
                     userId,
                     elevenLabsVoiceId: voiceId,
                     status: 'ready',
-                    samples: samplePaths
+                    samples: samplePaths.map((p) => path.basename(p))
                 });
             }
 

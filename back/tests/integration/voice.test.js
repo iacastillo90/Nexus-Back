@@ -1,7 +1,7 @@
 const request = require('supertest');
 const app = require('../../src/app');
 const { User, VoiceProfile } = require('../../src/models');
-const jwt = require('jsonwebtoken');
+const { signTestToken } = require('../helpers/auth');
 const AIFactory = require('../../src/services/ai/ai.factory');
 const voiceService = require('../../src/modules/communications/voice.service');
 const path = require('path');
@@ -17,7 +17,7 @@ jest.mock('../../src/services/quota.service', () => ({
 }));
 
 const generateToken = (user) => {
-    return jwt.sign(
+    return signTestToken(
         { id: user.id, username: user.username, role: user.role },
         process.env.JWT_SECRET || 'default_secret_do_not_use_in_prod',
         { expiresIn: '1h' }

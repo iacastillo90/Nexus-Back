@@ -11,7 +11,7 @@ RUN npm ci --omit=dev \
     && npm cache clean --force
 
 COPY --chown=node:node . .
-RUN mkdir -p uploads/samples uploads/audio_cache && chown -R node:node uploads
+RUN mkdir -p uploads/samples uploads/audio_cache uploads/tmp && chown -R node:node uploads
 
 USER node
 EXPOSE 3000

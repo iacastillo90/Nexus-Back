@@ -1,48 +1,54 @@
 /**
- * @fileoverview Main application setup.
- * Configures Express, middlewares, and routes.
+ * @fileoverview Configuración de Express: seguridad, parsers, rutas y errores.
  * @module app
  */
-// /Nexus-Back/src/app.js
-
-// 1. Dependencias principales
+const path = require('path');
 const express = require('express');
-const dotenv = require('dotenv');
+const helmet = require('helmet');
+const cors = require('cors');
 
-// 2. Cargar variables de entorno ANTES que nada
-dotenv.config();
+const logger = require('./utils/logger');
+const { config } = require('./config');
+const mainRouter = require('./routes');
+const { errorHandler } = require('./middleware/errorHandler');
+const { apiLimiter } = require('./middleware/rateLimit');
 
-// 3. Importar Rutas y Middlewares
-const logger = require('./utils/logger'); // Nuestro logger
-const mainRouter = require('./routes'); // Descomentar cuando creemos rutas
-const { errorHandler } = require('./middleware/errorHandler'); // Descomentar
-
-// Importamos nuestra configuración de BD
-const { syncDatabase } = require('./models');
-
-// 4. Creación de la instancia de Express
 const app = express();
 
-// --- Configuración de Middlewares Esenciales ---
+// Detrás de Nginx: confiar en N saltos para leer la IP real (límites por IP).
+if (config.trustProxy > 0) {
+  app.set('trust proxy', config.trustProxy);
+}
 
-// Middleware para parsear JSON (body-parser moderno)
-app.use(express.json());
+// Cabeceras de seguridad. La API no sirve HTML, así que la CSP puede ser estricta.
+app.use(helmet());
 
-// --- Sincronizar Base de Datos ---
-// syncDatabase(); // Se mueve a server.js
+// CORS: solo orígenes web conocidos. La app móvil no envía Origin.
+app.use(
+  cors({
+    origin(origin, callback) {
+      if (!origin || config.corsOrigins.includes(origin)) return callback(null, true);
+      return callback(null, false);
+    },
+    credentials: true,
+  })
+);
 
-// Middleware para parsear 'application/x-www-form-urlencoded'
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: '100kb' }));
+app.use(express.urlencoded({ extended: true, limit: '100kb' }));
 
-// Servir archivos estáticos (audio files y deep links)
-app.use('/public', express.static('public'));
-app.use('/.well-known', express.static('public/.well-known'));
+// Archivos estáticos (deep links)
+const publicDir = path.join(__dirname, '..', 'public');
+app.use('/public', express.static(publicDir));
+app.use('/.well-known', express.static(path.join(publicDir, '.well-known')));
 
-// Middleware simple para loggear todas las requests (usando Winston)
+// Log de cada petición sin query string (puede llevar tokens)
 app.use((req, res, next) => {
-  logger.info(`[Request] ${req.method} ${req.originalUrl}`);
+  logger.info(`[Request] ${req.method} ${req.path}`);
   next();
 });
+
+app.use('/api/v1', apiLimiter);
 
 // --- Rutas de la Aplicación ---
 
@@ -54,8 +60,7 @@ app.get('/api/v1/health', (req, res) => {
   });
 });
 
-// Agregador principal de rutas (ej. /api/v1/...)
-app.use('/api/v1', mainRouter); // Descomentar cuando tengamos rutas
+app.use('/api/v1', mainRouter);
 
 // --- Manejo de Errores ---
 
@@ -63,14 +68,10 @@ app.use('/api/v1', mainRouter); // Descomentar cuando tengamos rutas
 app.use((req, res) => {
   res.status(404).json({
     error: 'Not Found',
-    message: `La ruta ${req.originalUrl} no fue encontrada en Nexus-Back.`,
+    message: `La ruta ${req.path} no existe.`,
   });
 });
 
-// Middleware de manejo de errores global (nuestro errorHandler.js)
-app.use(errorHandler); // Descomentar cuando esté implementado
+app.use(errorHandler);
 
-// 5. Exportar la aplicación
-// Esto permite que server.js la importe para iniciarla
-// y que nuestros tests (Supertest) la importen para probarla.
 module.exports = app;

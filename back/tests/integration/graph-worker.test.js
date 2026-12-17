@@ -1,5 +1,5 @@
 const request = require('supertest');
-const jwt = require('jsonwebtoken');
+const { signTestToken } = require('../helpers/auth');
 const app = require('../../src/app');
 const { sequelize } = require('../../src/models');
 const path = require('path');
@@ -89,7 +89,7 @@ describe('Graph Worker Integration', () => {
         await Follow.create({ followerId: user2Id, followingId: user3Id });
         await Follow.create({ followerId: user3Id, followingId: user1Id });
 
-        token = jwt.sign({ id: user1Id, username: 'workeruser1' }, process.env.JWT_SECRET || 'default_secret_do_not_use_in_prod');
+        token = signTestToken({ id: user1Id, username: 'workeruser1' }, process.env.JWT_SECRET || 'default_secret_do_not_use_in_prod');
     }, 30000);
 
     afterAll(async () => {

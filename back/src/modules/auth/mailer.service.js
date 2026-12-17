@@ -1,85 +1,86 @@
+/**
+ * Correos de cuenta (recuperar contraseña, verificar correo).
+ *
+ * - Los enlaces salen de APP_PUBLIC_URL.
+ * - Los registros nunca llevan el enlace ni el correo completo, porque el
+ *   enlace funciona como una contraseña de un solo uso.
+ * - Sin SMTP_PASS solo se simula el envío fuera de producción; en
+ *   producción es un error, para no dejar cuentas sin poder recuperarse.
+ */
 const nodemailer = require('nodemailer');
 const { env } = require('../../config');
 const logger = require('../../utils/logger');
 
+/** "ana@correo.com" → "a***@correo.com" */
+const maskEmail = (email) => String(email).replace(/^(.).*(@.*)$/, '$1***$2');
+
+const layout = (title, body, cta, link) => `
+  <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 20px; border: 1px solid #333; background-color: #050505; color: #fff;">
+    <h2 style="color: #00E5FF; text-align: center;">${title}</h2>
+    ${body}
+    <div style="text-align: center; margin: 30px 0;">
+      <a href="${link}" style="background-color: #00E5FF; color: #000; padding: 12px 24px; text-decoration: none; border-radius: 4px; font-weight: bold;">${cta}</a>
+    </div>
+    <p style="color: #888; font-size: 12px;">Si el botón no funciona, copia este enlace en tu navegador:<br>${link}</p>
+    <p style="color: #888; font-size: 12px; text-align: center;">© ${new Date().getFullYear()} Nexus Social</p>
+  </div>`;
+
 class MailerService {
   constructor() {
     this.transporter = nodemailer.createTransport({
-      host: env.SMTP_HOST || 'smtp.sendgrid.net',
-      port: env.SMTP_PORT || 587,
-      auth: {
-        user: env.SMTP_USER || 'apikey',
-        pass: env.SMTP_PASS, // Add to env
-      },
+      host: env.SMTP_HOST,
+      port: env.SMTP_PORT,
+      secure: env.SMTP_PORT === 465,
+      auth: { user: env.SMTP_USER, pass: env.SMTP_PASS },
     });
   }
 
-  async sendPasswordRecoveryEmail(to, token) {
-    const recoveryLink = `https://nexus-social.com/recover-password?token=${token}`;
-    const mailOptions = {
-      from: '"Nexus Social" <noreply@nexus-social.com>',
-      to,
-      subject: 'Recuperación de Contraseña - Nexus',
-      html: `
-        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 20px; border: 1px solid #333; background-color: #050505; color: #fff;">
-          <h2 style="color: #00E5FF; text-align: center;">Nexus: Consciencia Digital</h2>
-          <p>Hemos recibido una solicitud para restablecer tu contraseña.</p>
-          <p>Haz clic en el siguiente enlace para crear una nueva contraseña:</p>
-          <div style="text-align: center; margin: 30px 0;">
-            <a href="${recoveryLink}" style="background-color: #00E5FF; color: #000; padding: 12px 24px; text-decoration: none; border-radius: 4px; font-weight: bold;">Restablecer Contraseña</a>
-          </div>
-          <p>Si no fuiste tú, ignora este correo.</p>
-          <p style="color: #888; font-size: 12px; text-align: center;">© ${new Date().getFullYear()} Nexus Social</p>
-        </div>
-      `,
-    };
+  link(path, token) {
+    const base = env.APP_PUBLIC_URL.replace(/\/+$/, '');
+    return `${base}${path}?token=${encodeURIComponent(token)}`;
+  }
 
-    try {
-      if (!env.SMTP_PASS) {
-        logger.warn('[MailerService] SMTP_PASS not set. Simulating email send.');
-        logger.info(`[MailerService] Simulated email to ${to} with link ${recoveryLink}`);
-        return true;
+  async send(kind, to, subject, html, link) {
+    if (!env.SMTP_PASS) {
+      if (env.NODE_ENV === 'production') {
+        throw new Error('El correo no está configurado (falta SMTP_PASS).');
       }
-      await this.transporter.sendMail(mailOptions);
-      logger.info(`[MailerService] Password recovery email sent to ${to}`);
+      logger.warn(`[MailerService] SMTP sin configurar: correo de ${kind} simulado para ${maskEmail(to)}`);
+      if (env.NODE_ENV === 'development') logger.debug(`[MailerService] Enlace de ${kind} (solo desarrollo): ${link}`);
+      return true;
+    }
+    try {
+      await this.transporter.sendMail({ from: env.MAIL_FROM, to, subject, html });
+      logger.info(`[MailerService] Correo de ${kind} enviado a ${maskEmail(to)}`);
       return true;
     } catch (error) {
-      logger.error(`[MailerService] Error sending email: ${error.message}`);
+      logger.error(`[MailerService] Falló el envío de ${kind}: ${error.message}`);
       throw error;
     }
   }
 
-  async sendVerificationEmail(to, token) {
-    const verificationLink = `https://nexus-social.com/verify-email?token=${token}`;
-    const mailOptions = {
-      from: '"Nexus Social" <noreply@nexus-social.com>',
-      to,
-      subject: 'Verifica tu cuenta - Nexus',
-      html: `
-        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; padding: 20px; border: 1px solid #333; background-color: #050505; color: #fff;">
-          <h2 style="color: #00E5FF; text-align: center;">Bienvenido a Nexus</h2>
-          <p>Por favor, verifica tu correo electrónico para activar tu cuenta.</p>
-          <div style="text-align: center; margin: 30px 0;">
-            <a href="${verificationLink}" style="background-color: #00E5FF; color: #000; padding: 12px 24px; text-decoration: none; border-radius: 4px; font-weight: bold;">Verificar Correo</a>
-          </div>
-        </div>
-      `,
-    };
+  async sendPasswordRecoveryEmail(to, token) {
+    const link = this.link('/recover-password', token);
+    const html = layout(
+      'Nexus: recupera tu contraseña',
+      '<p>Recibimos una solicitud para cambiar tu contraseña. El enlace vale por 15 minutos y se puede usar una sola vez.</p><p>Si no fuiste tú, ignora este correo.</p>',
+      'Cambiar contraseña',
+      link,
+    );
+    return this.send('recuperación', to, 'Recupera tu contraseña de Nexus', html, link);
+  }
 
-    try {
-      if (!env.SMTP_PASS) {
-        logger.warn('[MailerService] SMTP_PASS not set. Simulating email send.');
-        logger.info(`[MailerService] Simulated verification email to ${to} with link ${verificationLink}`);
-        return true;
-      }
-      await this.transporter.sendMail(mailOptions);
-      logger.info(`[MailerService] Verification email sent to ${to}`);
-      return true;
-    } catch (error) {
-      logger.error(`[MailerService] Error sending email: ${error.message}`);
-      throw error;
-    }
+  async sendVerificationEmail(to, token) {
+    const link = this.link('/verify-email', token);
+    const html = layout(
+      'Bienvenido a Nexus',
+      '<p>Confirma tu correo para activar todas las funciones de tu cuenta.</p>',
+      'Verificar correo',
+      link,
+    );
+    return this.send('verificación', to, 'Verifica tu correo en Nexus', html, link);
   }
 }
 
 module.exports = new MailerService();
+module.exports.maskEmail = maskEmail;

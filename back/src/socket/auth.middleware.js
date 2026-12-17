@@ -1,33 +1,26 @@
-const jwt = require('jsonwebtoken');
 const logger = require('../utils/logger');
+const { verifyAccessToken } = require('../modules/auth/token.service');
 
 /**
  * Middleware de autenticación para Socket.IO.
- * Verifica el token JWT en el handshake.
+ * Verifica el token de acceso del handshake.
  */
 function authenticateSocket(socket, next) {
     try {
-        const token = socket.handshake.auth.token || socket.handshake.headers.authorization?.split(' ')[1];
-
+        const token = socket.handshake.auth?.token || socket.handshake.headers.authorization?.split(' ')[1];
         if (!token) {
             return next(new Error('Authentication error: No token provided'));
         }
 
-        const { config } = require('../config');
-        const secret = config.jwt.secret;
-        const decoded = jwt.verify(token, secret);
-
-        // Adjuntar datos del usuario al socket
-        socket.userId = decoded.id;
-        socket.username = decoded.username;
-
-        logger.debug(`[Socket.IO] User ${decoded.username} authenticated`);
+        const user = verifyAccessToken(token);
+        socket.userId = user.id;
+        socket.username = user.username;
+        socket.userRole = user.role;
         next();
     } catch (error) {
-        logger.error(`[Socket.IO] Authentication failed: ${error.message}`);
+        logger.warn(`[Socket.IO] Authentication failed: ${error.message}`);
         next(new Error('Authentication error: Invalid token'));
     }
 }
 
 module.exports = authenticateSocket;
-

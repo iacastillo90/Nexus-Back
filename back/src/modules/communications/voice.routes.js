@@ -7,52 +7,25 @@ const express = require('express');
 const voiceController = require('./voice.controller');
 const authMiddleware = require('../../middleware/auth');
 const { checkQuota } = require('../../middleware/quota.middleware');
-const multer = require('multer');
-const path = require('path');
+const { z } = require('zod');
+const validate = require('../../middleware/validator');
+const { voiceSampleUpload, handle, cleanupUploads } = require('../../middleware/upload');
 
 const router = express.Router();
-
-// Configure multer for file uploads
-const storage = multer.diskStorage({
-    destination: function (req, file, cb) {
-        cb(null, 'uploads/samples/')
-    },
-    filename: function (req, file, cb) {
-        const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9)
-        cb(null, file.fieldname + '-' + uniqueSuffix + path.extname(file.originalname))
-    }
-});
-
-const upload = multer({
-    storage: storage,
-    limits: { fileSize: 10 * 1024 * 1024 }, // 10MB limit
-    fileFilter: (req, file, cb) => {
-        if (file.mimetype.startsWith('audio/')) {
-            cb(null, true);
-        } else {
-            cb(new Error('Only audio files are allowed!'), false);
-        }
-    }
-});
-
-// Ensure uploads directory exists
-const fs = require('fs');
-const uploadDir = 'uploads/samples/';
-if (!fs.existsSync(uploadDir)) {
-    fs.mkdirSync(uploadDir, { recursive: true });
-}
 
 router.use(authMiddleware.authenticate);
 
 // POST /api/v1/voice/clone - Upload samples and clone voice
 router.post('/clone',
     checkQuota('VOICE_CLONING'),
-    upload.array('samples', 5), // Max 5 samples
+    cleanupUploads, // ElevenLabs guarda la voz; no conservamos las grabaciones
+    handle(voiceSampleUpload, 'array', 'samples', 5),
     voiceController.cloneVoice
 );
 
 // POST /api/v1/voice/speak - Generate audio
 router.post('/speak',
+    validate(z.object({ body: z.object({ text: z.string().trim().min(1).max(1000) }) })),
     checkQuota('TTS_GENERATION'),
     voiceController.speak
 );

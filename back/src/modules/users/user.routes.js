@@ -1,27 +1,17 @@
-// src/routes/user.routes.js
+/**
+ * @fileoverview Rutas de usuarios. El registro está en /auth/register.
+ * @module modules/users/user.routes
+ */
 const express = require('express');
 const userController = require('./user.controller');
 const validate = require('../../middleware/validator');
-const { createUserSchema } = require('../../middleware/validators/user.validator');
+const { authenticate } = require('../../middleware/auth');
+const { updateUserSchema, userIdParamSchema } = require('../../middleware/validators/user.validator');
 
 const router = express.Router();
 
-/**
- * @route POST /api/v1/users
- * @desc Registra un nuevo usuario.
- * @access Public
- */
-const { authenticate } = require('../../middleware/auth');
-
-router.post(
-    '/',
-    validate(createUserSchema), // 1. Valida el body
-    userController.createUser     // 2. Llama al controlador
-);
-
-router.get('/:userId', authenticate, userController.getUserById);
-router.put('/:userId', authenticate, userController.updateUser);
-router.delete('/:userId', authenticate, userController.deleteUser);
+router.get('/:userId', authenticate, validate(userIdParamSchema), userController.getUserById);
+router.put('/:userId', authenticate, validate(updateUserSchema), userController.updateUser);
+router.delete('/:userId', authenticate, validate(userIdParamSchema), userController.deleteUser);
 
 module.exports = router;
-
