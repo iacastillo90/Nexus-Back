@@ -25,11 +25,11 @@ class PostCreationDataSource {
         data: {
           'content': content,
           if (mediaUrls != null && mediaUrls.isNotEmpty) 'mediaUrls': mediaUrls,
-          if (realityLayer != null) 'realityLayer': realityLayer,
+          'realityLayer': ?realityLayer,
           if (latitude != null && longitude != null)
             'location': {'lat': latitude, 'lng': longitude},
-          if (locationName != null) 'locationName': locationName,
-          if (metadata != null) 'arMetadata': metadata,
+          'locationName': ?locationName,
+          'arMetadata': ?metadata,
         },
       );
 

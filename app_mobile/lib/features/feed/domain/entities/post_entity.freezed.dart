@@ -19,7 +19,8 @@ mixin _$PostEntity {
  String get id;/// ID del autor de la publicación.
  String get userId;/// Nombre de usuario del autor (caché para evitar joins costosos).
  String? get username;/// URL del avatar del autor (caché).
- String? get userAvatar;/// Contenido textual de la publicación.
+ String? get userAvatar;/// Karma del autor (0 a 1000), para el anillo del avatar.
+ int get userKarma;/// Contenido textual de la publicación.
  String get content;/// Lista de URLs de archivos multimedia adjuntos (imágenes, videos).
  List<String>? get mediaUrls;/// Tipo de multimedia principal.
 /// Valores: 'image', 'video', 'audio', o null si es solo texto.
@@ -51,20 +52,20 @@ $PostEntityCopyWith<PostEntity> get copyWith => _$PostEntityCopyWithImpl<PostEnt
 @override
 bool operator ==(Object other) {
   final _this = this as PostEntity;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PostEntity&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.userId, _this.userId) || other.userId == _this.userId)&&(identical(other.username, _this.username) || other.username == _this.username)&&(identical(other.userAvatar, _this.userAvatar) || other.userAvatar == _this.userAvatar)&&(identical(other.content, _this.content) || other.content == _this.content)&&const DeepCollectionEquality().equals(other.mediaUrls, _this.mediaUrls)&&(identical(other.mediaType, _this.mediaType) || other.mediaType == _this.mediaType)&&(identical(other.likesCount, _this.likesCount) || other.likesCount == _this.likesCount)&&(identical(other.commentsCount, _this.commentsCount) || other.commentsCount == _this.commentsCount)&&(identical(other.sharesCount, _this.sharesCount) || other.sharesCount == _this.sharesCount)&&(identical(other.isLiked, _this.isLiked) || other.isLiked == _this.isLiked)&&(identical(other.isBookmarked, _this.isBookmarked) || other.isBookmarked == _this.isBookmarked)&&(identical(other.contentDNA, _this.contentDNA) || other.contentDNA == _this.contentDNA)&&(identical(other.realityLayer, _this.realityLayer) || other.realityLayer == _this.realityLayer)&&const DeepCollectionEquality().equals(other.metadata, _this.metadata)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PostEntity&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.userId, _this.userId) || other.userId == _this.userId)&&(identical(other.username, _this.username) || other.username == _this.username)&&(identical(other.userAvatar, _this.userAvatar) || other.userAvatar == _this.userAvatar)&&(identical(other.userKarma, _this.userKarma) || other.userKarma == _this.userKarma)&&(identical(other.content, _this.content) || other.content == _this.content)&&const DeepCollectionEquality().equals(other.mediaUrls, _this.mediaUrls)&&(identical(other.mediaType, _this.mediaType) || other.mediaType == _this.mediaType)&&(identical(other.likesCount, _this.likesCount) || other.likesCount == _this.likesCount)&&(identical(other.commentsCount, _this.commentsCount) || other.commentsCount == _this.commentsCount)&&(identical(other.sharesCount, _this.sharesCount) || other.sharesCount == _this.sharesCount)&&(identical(other.isLiked, _this.isLiked) || other.isLiked == _this.isLiked)&&(identical(other.isBookmarked, _this.isBookmarked) || other.isBookmarked == _this.isBookmarked)&&(identical(other.contentDNA, _this.contentDNA) || other.contentDNA == _this.contentDNA)&&(identical(other.realityLayer, _this.realityLayer) || other.realityLayer == _this.realityLayer)&&const DeepCollectionEquality().equals(other.metadata, _this.metadata)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt));
 }
 
 
 @override
 int get hashCode {
   final _this = this as PostEntity;
-  return Object.hash(runtimeType,_this.id,_this.userId,_this.username,_this.userAvatar,_this.content,const DeepCollectionEquality().hash(_this.mediaUrls),_this.mediaType,_this.likesCount,_this.commentsCount,_this.sharesCount,_this.isLiked,_this.isBookmarked,_this.contentDNA,_this.realityLayer,const DeepCollectionEquality().hash(_this.metadata),_this.createdAt,_this.updatedAt);
+  return Object.hash(runtimeType,_this.id,_this.userId,_this.username,_this.userAvatar,_this.userKarma,_this.content,const DeepCollectionEquality().hash(_this.mediaUrls),_this.mediaType,_this.likesCount,_this.commentsCount,_this.sharesCount,_this.isLiked,_this.isBookmarked,_this.contentDNA,_this.realityLayer,const DeepCollectionEquality().hash(_this.metadata),_this.createdAt,_this.updatedAt);
 }
 
 @override
 String toString() {
   final _this = this as PostEntity;
-  return 'PostEntity(id: ${_this.id}, userId: ${_this.userId}, username: ${_this.username}, userAvatar: ${_this.userAvatar}, content: ${_this.content}, mediaUrls: ${_this.mediaUrls}, mediaType: ${_this.mediaType}, likesCount: ${_this.likesCount}, commentsCount: ${_this.commentsCount}, sharesCount: ${_this.sharesCount}, isLiked: ${_this.isLiked}, isBookmarked: ${_this.isBookmarked}, contentDNA: ${_this.contentDNA}, realityLayer: ${_this.realityLayer}, metadata: ${_this.metadata}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt})';
+  return 'PostEntity(id: ${_this.id}, userId: ${_this.userId}, username: ${_this.username}, userAvatar: ${_this.userAvatar}, userKarma: ${_this.userKarma}, content: ${_this.content}, mediaUrls: ${_this.mediaUrls}, mediaType: ${_this.mediaType}, likesCount: ${_this.likesCount}, commentsCount: ${_this.commentsCount}, sharesCount: ${_this.sharesCount}, isLiked: ${_this.isLiked}, isBookmarked: ${_this.isBookmarked}, contentDNA: ${_this.contentDNA}, realityLayer: ${_this.realityLayer}, metadata: ${_this.metadata}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt})';
 }
 
 
@@ -75,7 +76,7 @@ abstract mixin class $PostEntityCopyWith<$Res>  {
   factory $PostEntityCopyWith(PostEntity value, $Res Function(PostEntity) _then) = _$PostEntityCopyWithImpl;
 @useResult
 $Res call({
- String id, String userId, String? username, String? userAvatar, String content, List<String>? mediaUrls, String? mediaType, int likesCount, int commentsCount, int sharesCount, bool isLiked, bool isBookmarked, String? contentDNA, String? realityLayer, Map<String, dynamic>? metadata, DateTime createdAt, DateTime updatedAt
+ String id, String userId, String? username, String? userAvatar, int userKarma, String content, List<String>? mediaUrls, String? mediaType, int likesCount, int commentsCount, int sharesCount, bool isLiked, bool isBookmarked, String? contentDNA, String? realityLayer, Map<String, dynamic>? metadata, DateTime createdAt, DateTime updatedAt
 });
 
 
@@ -92,13 +93,14 @@ class _$PostEntityCopyWithImpl<$Res>
 
 /// Create a copy of PostEntity
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? userId = null,Object? username = freezed,Object? userAvatar = freezed,Object? content = null,Object? mediaUrls = freezed,Object? mediaType = freezed,Object? likesCount = null,Object? commentsCount = null,Object? sharesCount = null,Object? isLiked = null,Object? isBookmarked = null,Object? contentDNA = freezed,Object? realityLayer = freezed,Object? metadata = freezed,Object? createdAt = null,Object? updatedAt = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? userId = null,Object? username = freezed,Object? userAvatar = freezed,Object? userKarma = null,Object? content = null,Object? mediaUrls = freezed,Object? mediaType = freezed,Object? likesCount = null,Object? commentsCount = null,Object? sharesCount = null,Object? isLiked = null,Object? isBookmarked = null,Object? contentDNA = freezed,Object? realityLayer = freezed,Object? metadata = freezed,Object? createdAt = null,Object? updatedAt = null,}) {
   return _then(PostEntity(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
 as String,username: freezed == username ? _self.username : username // ignore: cast_nullable_to_non_nullable
 as String?,userAvatar: freezed == userAvatar ? _self.userAvatar : userAvatar // ignore: cast_nullable_to_non_nullable
-as String?,content: null == content ? _self.content : content // ignore: cast_nullable_to_non_nullable
+as String?,userKarma: null == userKarma ? _self.userKarma : userKarma // ignore: cast_nullable_to_non_nullable
+as int,content: null == content ? _self.content : content // ignore: cast_nullable_to_non_nullable
 as String,mediaUrls: freezed == mediaUrls ? _self.mediaUrls : mediaUrls // ignore: cast_nullable_to_non_nullable
 as List<String>?,mediaType: freezed == mediaType ? _self.mediaType : mediaType // ignore: cast_nullable_to_non_nullable
 as String?,likesCount: null == likesCount ? _self.likesCount : likesCount // ignore: cast_nullable_to_non_nullable
@@ -196,10 +198,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String userId,  String? username,  String? userAvatar,  String content,  List<String>? mediaUrls,  String? mediaType,  int likesCount,  int commentsCount,  int sharesCount,  bool isLiked,  bool isBookmarked,  String? contentDNA,  String? realityLayer,  Map<String, dynamic>? metadata,  DateTime createdAt,  DateTime updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String userId,  String? username,  String? userAvatar,  int userKarma,  String content,  List<String>? mediaUrls,  String? mediaType,  int likesCount,  int commentsCount,  int sharesCount,  bool isLiked,  bool isBookmarked,  String? contentDNA,  String? realityLayer,  Map<String, dynamic>? metadata,  DateTime createdAt,  DateTime updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PostEntity() when $default != null:
-return $default(_that.id,_that.userId,_that.username,_that.userAvatar,_that.content,_that.mediaUrls,_that.mediaType,_that.likesCount,_that.commentsCount,_that.sharesCount,_that.isLiked,_that.isBookmarked,_that.contentDNA,_that.realityLayer,_that.metadata,_that.createdAt,_that.updatedAt);case _:
+return $default(_that.id,_that.userId,_that.username,_that.userAvatar,_that.userKarma,_that.content,_that.mediaUrls,_that.mediaType,_that.likesCount,_that.commentsCount,_that.sharesCount,_that.isLiked,_that.isBookmarked,_that.contentDNA,_that.realityLayer,_that.metadata,_that.createdAt,_that.updatedAt);case _:
   return orElse();
 
 }
@@ -217,10 +219,10 @@ return $default(_that.id,_that.userId,_that.username,_that.userAvatar,_that.cont
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String userId,  String? username,  String? userAvatar,  String content,  List<String>? mediaUrls,  String? mediaType,  int likesCount,  int commentsCount,  int sharesCount,  bool isLiked,  bool isBookmarked,  String? contentDNA,  String? realityLayer,  Map<String, dynamic>? metadata,  DateTime createdAt,  DateTime updatedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String userId,  String? username,  String? userAvatar,  int userKarma,  String content,  List<String>? mediaUrls,  String? mediaType,  int likesCount,  int commentsCount,  int sharesCount,  bool isLiked,  bool isBookmarked,  String? contentDNA,  String? realityLayer,  Map<String, dynamic>? metadata,  DateTime createdAt,  DateTime updatedAt)  $default,) {final _that = this;
 switch (_that) {
 case _PostEntity():
-return $default(_that.id,_that.userId,_that.username,_that.userAvatar,_that.content,_that.mediaUrls,_that.mediaType,_that.likesCount,_that.commentsCount,_that.sharesCount,_that.isLiked,_that.isBookmarked,_that.contentDNA,_that.realityLayer,_that.metadata,_that.createdAt,_that.updatedAt);case _:
+return $default(_that.id,_that.userId,_that.username,_that.userAvatar,_that.userKarma,_that.content,_that.mediaUrls,_that.mediaType,_that.likesCount,_that.commentsCount,_that.sharesCount,_that.isLiked,_that.isBookmarked,_that.contentDNA,_that.realityLayer,_that.metadata,_that.createdAt,_that.updatedAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -237,10 +239,10 @@ return $default(_that.id,_that.userId,_that.username,_that.userAvatar,_that.cont
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String userId,  String? username,  String? userAvatar,  String content,  List<String>? mediaUrls,  String? mediaType,  int likesCount,  int commentsCount,  int sharesCount,  bool isLiked,  bool isBookmarked,  String? contentDNA,  String? realityLayer,  Map<String, dynamic>? metadata,  DateTime createdAt,  DateTime updatedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String userId,  String? username,  String? userAvatar,  int userKarma,  String content,  List<String>? mediaUrls,  String? mediaType,  int likesCount,  int commentsCount,  int sharesCount,  bool isLiked,  bool isBookmarked,  String? contentDNA,  String? realityLayer,  Map<String, dynamic>? metadata,  DateTime createdAt,  DateTime updatedAt)?  $default,) {final _that = this;
 switch (_that) {
 case _PostEntity() when $default != null:
-return $default(_that.id,_that.userId,_that.username,_that.userAvatar,_that.content,_that.mediaUrls,_that.mediaType,_that.likesCount,_that.commentsCount,_that.sharesCount,_that.isLiked,_that.isBookmarked,_that.contentDNA,_that.realityLayer,_that.metadata,_that.createdAt,_that.updatedAt);case _:
+return $default(_that.id,_that.userId,_that.username,_that.userAvatar,_that.userKarma,_that.content,_that.mediaUrls,_that.mediaType,_that.likesCount,_that.commentsCount,_that.sharesCount,_that.isLiked,_that.isBookmarked,_that.contentDNA,_that.realityLayer,_that.metadata,_that.createdAt,_that.updatedAt);case _:
   return null;
 
 }
@@ -252,7 +254,7 @@ return $default(_that.id,_that.userId,_that.username,_that.userAvatar,_that.cont
 
 
 class _PostEntity extends PostEntity {
-  const _PostEntity({required this.id, required this.userId, this.username, this.userAvatar, required this.content,  List<String>? mediaUrls, this.mediaType, required this.likesCount, required this.commentsCount, required this.sharesCount, required this.isLiked, required this.isBookmarked, this.contentDNA, this.realityLayer,  Map<String, dynamic>? metadata, required this.createdAt, required this.updatedAt}): _mediaUrls = mediaUrls,_metadata = metadata,super._();
+  const _PostEntity({required this.id, required this.userId, this.username, this.userAvatar, this.userKarma = 0, required this.content,  List<String>? mediaUrls, this.mediaType, required this.likesCount, required this.commentsCount, required this.sharesCount, required this.isLiked, required this.isBookmarked, this.contentDNA, this.realityLayer,  Map<String, dynamic>? metadata, required this.createdAt, required this.updatedAt}): _mediaUrls = mediaUrls,_metadata = metadata,super._();
   
 
 /// ID único de la publicación (UUID v4).
@@ -263,6 +265,8 @@ class _PostEntity extends PostEntity {
 @override final  String? username;
 /// URL del avatar del autor (caché).
 @override final  String? userAvatar;
+/// Karma del autor (0 a 1000), para el anillo del avatar.
+@override@JsonKey() final  int userKarma;
 /// Contenido textual de la publicación.
 @override final  String content;
 /// Lista de URLs de archivos multimedia adjuntos (imágenes, videos).
@@ -325,18 +329,18 @@ _$PostEntityCopyWith<_PostEntity> get copyWith => __$PostEntityCopyWithImpl<_Pos
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PostEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.username, username) || other.username == username)&&(identical(other.userAvatar, userAvatar) || other.userAvatar == userAvatar)&&(identical(other.content, content) || other.content == content)&&const DeepCollectionEquality().equals(other.mediaUrls, _mediaUrls)&&(identical(other.mediaType, mediaType) || other.mediaType == mediaType)&&(identical(other.likesCount, likesCount) || other.likesCount == likesCount)&&(identical(other.commentsCount, commentsCount) || other.commentsCount == commentsCount)&&(identical(other.sharesCount, sharesCount) || other.sharesCount == sharesCount)&&(identical(other.isLiked, isLiked) || other.isLiked == isLiked)&&(identical(other.isBookmarked, isBookmarked) || other.isBookmarked == isBookmarked)&&(identical(other.contentDNA, contentDNA) || other.contentDNA == contentDNA)&&(identical(other.realityLayer, realityLayer) || other.realityLayer == realityLayer)&&const DeepCollectionEquality().equals(other.metadata, _metadata)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PostEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.username, username) || other.username == username)&&(identical(other.userAvatar, userAvatar) || other.userAvatar == userAvatar)&&(identical(other.userKarma, userKarma) || other.userKarma == userKarma)&&(identical(other.content, content) || other.content == content)&&const DeepCollectionEquality().equals(other.mediaUrls, _mediaUrls)&&(identical(other.mediaType, mediaType) || other.mediaType == mediaType)&&(identical(other.likesCount, likesCount) || other.likesCount == likesCount)&&(identical(other.commentsCount, commentsCount) || other.commentsCount == commentsCount)&&(identical(other.sharesCount, sharesCount) || other.sharesCount == sharesCount)&&(identical(other.isLiked, isLiked) || other.isLiked == isLiked)&&(identical(other.isBookmarked, isBookmarked) || other.isBookmarked == isBookmarked)&&(identical(other.contentDNA, contentDNA) || other.contentDNA == contentDNA)&&(identical(other.realityLayer, realityLayer) || other.realityLayer == realityLayer)&&const DeepCollectionEquality().equals(other.metadata, _metadata)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,userId,username,userAvatar,content,const DeepCollectionEquality().hash(_mediaUrls),mediaType,likesCount,commentsCount,sharesCount,isLiked,isBookmarked,contentDNA,realityLayer,const DeepCollectionEquality().hash(_metadata),createdAt,updatedAt);
+    return Object.hash(runtimeType,id,userId,username,userAvatar,userKarma,content,const DeepCollectionEquality().hash(_mediaUrls),mediaType,likesCount,commentsCount,sharesCount,isLiked,isBookmarked,contentDNA,realityLayer,const DeepCollectionEquality().hash(_metadata),createdAt,updatedAt);
 }
 
 @override
 String toString() {
-    return 'PostEntity(id: $id, userId: $userId, username: $username, userAvatar: $userAvatar, content: $content, mediaUrls: $mediaUrls, mediaType: $mediaType, likesCount: $likesCount, commentsCount: $commentsCount, sharesCount: $sharesCount, isLiked: $isLiked, isBookmarked: $isBookmarked, contentDNA: $contentDNA, realityLayer: $realityLayer, metadata: $metadata, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'PostEntity(id: $id, userId: $userId, username: $username, userAvatar: $userAvatar, userKarma: $userKarma, content: $content, mediaUrls: $mediaUrls, mediaType: $mediaType, likesCount: $likesCount, commentsCount: $commentsCount, sharesCount: $sharesCount, isLiked: $isLiked, isBookmarked: $isBookmarked, contentDNA: $contentDNA, realityLayer: $realityLayer, metadata: $metadata, createdAt: $createdAt, updatedAt: $updatedAt)';
 }
 
 
@@ -347,7 +351,7 @@ abstract mixin class _$PostEntityCopyWith<$Res> implements $PostEntityCopyWith<$
   factory _$PostEntityCopyWith(_PostEntity value, $Res Function(_PostEntity) _then) = __$PostEntityCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String userId, String? username, String? userAvatar, String content, List<String>? mediaUrls, String? mediaType, int likesCount, int commentsCount, int sharesCount, bool isLiked, bool isBookmarked, String? contentDNA, String? realityLayer, Map<String, dynamic>? metadata, DateTime createdAt, DateTime updatedAt
+ String id, String userId, String? username, String? userAvatar, int userKarma, String content, List<String>? mediaUrls, String? mediaType, int likesCount, int commentsCount, int sharesCount, bool isLiked, bool isBookmarked, String? contentDNA, String? realityLayer, Map<String, dynamic>? metadata, DateTime createdAt, DateTime updatedAt
 });
 
 
@@ -364,13 +368,14 @@ class __$PostEntityCopyWithImpl<$Res>
 
 /// Create a copy of PostEntity
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? userId = null,Object? username = freezed,Object? userAvatar = freezed,Object? content = null,Object? mediaUrls = freezed,Object? mediaType = freezed,Object? likesCount = null,Object? commentsCount = null,Object? sharesCount = null,Object? isLiked = null,Object? isBookmarked = null,Object? contentDNA = freezed,Object? realityLayer = freezed,Object? metadata = freezed,Object? createdAt = null,Object? updatedAt = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? userId = null,Object? username = freezed,Object? userAvatar = freezed,Object? userKarma = null,Object? content = null,Object? mediaUrls = freezed,Object? mediaType = freezed,Object? likesCount = null,Object? commentsCount = null,Object? sharesCount = null,Object? isLiked = null,Object? isBookmarked = null,Object? contentDNA = freezed,Object? realityLayer = freezed,Object? metadata = freezed,Object? createdAt = null,Object? updatedAt = null,}) {
   return _then(_PostEntity(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
 as String,username: freezed == username ? _self.username : username // ignore: cast_nullable_to_non_nullable
 as String?,userAvatar: freezed == userAvatar ? _self.userAvatar : userAvatar // ignore: cast_nullable_to_non_nullable
-as String?,content: null == content ? _self.content : content // ignore: cast_nullable_to_non_nullable
+as String?,userKarma: null == userKarma ? _self.userKarma : userKarma // ignore: cast_nullable_to_non_nullable
+as int,content: null == content ? _self.content : content // ignore: cast_nullable_to_non_nullable
 as String,mediaUrls: freezed == mediaUrls ? _self._mediaUrls : mediaUrls // ignore: cast_nullable_to_non_nullable
 as List<String>?,mediaType: freezed == mediaType ? _self.mediaType : mediaType // ignore: cast_nullable_to_non_nullable
 as String?,likesCount: null == likesCount ? _self.likesCount : likesCount // ignore: cast_nullable_to_non_nullable

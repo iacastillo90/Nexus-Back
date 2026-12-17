@@ -75,7 +75,7 @@ class AuthController extends _$AuthController {
   @override
   Future<UserEntity?> build() async {
     // Si la sesión caduca y no se puede renovar, se vuelve al login.
-    ref.listen(sessionExpiredProvider, (_, __) => _endSession());
+    ref.listen(sessionExpiredProvider, (_, _) => _endSession());
 
     final token = await ref.read(authLocalDataSourceProvider).getToken();
 

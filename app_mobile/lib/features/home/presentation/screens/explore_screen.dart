@@ -62,7 +62,7 @@ class ExploreScreen extends StatelessWidget {
       body: ListView.separated(
         padding: const EdgeInsets.all(AppDimensions.space16),
         itemCount: _items.length,
-        separatorBuilder: (_, __) =>
+        separatorBuilder: (_, _) =>
             const SizedBox(height: AppDimensions.space12),
         itemBuilder: (context, i) {
           final item = _items[i];

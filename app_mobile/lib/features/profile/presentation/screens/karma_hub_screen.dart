@@ -6,7 +6,6 @@ import '../providers/profile_providers.dart';
 import '../utils/karma_labels.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_typography.dart';
-import '../../../../app/theme/app_dimensions.dart';
 import '../../domain/entities/karma_entity.dart';
 
 /// Karma de una persona: puntaje, nivel, desglose y privilegios.

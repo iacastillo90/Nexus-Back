@@ -72,7 +72,7 @@ class _ConversationList extends ConsumerWidget {
           child: ListView.separated(
             physics: const AlwaysScrollableScrollPhysics(),
             itemCount: list.length,
-            separatorBuilder: (_, __) => const Divider(height: 1, color: AppColors.carbonFiber, indent: 72),
+            separatorBuilder: (_, _) => const Divider(height: 1, color: AppColors.carbonFiber, indent: 72),
             itemBuilder: (context, i) => _ConversationTile(conversation: list[i]),
           ),
         );

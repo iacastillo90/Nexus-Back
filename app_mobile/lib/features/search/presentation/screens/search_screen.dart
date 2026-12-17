@@ -288,7 +288,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               );
             },
             loading: () => const SizedBox.shrink(),
-            error: (_, __) => const SizedBox.shrink(),
+            error: (_, _) => const SizedBox.shrink(),
           ),
 
           // Trending tags
@@ -317,7 +317,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               );
             },
             loading: () => const SizedBox.shrink(),
-            error: (_, __) => const SizedBox.shrink(),
+            error: (_, _) => const SizedBox.shrink(),
           ),
         ],
       ),

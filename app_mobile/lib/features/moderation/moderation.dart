@@ -57,8 +57,8 @@ class ModerationDataSource {
     String? details,
   }) =>
       _call(() => _dio.post('/reports', data: {
-            if (postId != null) 'postId': postId,
-            if (userId != null) 'userId': userId,
+            'postId': ?postId,
+            'userId': ?userId,
             'reason': reason,
             if (details != null && details.trim().isNotEmpty)
               'details': details.trim(),
@@ -187,7 +187,7 @@ Future<bool> confirmBlock(
   try {
     await ref.read(moderationDataSourceProvider).block(userId);
     // Sus publicaciones salen de lo que ya está cargado.
-    if (ref.exists(feedControllerProvider)) {
+    if (ref.read(feedControllerProvider.exists)) {
       ref.read(feedControllerProvider.notifier).removeWhere((p) => p.userId == userId);
     }
     ref.invalidate(userPostsProvider(userId));

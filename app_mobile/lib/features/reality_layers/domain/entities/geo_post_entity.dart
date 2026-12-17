@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'dart:math' show asin, cos, sqrt, sin, atan2;
+import 'dart:math' show cos, sqrt, sin, atan2;
 
 part 'geo_post_entity.freezed.dart';
 

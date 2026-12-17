@@ -330,7 +330,7 @@ final class AuthControllerProvider
   AuthController create() => AuthController();
 }
 
-String _$authControllerHash() => r'078e79872c627488fc2e345d29876ab8db57bf1b';
+String _$authControllerHash() => r'7b8dae0308a585c4bc12b2d7fd5d939a88f3e5c9';
 
 /// 🧠 **Controlador de Autenticación (StateNotifier)**
 ///

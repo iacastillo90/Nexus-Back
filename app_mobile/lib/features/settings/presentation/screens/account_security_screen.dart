@@ -7,6 +7,7 @@ import '../../../../app/theme/app_typography.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../data/account_datasource.dart';
+import '../../../../core/security/app_lock.dart';
 
 /// Contraseña, sesiones abiertas y baja de la cuenta.
 class AccountSecurityScreen extends ConsumerStatefulWidget {
@@ -217,6 +218,7 @@ class _AccountSecurityScreenState extends ConsumerState<AccountSecurityScreen> {
             ),
             const SizedBox(height: AppDimensions.space32),
             _Section('SESIONES'),
+            const _AppLockTile(),
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.devices_other,
@@ -270,6 +272,44 @@ class _Section extends StatelessWidget {
           fontWeight: FontWeight.bold,
         ),
       ),
+    );
+  }
+}
+
+
+/// Interruptor para pedir huella o rostro al abrir Nexus.
+class _AppLockTile extends ConsumerWidget {
+  const _AppLockTile();
+
+  Future<void> _toggle(BuildContext context, WidgetRef ref, bool enable) async {
+    final auth = ref.read(authControllerProvider.notifier);
+    if (enable) {
+      if (!await auth.isBiometricAvailable()) {
+        if (context.mounted) {
+          showMessage(
+            context,
+            'Este teléfono no tiene huella ni reconocimiento facial configurados.',
+            isError: true,
+          );
+        }
+        return;
+      }
+      if (!await auth.verifyBiometric()) return;
+    }
+    await ref.read(devicePrefsProvider).setAppLock(enable);
+    ref.invalidate(appLockEnabledProvider);
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final enabled = ref.watch(appLockEnabledProvider).value ?? false;
+    return SwitchListTile(
+      contentPadding: EdgeInsets.zero,
+      secondary: const Icon(Icons.fingerprint, color: AppColors.textSecondary),
+      title: const Text('Bloquear con huella o rostro'),
+      subtitle: const Text('Nexus te los pedirá cada vez que lo abras.'),
+      value: enabled,
+      onChanged: (v) => _toggle(context, ref, v),
     );
   }
 }

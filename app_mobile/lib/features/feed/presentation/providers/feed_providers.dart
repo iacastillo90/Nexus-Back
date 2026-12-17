@@ -1,6 +1,5 @@
 import 'package:nexus_mobile/core/network/dio_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../../core/storage/cache_service.dart';
 import '../../data/datasources/feed_remote_datasource.dart';
 import '../../data/repositories/feed_repository_impl.dart';

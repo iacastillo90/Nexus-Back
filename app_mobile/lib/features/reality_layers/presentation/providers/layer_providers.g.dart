@@ -468,7 +468,7 @@ final class GeoPostsProvider
   GeoPosts create() => GeoPosts();
 }
 
-String _$geoPostsHash() => r'51035f5801e3fe752e9e8e861403fe410979b317';
+String _$geoPostsHash() => r'1f4240e4569749ecb1cd18d913d653e274e05f7e';
 
 /// Publicaciones cercanas para la capa y el radio elegidos.
 ///

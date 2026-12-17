@@ -23,7 +23,7 @@ class SearchDataSource {
         '/search',
         queryParameters: {
           'q': query,
-          if (type != null) 'type': type,
+          'type': ?type,
           'offset': offset,
           'limit': limit,
         },

@@ -1,283 +1,236 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nexus_mobile/features/auth/presentation/providers/auth_providers.dart';
-import 'package:nexus_mobile/features/auth/presentation/screens/splash_screen.dart';
-import 'package:nexus_mobile/features/auth/presentation/screens/onboarding_screen.dart';
-import 'package:nexus_mobile/features/auth/presentation/screens/login_screen.dart';
-import 'package:nexus_mobile/features/auth/presentation/screens/register_screen.dart';
-import 'package:nexus_mobile/features/auth/presentation/screens/biometric_setup_screen.dart';
-import 'package:nexus_mobile/features/feed/presentation/screens/feed_screen.dart';
-import 'package:nexus_mobile/features/feed/presentation/screens/post_detail_screen.dart';
-import 'package:nexus_mobile/features/content/presentation/screens/create_post_screen.dart';
-import 'package:nexus_mobile/features/profile/presentation/screens/profile_screen.dart';
-import 'package:nexus_mobile/features/profile/presentation/screens/edit_profile_screen.dart';
-import 'package:nexus_mobile/features/profile/presentation/screens/karma_hub_screen.dart';
-import 'package:nexus_mobile/features/settings/presentation/screens/settings_screen.dart';
-import 'package:nexus_mobile/features/settings/presentation/screens/echo_settings_screen.dart';
-import 'package:nexus_mobile/features/settings/presentation/screens/privacy_settings_screen.dart';
-import 'package:nexus_mobile/features/chat/presentation/screens/chat_list_screen.dart';
-import 'package:nexus_mobile/features/chat/presentation/screens/chat_room_screen.dart';
-import 'package:nexus_mobile/features/reality_layers/presentation/screens/layer_selector_screen.dart';
-import 'package:nexus_mobile/features/reality_layers/presentation/screens/reality_map_screen.dart';
-import 'package:nexus_mobile/features/vibes/presentation/screens/vibes_dashboard_screen.dart';
-import 'package:nexus_mobile/features/vibes/presentation/screens/prism_insights_screen.dart';
-import 'package:nexus_mobile/features/notifications/presentation/screens/notifications_screen.dart';
-import 'package:nexus_mobile/features/search/presentation/screens/search_screen.dart';
-import 'package:nexus_mobile/features/home/presentation/screens/main_screen.dart';
-import 'package:nexus_mobile/features/profile/domain/entities/karma_entity.dart';
-import 'package:nexus_mobile/features/verify/presentation/screens/digital_certificate_screen.dart';
-import 'package:nexus_mobile/features/content/presentation/screens/voice_cloning_screen.dart';
-import 'package:nexus_mobile/features/challenges/presentation/screens/challenges_screen.dart';
+import 'package:go_router/go_router.dart';
 
-/// GoRouter configuration for Nexus app
+import '../../core/utils/time_format.dart';
+import '../../core/widgets/state_views.dart';
+import '../../features/auth/presentation/providers/auth_providers.dart';
+import '../../features/auth/presentation/screens/login_screen.dart';
+import '../../features/auth/presentation/screens/onboarding_screen.dart';
+import '../../features/auth/presentation/screens/register_screen.dart';
+import '../../features/auth/presentation/screens/splash_screen.dart';
+import '../../features/challenges/presentation/screens/challenges_screen.dart';
+import '../../features/chat/data/models/mentor.dart';
+import '../../features/chat/presentation/screens/chat_list_screen.dart';
+import '../../features/chat/presentation/screens/chat_room_screen.dart';
+import '../../features/chat/presentation/screens/mentor_chat_screen.dart';
+import '../../features/content/presentation/screens/create_post_screen.dart';
+import '../../features/content/presentation/screens/voice_cloning_screen.dart';
+import '../../features/dreams/presentation/screens/create_dream_screen.dart';
+import '../../features/dreams/presentation/screens/dream_room_screen.dart';
+import '../../features/dreams/presentation/screens/dreams_list_screen.dart';
+import '../../features/feed/presentation/screens/feed_screen.dart';
+import '../../features/feed/presentation/screens/post_detail_screen.dart';
+import '../../features/home/presentation/screens/explore_screen.dart';
+import '../../features/home/presentation/screens/main_screen.dart';
+import '../../features/moderation/blocked_users_screen.dart';
+import '../../features/notifications/presentation/screens/notifications_screen.dart';
+import '../../features/profile/presentation/screens/edit_profile_screen.dart';
+import '../../features/profile/presentation/screens/karma_hub_screen.dart';
+import '../../features/profile/presentation/screens/profile_screen.dart';
+import '../../features/reality_layers/presentation/screens/ar_view_screen.dart';
+import '../../features/reality_layers/presentation/screens/nearby_screen.dart';
+import '../../features/search/presentation/screens/search_screen.dart';
+import '../../features/settings/presentation/screens/account_security_screen.dart';
+import '../../features/settings/presentation/screens/settings_screen.dart';
+import '../../features/verify/domain/entities/verification_result_entity.dart';
+import '../../features/verify/presentation/screens/digital_certificate_screen.dart';
+import '../../features/verify/presentation/screens/verify_content_screen.dart';
+import '../../features/vibes/presentation/screens/vibes_dashboard_screen.dart';
+
+/// Rutas que se pueden abrir sin sesión.
+const _publicPaths = {'/splash', '/onboarding', '/auth/login', '/auth/register'};
+
+/// Navegación de la app.
+///
+/// El router se crea una sola vez; los cambios de sesión solo vuelven a
+/// evaluar [GoRouter.redirect] (así no se pierde la pila de pantallas).
 final goRouterProvider = Provider<GoRouter>((ref) {
-  final authState = ref.watch(authControllerProvider);
+  final session = ValueNotifier<AsyncValue<Object?>>(
+    ref.read(authControllerProvider),
+  );
+  ref.listen(authControllerProvider, (_, next) => session.value = next);
+  ref.onDispose(session.dispose);
 
-  return GoRouter(
+  final router = GoRouter(
     initialLocation: '/splash',
-    debugLogDiagnostics: true,
+    refreshListenable: session,
     redirect: (context, state) {
-      final isAuthenticated = authState.value != null;
-      final isLoading = authState.isLoading;
+      final auth = session.value;
+      final location = state.matchedLocation;
+      // La pantalla de inicio decide a dónde ir cuando termina de cargar.
+      if (auth.isLoading || location == '/splash') return null;
 
-      // Don't redirect while loading
-      if (isLoading) return null;
-
-      final isSplash = state.matchedLocation == '/splash';
-      final isOnboarding = state.matchedLocation == '/onboarding';
-      final isAuth = state.matchedLocation.startsWith('/auth');
-
-      // If authenticated and trying to access auth pages, redirect to home
-      if (isAuthenticated && (isAuth || isSplash || isOnboarding)) {
-        return '/home';
-      }
-
-      // If not authenticated and trying to access protected pages, redirect to login
-      if (!isAuthenticated && !isAuth && !isSplash && !isOnboarding) {
-        return '/auth/login';
-      }
-
+      final signedIn = auth.value != null;
+      final isPublic = _publicPaths.contains(location);
+      if (!signedIn && !isPublic) return '/auth/login';
+      if (signedIn && location.startsWith('/auth')) return '/home';
       return null;
     },
     routes: [
-      // Splash Screen
-      GoRoute(
-        path: '/splash',
-        name: 'splash',
-        builder: (context, state) => const SplashScreen(),
-      ),
+      GoRoute(path: '/splash', builder: (_, _) => const SplashScreen()),
+      GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingScreen()),
+      GoRoute(path: '/auth/login', builder: (_, _) => const LoginScreen()),
+      GoRoute(path: '/auth/register', builder: (_, _) => const RegisterScreen()),
 
-      // Onboarding Screen
-      GoRoute(
-        path: '/onboarding',
-        name: 'onboarding',
-        builder: (context, state) => const OnboardingScreen(),
-      ),
-
-      // Auth Routes
-      GoRoute(
-        path: '/auth/login',
-        name: 'login',
-        builder: (context, state) => const LoginScreen(),
-      ),
-      GoRoute(
-        path: '/auth/register',
-        name: 'register',
-        builder: (context, state) => const RegisterScreen(),
-      ),
-      GoRoute(
-        path: '/auth/biometric-setup',
-        name: 'biometric-setup',
-        builder: (context, state) => const BiometricSetupScreen(),
-      ),
-
-      // Main App Shell (Bottom Navigation)
       StatefulShellRoute.indexedStack(
-        builder: (context, state, navigationShell) {
-          return MainScreen(navigationShell: navigationShell);
-        },
+        builder: (context, state, shell) => MainScreen(navigationShell: shell),
         branches: [
-          // Branch 1: Feed
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: '/home',
-                name: 'home',
-                builder: (context, state) => const FeedScreen(),
-                routes: [
-                  GoRoute(
-                    path: 'post/:postId',
-                    name: 'post-detail',
-                    builder: (context, state) {
-                      final postId = state.pathParameters['postId']!;
-                      return PostDetailScreen(postId: postId);
-                    },
-                  ),
-                  GoRoute(
-                    path: 'create-post',
-                    name: 'create-post',
-                    builder: (context, state) => const CreatePostScreen(),
-                  ),
-                ],
-              ),
-            ],
-          ),
-
-          // Branch 2: Search
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: '/search',
-                name: 'search',
-                builder: (context, state) => const SearchScreen(),
-              ),
-            ],
-          ),
-
-          // Branch 3: Chat
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: '/chats',
-                name: 'chats',
-                builder: (context, state) => const ChatListScreen(),
-                routes: [
-                  GoRoute(
-                    path: 'room/:mentorId',
-                    name: 'chat-room',
-                    builder: (context, state) {
-                      final mentorId = state.pathParameters['mentorId']!;
-                      return ChatRoomScreen(mentorId: mentorId);
-                    },
-                  ),
-                ],
-              ),
-            ],
-          ),
-
-          // Branch 4: Profile
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: '/profile',
-                name: 'profile',
-                builder: (context, state) => const ProfileScreen(),
-                routes: [
-                  GoRoute(
-                    path: 'edit',
-                    name: 'edit-profile',
-                    builder: (context, state) => const EditProfileScreen(),
-                  ),
-                  GoRoute(
-                    path: 'karma',
-                    name: 'karma-detail',
-                    builder: (context, state) {
-                      // Mocking KarmaEntity for demo if not passed
-                      // In real app, get from state.extra or fetch
-                      const mockKarma = KarmaEntity(
-                        totalScore: 850,
-                        authenticityScore: 90,
-                        contributionScore: 80,
-                        communityScore: 85,
-                        consistencyScore: 95,
-                        tier: 'verified',
-                        tierProgress: 0.7,
-                        privileges: ['voice_clone', 'reality_layers', 'priority_support'],
-                      );
-                      return const KarmaHubScreen(karma: mockKarma);
-                    },
-                  ),
-                  GoRoute(
-                    path: 'settings',
-                    name: 'settings',
-                    builder: (context, state) => const SettingsScreen(),
-                    routes: [
-                      GoRoute(
-                        path: 'echo',
-                        name: 'echo-settings',
-                        builder: (context, state) => const EchoSettingsScreen(),
-                      ),
-                      GoRoute(
-                        path: 'privacy',
-                        name: 'privacy-settings',
-                        builder: (context, state) => const PrivacySettingsScreen(),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ],
-          ),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: '/home',
+              builder: (_, _) => const FeedScreen(),
+              routes: [
+                GoRoute(
+                  path: 'create-post',
+                  builder: (_, _) => const CreatePostScreen(),
+                ),
+              ],
+            ),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(path: '/search', builder: (_, _) => const SearchScreen()),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(path: '/explore', builder: (_, _) => const ExploreScreen()),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(path: '/chats', builder: (_, _) => const ChatListScreen()),
+          ]),
+          StatefulShellBranch(routes: [
+            GoRoute(
+              path: '/profile',
+              builder: (_, _) => const ProfileScreen(),
+              routes: [
+                GoRoute(
+                  path: 'edit',
+                  builder: (_, _) => const EditProfileScreen(),
+                ),
+                GoRoute(
+                  path: 'settings',
+                  builder: (_, _) => const SettingsScreen(),
+                  routes: [
+                    GoRoute(
+                      path: 'account',
+                      builder: (_, _) => const AccountSecurityScreen(),
+                    ),
+                    GoRoute(
+                      path: 'blocked',
+                      builder: (_, _) => const BlockedUsersScreen(),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ]),
         ],
       ),
 
-      // Verify Certificate
-      GoRoute(
-        path: '/verify/certificate',
-        name: 'certificate',
-        builder: (context, state) {
-          final extra = state.extra as Map<String, dynamic>;
-          return DigitalCertificateScreen(
-            contentDNA: extra['contentDNA'] as String,
-            authorUsername: extra['authorUsername'] as String,
-            timestamp: extra['timestamp'] as String,
-          );
-        },
-      ),
-
-      // Reality Layers (Accessible globally or via specific entry point)
-      GoRoute(
-        path: '/layers',
-        name: 'layers',
-        builder: (context, state) => const LayerSelectorScreen(),
-      ),
-      // Deep Link Top Level Post Route
+      // Pantallas que se abren encima de las pestañas.
       GoRoute(
         path: '/post/:postId',
-        name: 'deep-link-post',
-        builder: (context, state) {
-          final postId = state.pathParameters['postId']!;
-          return PostDetailScreen(postId: postId);
-        },
+        builder: (_, state) =>
+            PostDetailScreen(postId: state.pathParameters['postId']!),
       ),
       GoRoute(
-        path: '/reality-map',
-        name: 'reality-map',
-        builder: (context, state) => const RealityMapScreen(),
+        path: '/u/:userId',
+        builder: (_, state) =>
+            ProfileScreen(userId: state.pathParameters['userId']),
       ),
       GoRoute(
-        path: '/vibes',
-        name: 'vibes',
-        builder: (context, state) => const VibesDashboardScreen(),
-        routes: [
-          GoRoute(
-            path: 'prism',
-            name: 'prism',
-            builder: (context, state) => const PrismInsightsScreen(),
-          ),
-        ],
+        path: '/karma/:userId',
+        builder: (_, state) =>
+            KarmaScreen(userId: state.pathParameters['userId']!),
+      ),
+      GoRoute(
+        path: '/chat/:userId',
+        builder: (_, state) =>
+            ChatRoomScreen(userId: state.pathParameters['userId']!),
+      ),
+      GoRoute(
+        path: '/mentor/:mentorId',
+        builder: (_, state) => MentorChatScreen(
+          mentorId: state.pathParameters['mentorId']!,
+          mentor: state.extra is Mentor ? state.extra as Mentor : null,
+        ),
       ),
       GoRoute(
         path: '/notifications',
-        name: 'notifications',
-        builder: (context, state) => const NotificationsScreen(),
+        builder: (_, _) => const NotificationsScreen(),
       ),
       GoRoute(
-        path: '/content/voice-cloning',
-        name: 'voice-cloning',
-        builder: (context, state) => const VoiceCloningScreen(),
+        path: '/layers',
+        builder: (_, _) => const NearbyScreen(),
+        routes: [
+          GoRoute(path: 'ar', builder: (_, _) => const ARViewScreen()),
+        ],
+      ),
+      GoRoute(path: '/vibes', builder: (_, _) => const VibesDashboardScreen()),
+      GoRoute(path: '/challenges', builder: (_, _) => const ChallengesScreen()),
+      GoRoute(
+        path: '/dreams',
+        builder: (_, _) => const DreamsListScreen(),
+        routes: [
+          GoRoute(path: 'new', builder: (_, _) => const CreateDreamScreen()),
+          GoRoute(
+            path: ':dreamId',
+            builder: (_, state) =>
+                DreamRoomScreen(dreamId: state.pathParameters['dreamId']!),
+          ),
+        ],
       ),
       GoRoute(
-        path: '/challenges',
-        name: 'challenges',
-        builder: (context, state) => const ChallengesScreen(),
+        path: '/verify',
+        builder: (_, _) => const VerifyContentScreen(),
+        routes: [
+          GoRoute(
+            path: 'certificate',
+            builder: (_, state) => _certificate(state.extra),
+          ),
+        ],
+      ),
+      GoRoute(
+        path: '/voice-cloning',
+        builder: (_, _) => const VoiceCloningScreen(),
       ),
     ],
     errorBuilder: (context, state) => Scaffold(
-      body: Center(
-        child: Text('Page not found: ${state.matchedLocation}'),
+      appBar: AppBar(),
+      body: EmptyView(
+        icon: Icons.link_off,
+        title: 'No encontramos esta página',
+        message: 'Puede que el enlace esté mal o que ya no exista.',
+        action: FilledButton(
+          onPressed: () => context.go('/home'),
+          child: const Text('Ir al inicio'),
+        ),
       ),
     ),
   );
+  ref.onDispose(router.dispose);
+  return router;
 });
+
+/// El certificado se abre desde una verificación o desde una publicación.
+Widget _certificate(Object? extra) {
+  if (extra is VerificationResultEntity) {
+    return DigitalCertificateScreen(
+      contentDNA: extra.contentDNA,
+      authorUsername: extra.originalAuthor ?? '',
+      timestamp: shortDate(extra.originalDate ?? extra.verifiedAt),
+    );
+  }
+  if (extra is Map) {
+    return DigitalCertificateScreen(
+      contentDNA: '${extra['contentDNA'] ?? ''}',
+      authorUsername: '${extra['authorUsername'] ?? ''}',
+      timestamp: '${extra['timestamp'] ?? ''}',
+    );
+  }
+  return const Scaffold(
+    body: EmptyView(
+      icon: Icons.verified_outlined,
+      title: 'No hay certificado para mostrar',
+    ),
+  );
+}

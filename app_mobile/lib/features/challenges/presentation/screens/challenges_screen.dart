@@ -89,7 +89,7 @@ class _ChallengeList extends ConsumerWidget {
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.all(AppDimensions.space16),
                 itemCount: items.length,
-                separatorBuilder: (_, __) =>
+                separatorBuilder: (_, _) =>
                     const SizedBox(height: AppDimensions.space12),
                 itemBuilder: (_, i) => _ChallengeCard(
                   challenge: items[i],

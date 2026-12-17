@@ -21,7 +21,8 @@ mixin _$CommentModel {
  String get postId;/// ID del autor.
  String get userId;/// Nombre de usuario del autor.
  String get username;/// Avatar del autor.
- String? get userAvatar;/// Contenido textual.
+ String? get userAvatar;/// Karma del autor (0 a 1000), para el anillo del avatar.
+ int get userKarma;/// Contenido textual.
  String get content;/// Contador de likes.
  int get likesCount;/// Si el usuario actual dio like.
  bool get isLiked;/// Fecha de creación.
@@ -40,20 +41,20 @@ $CommentModelCopyWith<CommentModel> get copyWith => _$CommentModelCopyWithImpl<C
 @override
 bool operator ==(Object other) {
   final _this = this as CommentModel;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CommentModel&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.postId, _this.postId) || other.postId == _this.postId)&&(identical(other.userId, _this.userId) || other.userId == _this.userId)&&(identical(other.username, _this.username) || other.username == _this.username)&&(identical(other.userAvatar, _this.userAvatar) || other.userAvatar == _this.userAvatar)&&(identical(other.content, _this.content) || other.content == _this.content)&&(identical(other.likesCount, _this.likesCount) || other.likesCount == _this.likesCount)&&(identical(other.isLiked, _this.isLiked) || other.isLiked == _this.isLiked)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CommentModel&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.postId, _this.postId) || other.postId == _this.postId)&&(identical(other.userId, _this.userId) || other.userId == _this.userId)&&(identical(other.username, _this.username) || other.username == _this.username)&&(identical(other.userAvatar, _this.userAvatar) || other.userAvatar == _this.userAvatar)&&(identical(other.userKarma, _this.userKarma) || other.userKarma == _this.userKarma)&&(identical(other.content, _this.content) || other.content == _this.content)&&(identical(other.likesCount, _this.likesCount) || other.likesCount == _this.likesCount)&&(identical(other.isLiked, _this.isLiked) || other.isLiked == _this.isLiked)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as CommentModel;
-  return Object.hash(runtimeType,_this.id,_this.postId,_this.userId,_this.username,_this.userAvatar,_this.content,_this.likesCount,_this.isLiked,_this.createdAt,_this.updatedAt);
+  return Object.hash(runtimeType,_this.id,_this.postId,_this.userId,_this.username,_this.userAvatar,_this.userKarma,_this.content,_this.likesCount,_this.isLiked,_this.createdAt,_this.updatedAt);
 }
 
 @override
 String toString() {
   final _this = this as CommentModel;
-  return 'CommentModel(id: ${_this.id}, postId: ${_this.postId}, userId: ${_this.userId}, username: ${_this.username}, userAvatar: ${_this.userAvatar}, content: ${_this.content}, likesCount: ${_this.likesCount}, isLiked: ${_this.isLiked}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt})';
+  return 'CommentModel(id: ${_this.id}, postId: ${_this.postId}, userId: ${_this.userId}, username: ${_this.username}, userAvatar: ${_this.userAvatar}, userKarma: ${_this.userKarma}, content: ${_this.content}, likesCount: ${_this.likesCount}, isLiked: ${_this.isLiked}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt})';
 }
 
 
@@ -64,7 +65,7 @@ abstract mixin class $CommentModelCopyWith<$Res>  {
   factory $CommentModelCopyWith(CommentModel value, $Res Function(CommentModel) _then) = _$CommentModelCopyWithImpl;
 @useResult
 $Res call({
- String id, String postId, String userId, String username, String? userAvatar, String content, int likesCount, bool isLiked, DateTime createdAt, DateTime updatedAt
+ String id, String postId, String userId, String username, String? userAvatar, int userKarma, String content, int likesCount, bool isLiked, DateTime createdAt, DateTime updatedAt
 });
 
 
@@ -81,14 +82,15 @@ class _$CommentModelCopyWithImpl<$Res>
 
 /// Create a copy of CommentModel
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? postId = null,Object? userId = null,Object? username = null,Object? userAvatar = freezed,Object? content = null,Object? likesCount = null,Object? isLiked = null,Object? createdAt = null,Object? updatedAt = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? postId = null,Object? userId = null,Object? username = null,Object? userAvatar = freezed,Object? userKarma = null,Object? content = null,Object? likesCount = null,Object? isLiked = null,Object? createdAt = null,Object? updatedAt = null,}) {
   return _then(CommentModel(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,postId: null == postId ? _self.postId : postId // ignore: cast_nullable_to_non_nullable
 as String,userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
 as String,username: null == username ? _self.username : username // ignore: cast_nullable_to_non_nullable
 as String,userAvatar: freezed == userAvatar ? _self.userAvatar : userAvatar // ignore: cast_nullable_to_non_nullable
-as String?,content: null == content ? _self.content : content // ignore: cast_nullable_to_non_nullable
+as String?,userKarma: null == userKarma ? _self.userKarma : userKarma // ignore: cast_nullable_to_non_nullable
+as int,content: null == content ? _self.content : content // ignore: cast_nullable_to_non_nullable
 as String,likesCount: null == likesCount ? _self.likesCount : likesCount // ignore: cast_nullable_to_non_nullable
 as int,isLiked: null == isLiked ? _self.isLiked : isLiked // ignore: cast_nullable_to_non_nullable
 as bool,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
@@ -178,10 +180,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String postId,  String userId,  String username,  String? userAvatar,  String content,  int likesCount,  bool isLiked,  DateTime createdAt,  DateTime updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String postId,  String userId,  String username,  String? userAvatar,  int userKarma,  String content,  int likesCount,  bool isLiked,  DateTime createdAt,  DateTime updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CommentModel() when $default != null:
-return $default(_that.id,_that.postId,_that.userId,_that.username,_that.userAvatar,_that.content,_that.likesCount,_that.isLiked,_that.createdAt,_that.updatedAt);case _:
+return $default(_that.id,_that.postId,_that.userId,_that.username,_that.userAvatar,_that.userKarma,_that.content,_that.likesCount,_that.isLiked,_that.createdAt,_that.updatedAt);case _:
   return orElse();
 
 }
@@ -199,10 +201,10 @@ return $default(_that.id,_that.postId,_that.userId,_that.username,_that.userAvat
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String postId,  String userId,  String username,  String? userAvatar,  String content,  int likesCount,  bool isLiked,  DateTime createdAt,  DateTime updatedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String postId,  String userId,  String username,  String? userAvatar,  int userKarma,  String content,  int likesCount,  bool isLiked,  DateTime createdAt,  DateTime updatedAt)  $default,) {final _that = this;
 switch (_that) {
 case _CommentModel():
-return $default(_that.id,_that.postId,_that.userId,_that.username,_that.userAvatar,_that.content,_that.likesCount,_that.isLiked,_that.createdAt,_that.updatedAt);case _:
+return $default(_that.id,_that.postId,_that.userId,_that.username,_that.userAvatar,_that.userKarma,_that.content,_that.likesCount,_that.isLiked,_that.createdAt,_that.updatedAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -219,10 +221,10 @@ return $default(_that.id,_that.postId,_that.userId,_that.username,_that.userAvat
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String postId,  String userId,  String username,  String? userAvatar,  String content,  int likesCount,  bool isLiked,  DateTime createdAt,  DateTime updatedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String postId,  String userId,  String username,  String? userAvatar,  int userKarma,  String content,  int likesCount,  bool isLiked,  DateTime createdAt,  DateTime updatedAt)?  $default,) {final _that = this;
 switch (_that) {
 case _CommentModel() when $default != null:
-return $default(_that.id,_that.postId,_that.userId,_that.username,_that.userAvatar,_that.content,_that.likesCount,_that.isLiked,_that.createdAt,_that.updatedAt);case _:
+return $default(_that.id,_that.postId,_that.userId,_that.username,_that.userAvatar,_that.userKarma,_that.content,_that.likesCount,_that.isLiked,_that.createdAt,_that.updatedAt);case _:
   return null;
 
 }
@@ -234,7 +236,7 @@ return $default(_that.id,_that.postId,_that.userId,_that.username,_that.userAvat
 @JsonSerializable()
 
 class _CommentModel extends CommentModel {
-  const _CommentModel({required this.id, required this.postId, required this.userId, required this.username, this.userAvatar, required this.content, required this.likesCount, required this.isLiked, required this.createdAt, required this.updatedAt}): super._();
+  const _CommentModel({required this.id, required this.postId, required this.userId, required this.username, this.userAvatar, this.userKarma = 0, required this.content, required this.likesCount, required this.isLiked, required this.createdAt, required this.updatedAt}): super._();
   factory _CommentModel.fromJson(Map<String, dynamic> json) => _$CommentModelFromJson(json);
 
 /// ID único del comentario.
@@ -247,6 +249,8 @@ class _CommentModel extends CommentModel {
 @override final  String username;
 /// Avatar del autor.
 @override final  String? userAvatar;
+/// Karma del autor (0 a 1000), para el anillo del avatar.
+@override@JsonKey() final  int userKarma;
 /// Contenido textual.
 @override final  String content;
 /// Contador de likes.
@@ -271,18 +275,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CommentModel&&(identical(other.id, id) || other.id == id)&&(identical(other.postId, postId) || other.postId == postId)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.username, username) || other.username == username)&&(identical(other.userAvatar, userAvatar) || other.userAvatar == userAvatar)&&(identical(other.content, content) || other.content == content)&&(identical(other.likesCount, likesCount) || other.likesCount == likesCount)&&(identical(other.isLiked, isLiked) || other.isLiked == isLiked)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CommentModel&&(identical(other.id, id) || other.id == id)&&(identical(other.postId, postId) || other.postId == postId)&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.username, username) || other.username == username)&&(identical(other.userAvatar, userAvatar) || other.userAvatar == userAvatar)&&(identical(other.userKarma, userKarma) || other.userKarma == userKarma)&&(identical(other.content, content) || other.content == content)&&(identical(other.likesCount, likesCount) || other.likesCount == likesCount)&&(identical(other.isLiked, isLiked) || other.isLiked == isLiked)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,postId,userId,username,userAvatar,content,likesCount,isLiked,createdAt,updatedAt);
+    return Object.hash(runtimeType,id,postId,userId,username,userAvatar,userKarma,content,likesCount,isLiked,createdAt,updatedAt);
 }
 
 @override
 String toString() {
-    return 'CommentModel(id: $id, postId: $postId, userId: $userId, username: $username, userAvatar: $userAvatar, content: $content, likesCount: $likesCount, isLiked: $isLiked, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'CommentModel(id: $id, postId: $postId, userId: $userId, username: $username, userAvatar: $userAvatar, userKarma: $userKarma, content: $content, likesCount: $likesCount, isLiked: $isLiked, createdAt: $createdAt, updatedAt: $updatedAt)';
 }
 
 
@@ -293,7 +297,7 @@ abstract mixin class _$CommentModelCopyWith<$Res> implements $CommentModelCopyWi
   factory _$CommentModelCopyWith(_CommentModel value, $Res Function(_CommentModel) _then) = __$CommentModelCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String postId, String userId, String username, String? userAvatar, String content, int likesCount, bool isLiked, DateTime createdAt, DateTime updatedAt
+ String id, String postId, String userId, String username, String? userAvatar, int userKarma, String content, int likesCount, bool isLiked, DateTime createdAt, DateTime updatedAt
 });
 
 
@@ -310,14 +314,15 @@ class __$CommentModelCopyWithImpl<$Res>
 
 /// Create a copy of CommentModel
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? postId = null,Object? userId = null,Object? username = null,Object? userAvatar = freezed,Object? content = null,Object? likesCount = null,Object? isLiked = null,Object? createdAt = null,Object? updatedAt = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? postId = null,Object? userId = null,Object? username = null,Object? userAvatar = freezed,Object? userKarma = null,Object? content = null,Object? likesCount = null,Object? isLiked = null,Object? createdAt = null,Object? updatedAt = null,}) {
   return _then(_CommentModel(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,postId: null == postId ? _self.postId : postId // ignore: cast_nullable_to_non_nullable
 as String,userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
 as String,username: null == username ? _self.username : username // ignore: cast_nullable_to_non_nullable
 as String,userAvatar: freezed == userAvatar ? _self.userAvatar : userAvatar // ignore: cast_nullable_to_non_nullable
-as String?,content: null == content ? _self.content : content // ignore: cast_nullable_to_non_nullable
+as String?,userKarma: null == userKarma ? _self.userKarma : userKarma // ignore: cast_nullable_to_non_nullable
+as int,content: null == content ? _self.content : content // ignore: cast_nullable_to_non_nullable
 as String,likesCount: null == likesCount ? _self.likesCount : likesCount // ignore: cast_nullable_to_non_nullable
 as int,isLiked: null == isLiked ? _self.isLiked : isLiked // ignore: cast_nullable_to_non_nullable
 as bool,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable

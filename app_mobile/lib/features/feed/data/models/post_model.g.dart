@@ -11,6 +11,7 @@ _PostModel _$PostModelFromJson(Map<String, dynamic> json) => _PostModel(
   userId: json['userId'] as String,
   username: json['username'] as String?,
   userAvatar: json['userAvatar'] as String?,
+  userKarma: (json['userKarma'] as num?)?.toInt() ?? 0,
   content: json['content'] as String,
   mediaUrls: (json['mediaUrls'] as List<dynamic>?)
       ?.map((e) => e as String)
@@ -34,6 +35,7 @@ Map<String, dynamic> _$PostModelToJson(_PostModel instance) =>
       'userId': instance.userId,
       'username': instance.username,
       'userAvatar': instance.userAvatar,
+      'userKarma': instance.userKarma,
       'content': instance.content,
       'mediaUrls': instance.mediaUrls,
       'mediaType': instance.mediaType,

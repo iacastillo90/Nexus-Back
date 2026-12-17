@@ -50,6 +50,9 @@ app.use((req, res, next) => {
 
 app.use('/api/v1', apiLimiter);
 
+// Páginas de los enlaces del correo (recuperar contraseña, verificar correo)
+app.use(require('./modules/auth/account.pages'));
+
 // --- Rutas de la Aplicación ---
 
 // Endpoint de Health Check (para saber si la API está viva)

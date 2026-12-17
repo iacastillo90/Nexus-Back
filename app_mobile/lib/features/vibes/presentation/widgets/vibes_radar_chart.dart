@@ -96,7 +96,7 @@ class _VibesRadarChartState extends State<VibesRadarChart>
                 ),
               ],
             ),
-            swapAnimationDuration: const Duration(milliseconds: 300),
+            duration: const Duration(milliseconds: 300),
           ),
         );
       },

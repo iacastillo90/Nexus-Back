@@ -81,6 +81,9 @@ class PushNotificationService {
   /// Get FCM token
   Future<String?> getToken() async {
     try {
+      // El backend todavía envía por token FCM; el registro por FID
+      // (register/onRegistered) exige cambiar también el envío.
+      // ignore: deprecated_member_use
       return await _firebaseMessaging.getToken();
     } catch (e) {
       LoggerService.e('Error getting FCM token: $e');
@@ -112,9 +115,9 @@ class PushNotificationService {
         notificationDetails: const NotificationDetails(
           android: AndroidNotificationDetails(
             'high_importance_channel',
-            'High Importance Notifications',
+            'Avisos de Nexus',
             channelDescription:
-                'This channel is used for important notifications.',
+                'Mensajes, menciones y actividad de tu cuenta.',
             importance: Importance.max,
             priority: Priority.high,
             icon: '@mipmap/ic_launcher',

@@ -1,42 +1,44 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/security/app_lock.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/theme/app_dimensions.dart';
 import '../../../../core/widgets/widgets.dart';
 
 /// Onboarding screen with 3 slides
-class OnboardingScreen extends StatefulWidget {
+class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
 
   @override
-  State<OnboardingScreen> createState() => _OnboardingScreenState();
+  ConsumerState<OnboardingScreen> createState() => _OnboardingScreenState();
 }
 
-class _OnboardingScreenState extends State<OnboardingScreen> {
+class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   final PageController _pageController = PageController();
   int _currentPage = 0;
 
   final List<OnboardingPage> _pages = [
     OnboardingPage(
       icon: Icons.hub,
-      title: 'Welcome to Nexus',
+      title: 'Bienvenido a Nexus',
       description:
-          'Your digital consciousness platform. Connect, share, and evolve in a new dimension of social interaction.',
+          'Comparte lo que piensas y creas, conoce gente con tus intereses y descubre lo que pasa cerca de ti.',
       color: AppColors.nexusBlue,
     ),
     OnboardingPage(
       icon: Icons.psychology,
-      title: 'AI-Powered Insights',
+      title: 'Mentores con IA',
       description:
-          'Chat with AI mentors like The Echo, Dr. Luma, and Cipher. Get personalized guidance and predictions.',
+          'Conversa con mentores de inteligencia artificial que te ayudan a pensar, crear y aprender.',
       color: AppColors.cyberPurple,
     ),
     OnboardingPage(
       icon: Icons.verified_user,
-      title: 'Karma & Authenticity',
+      title: 'Karma y contenido verificable',
       description:
-          'Build your reputation with Karma scores. Content DNA ensures authenticity in every post.',
+          'Gana karma aportando a la comunidad. Cada publicación lleva una huella que permite comprobar su origen.',
       color: AppColors.plasmaGreen,
     ),
   ];
@@ -60,12 +62,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         curve: Curves.easeInOut,
       );
     } else {
-      context.go('/auth/login');
+      _finish();
     }
   }
 
-  void _skip() {
-    context.go('/auth/login');
+  void _skip() => _finish();
+
+  Future<void> _finish() async {
+    await ref.read(devicePrefsProvider).markOnboardingSeen();
+    if (mounted) context.go('/auth/register');
   }
 
   @override
@@ -92,7 +97,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 child: TextButton(
                   onPressed: _skip,
                   child: Text(
-                    'Skip',
+                    'Saltar',
                     style: AppTypography.labelMedium.copyWith(
                       color: AppColors.textSecondary,
                     ),
@@ -132,8 +137,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     onPressed: _nextPage,
                     width: double.infinity,
                     text: _currentPage == _pages.length - 1
-                        ? 'Get Started'
-                        : 'Next',
+                        ? 'Empezar'
+                        : 'Siguiente',
                   ),
               ),
 

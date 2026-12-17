@@ -41,11 +41,11 @@ class ProfileDataSource {
       final response = await dio.put(
         '/users/me/profile',
         data: {
-          if (bio != null) 'bio': bio,
-          if (location != null) 'location': location,
-          if (website != null) 'website': website,
-          if (avatarUrl != null) 'avatar': avatarUrl,
-          if (coverImageUrl != null) 'coverImage': coverImageUrl,
+          'bio': ?bio,
+          'location': ?location,
+          'website': ?website,
+          'avatar': ?avatarUrl,
+          'coverImage': ?coverImageUrl,
         },
       );
       return ProfileModel.fromJson(response.data);

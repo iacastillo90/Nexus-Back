@@ -116,7 +116,7 @@ class DreamRoomScreen extends ConsumerWidget {
                                     AppDimensions.space16),
                                 sliver: SliverList.separated(
                                   itemCount: items.length,
-                                  separatorBuilder: (_, __) => const SizedBox(
+                                  separatorBuilder: (_, _) => const SizedBox(
                                       height: AppDimensions.space12),
                                   itemBuilder: (_, i) => GestureDetector(
                                     onTap: () =>

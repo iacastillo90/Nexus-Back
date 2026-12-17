@@ -125,7 +125,7 @@ class VibesDashboardScreen extends ConsumerWidget {
               vibesState.when(
                 data: (vibes) => _buildDominantEmotionCard(vibes),
                 loading: () => const SizedBox.shrink(),
-                error: (_, __) => const SizedBox.shrink(),
+                error: (_, _) => const SizedBox.shrink(),
               ),
 
               const SizedBox(height: AppDimensions.space16),
@@ -154,7 +154,7 @@ class VibesDashboardScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildVibeScoreCard(vibes) {
+  Widget _buildVibeScoreCard(VibesEntity vibes) {
     return Container(
       padding: const EdgeInsets.all(AppDimensions.space24),
       decoration: BoxDecoration(
@@ -201,7 +201,7 @@ class VibesDashboardScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildDominantEmotionCard(vibes) {
+  Widget _buildDominantEmotionCard(VibesEntity vibes) {
     final dominantEmotion = vibes.getDominantEmotion();
     final color = vibes.getEmotionColor(dominantEmotion);
     final icon = vibes.getEmotionIcon(dominantEmotion);
@@ -270,7 +270,7 @@ class VibesDashboardScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildEmotionLabels(vibes) {
+  Widget _buildEmotionLabels(VibesEntity vibes) {
     const emotions = kEmotions;
 
     return Wrap(

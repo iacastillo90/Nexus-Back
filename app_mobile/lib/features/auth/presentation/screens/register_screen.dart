@@ -7,6 +7,9 @@ import '../../../../app/theme/app_dimensions.dart';
 import '../../../../core/utils/validators.dart';
 import '../providers/auth_providers.dart';
 import '../../../../core/widgets/widgets.dart';
+import '../../../../core/config/app_config.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:flutter/gestures.dart';
 import '../widgets/password_strength_indicator.dart';
 
 /// Register screen with cyberpunk design
@@ -26,6 +29,24 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
   bool _acceptTerms = false;
+  final _termsTap = TapGestureRecognizer();
+  final _privacyTap = TapGestureRecognizer();
+
+  TextSpan _link(String text, String url, TapGestureRecognizer recognizer) {
+    if (url.isEmpty) return TextSpan(text: text);
+    recognizer.onTap = () => launchUrl(
+          Uri.parse(url),
+          mode: LaunchMode.externalApplication,
+        );
+    return TextSpan(
+      text: text,
+      recognizer: recognizer,
+      style: AppTypography.labelSmall.copyWith(
+        color: AppColors.nexusBlue,
+        decoration: TextDecoration.underline,
+      ),
+    );
+  }
 
   @override
   void dispose() {
@@ -33,15 +54,17 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     _emailController.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
+    _termsTap.dispose();
+    _privacyTap.dispose();
     super.dispose();
   }
 
   String? _validateConfirmPassword(String? value) {
     if (value == null || value.isEmpty) {
-      return 'Please confirm your password';
+      return 'Repite tu contraseña';
     }
     if (value != _passwordController.text) {
-      return 'Passwords do not match';
+      return 'Las contraseñas no coinciden';
     }
     return null;
   }
@@ -50,12 +73,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     if (!_formKey.currentState!.validate()) return;
 
     if (!_acceptTerms) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please accept the Terms & Conditions'),
-          backgroundColor: AppColors.warningPulse,
-        ),
-      );
+      showMessage(context,
+          'Para crear tu cuenta, acepta los Términos y la Política de privacidad.',
+          isError: true);
       return;
     }
 
@@ -74,20 +94,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     final authState = ref.read(authControllerProvider);
 
     if (authState.hasError) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(authState.error.toString()),
-          backgroundColor: AppColors.errorFlare,
-        ),
-      );
-    } else {
-      // La sesión ya está abierta: el router lleva al inicio.
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Account created! Check your email to verify it.'),
-          backgroundColor: AppColors.successGlow,
-        ),
-      );
+      showMessage(context, friendlyError(authState.error!), isError: true);
+    } else if (authState.value != null) {
+      showMessage(context, 'Cuenta creada. Te enviamos un correo para verificarla.');
+      context.go('/home');
     }
   }
 
@@ -147,7 +157,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         ],
                       ).createShader(bounds),
                       child: Text(
-                        'Join Nexus',
+                        'Únete a Nexus',
                         style: AppTypography.displaySmall.copyWith(
                           color: Colors.white,
                         ),
@@ -159,7 +169,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
                   Center(
                     child: Text(
-                      'Create your digital consciousness',
+                      'Crea tu cuenta en un minuto',
                       style: AppTypography.bodyMedium.copyWith(
                         color: AppColors.textSecondary,
                       ),
@@ -171,10 +181,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   // Username Field
                   NexusTextField(
                     controller: _usernameController,
-                    labelText: 'Username',
-                    hintText: 'Choose a unique username',
+                    labelText: 'Nombre de usuario',
+                    hintText: 'Así te verán los demás',
                     prefixIcon: const Icon(Icons.person_outline),
-                    // validator: Validators.username,
+                    validator: Validators.username,
+                    maxLength: 30,
+                    autofillHints: const [AutofillHints.newUsername],
+                    textInputAction: TextInputAction.next,
                   ),
 
                   const SizedBox(height: AppDimensions.space16),
@@ -182,11 +195,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   // Email Field
                   NexusTextField(
                     controller: _emailController,
-                    labelText: 'Email',
-                    hintText: 'your@email.com',
+                    labelText: 'Correo',
+                    hintText: 'tu@correo.com',
                     keyboardType: TextInputType.emailAddress,
                     prefixIcon: const Icon(Icons.email_outlined),
-                    // validator: Validators.email,
+                    validator: Validators.email,
+                    autofillHints: const [AutofillHints.email],
+                    textInputAction: TextInputAction.next,
                   ),
 
                   const SizedBox(height: AppDimensions.space16),
@@ -194,8 +209,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   // Password Field
                   NexusTextField(
                     controller: _passwordController,
-                    labelText: 'Password',
-                    hintText: 'Create a strong password',
+                    labelText: 'Contraseña',
+                    hintText: 'Al menos 8 caracteres',
                     obscureText: _obscurePassword,
                     prefixIcon: const Icon(Icons.lock_outlined),
                     suffixIcon: IconButton(
@@ -211,7 +226,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         });
                       },
                     ),
-                    // validator: Validators.password,
+                    validator: Validators.password,
+                    maxLength: 128,
+                    autofillHints: const [AutofillHints.newPassword],
+                    textInputAction: TextInputAction.next,
                     onChanged: (_) => setState(() {}), // Rebuild for strength indicator
                   ),
 
@@ -225,8 +243,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   // Confirm Password Field
                   NexusTextField(
                     controller: _confirmPasswordController,
-                    labelText: 'Confirm Password',
-                    hintText: 'Re-enter your password',
+                    labelText: 'Repite la contraseña',
+                    hintText: 'La misma contraseña',
                     obscureText: _obscureConfirmPassword,
                     prefixIcon: const Icon(Icons.lock_outlined),
                     suffixIcon: IconButton(
@@ -242,7 +260,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         });
                       },
                     ),
-                    // validator: _validateConfirmPassword,
+                    validator: _validateConfirmPassword,
+                    maxLength: 128,
+                    textInputAction: TextInputAction.done,
+                    onSubmitted: (_) => _handleRegister(),
                   ),
 
                   const SizedBox(height: AppDimensions.space24),
@@ -264,15 +285,13 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       Expanded(
                         child: Text.rich(
                           TextSpan(
-                            text: 'I accept the ',
+                            text: 'Acepto los ',
                             style: AppTypography.bodySmall,
                             children: [
-                              TextSpan(
-                                text: 'Terms & Conditions',
-                                style: AppTypography.labelSmall.copyWith(
-                                  color: AppColors.nexusBlue,
-                                ),
-                              ),
+                              _link('Términos', AppConfig.termsUrl, _termsTap),
+                              const TextSpan(text: ' y la '),
+                              _link('Política de privacidad',
+                                  AppConfig.privacyUrl, _privacyTap),
                             ],
                           ),
                         ),
@@ -284,7 +303,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
                   // Register Button
                   NexusButton(
-                    text: 'Create Account',
+                    text: 'Crear cuenta',
                     onPressed: isLoading ? null : _handleRegister,
                     isLoading: isLoading,
                     width: double.infinity,
@@ -297,7 +316,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        'Already have an account? ',
+                        '¿Ya tienes cuenta? ',
                         style: AppTypography.bodyMedium.copyWith(
                           color: AppColors.textSecondary,
                         ),
@@ -309,7 +328,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                                 GoRouter.of(context).pop();
                               },
                         child: Text(
-                          'Sign In',
+                          'Iniciar sesión',
                           style: AppTypography.labelMedium.copyWith(
                             color: AppColors.nexusBlue,
                           ),

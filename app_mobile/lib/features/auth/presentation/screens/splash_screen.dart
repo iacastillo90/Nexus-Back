@@ -3,8 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_typography.dart';
+import '../../../../core/security/app_lock.dart';
+import '../providers/auth_providers.dart';
 
-/// Splash screen with logo and fade animation
+/// Pantalla de inicio: espera a saber si hay sesión y decide a dónde ir.
+///
+/// Con sesión pide huella o rostro si el usuario activó el bloqueo; sin sesión
+/// muestra la bienvenida la primera vez y el inicio de sesión después.
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
 
@@ -43,13 +48,51 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
 
     _controller.forward();
 
-    // Navigate after animation
-    Future.delayed(const Duration(milliseconds: 3000), () {
-      if (mounted) {
-        // Check if user has seen onboarding (simplified - would use SharedPreferences)
-        context.go('/onboarding');
+    _decide();
+  }
+
+  bool _locked = false;
+
+  Future<void> _decide() async {
+    final minimum = Future<void>.delayed(const Duration(milliseconds: 900));
+    Object? user;
+    try {
+      user = await ref.read(authControllerProvider.future);
+    } catch (_) {
+      user = null;
+    }
+    final prefs = ref.read(devicePrefsProvider);
+    await minimum;
+    if (!mounted) return;
+
+    if (user != null) {
+      final locked = await prefs.appLockEnabled();
+      if (!mounted) return;
+      if (locked) {
+        await _unlock();
+      } else {
+        context.go('/home');
       }
-    });
+      return;
+    }
+    final seen = await prefs.onboardingSeen();
+    if (!mounted) return;
+    context.go(seen ? '/auth/login' : '/onboarding');
+  }
+
+  Future<void> _unlock() async {
+    final ok = await ref.read(authControllerProvider.notifier).verifyBiometric();
+    if (!mounted) return;
+    if (ok) {
+      context.go('/home');
+    } else {
+      setState(() => _locked = true);
+    }
+  }
+
+  Future<void> _signOut() async {
+    await ref.read(authControllerProvider.notifier).logout();
+    if (mounted) context.go('/auth/login');
   }
 
   @override
@@ -127,6 +170,24 @@ class _SplashScreenState extends ConsumerState<SplashScreen>
                           letterSpacing: 2,
                         ),
                       ),
+                      if (_locked) ...[
+                        const SizedBox(height: 40),
+                        Text(
+                          'Nexus está bloqueado',
+                          style: AppTypography.titleMedium
+                              .copyWith(color: AppColors.textPrimary),
+                        ),
+                        const SizedBox(height: 16),
+                        FilledButton.icon(
+                          onPressed: _unlock,
+                          icon: const Icon(Icons.fingerprint),
+                          label: const Text('Desbloquear'),
+                        ),
+                        TextButton(
+                          onPressed: _signOut,
+                          child: const Text('Cerrar sesión'),
+                        ),
+                      ],
                     ],
                   ),
                 ),

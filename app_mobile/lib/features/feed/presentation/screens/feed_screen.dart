@@ -125,7 +125,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
             child: ListView.builder(
               controller: _scrollController,
               physics: const AlwaysScrollableScrollPhysics(),
-              cacheExtent: 500, // Optimize scrolling by preloading items
+              scrollCacheExtent: const ScrollCacheExtent.pixels(500), // Optimize scrolling by preloading items
               itemCount: posts.length + (hasMore ? 1 : 0),
               itemBuilder: (context, index) {
                 if (index == posts.length) {

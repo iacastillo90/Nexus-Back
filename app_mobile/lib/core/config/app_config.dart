@@ -44,6 +44,12 @@ class AppConfig {
   static const String securityEmail =
       String.fromEnvironment('SECURITY_EMAIL', defaultValue: 'security@nexus.app');
 
+  /// Páginas legales que la persona acepta al crear su cuenta. Se definen al
+  /// compilar (TERMS_URL, PRIVACY_URL); si faltan, el registro las menciona
+  /// sin enlace.
+  static const String termsUrl = String.fromEnvironment('TERMS_URL');
+  static const String privacyUrl = String.fromEnvironment('PRIVACY_URL');
+
   /// Timeouts de red.
   static const Duration connectTimeout = Duration(seconds: 15);
   static const Duration receiveTimeout = Duration(seconds: 30);

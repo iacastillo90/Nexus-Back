@@ -3,7 +3,6 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/utils/time_format.dart';
-import '../../../../core/widgets/state_views.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../moderation/moderation.dart';
 import '../providers/feed_providers.dart';
@@ -382,10 +381,10 @@ class PostCard extends StatelessWidget {
         if (ok != true || !context.mounted) return;
         try {
           await ref.read(feedRemoteDataSourceProvider).deletePost(post.id);
-          if (ref.exists(feedControllerProvider)) {
+          if (ref.read(feedControllerProvider.exists)) {
             ref.read(feedControllerProvider.notifier).removeWhere((p) => p.id == post.id);
           }
-          if (ref.exists(userPostsProvider(post.userId))) {
+          if (ref.read(userPostsProvider(post.userId).exists)) {
             ref.read(userPostsProvider(post.userId).notifier).removeWhere((p) => p.id == post.id);
           }
           if (context.mounted) showMessage(context, 'Publicación eliminada.');

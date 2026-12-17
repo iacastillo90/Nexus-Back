@@ -159,7 +159,7 @@ final class FeedControllerProvider
   FeedController create() => FeedController();
 }
 
-String _$feedControllerHash() => r'717a72c8885e80bfe832e0ebf063688cc920eeba';
+String _$feedControllerHash() => r'493b80ded39bc3dedbec37ebd52286365f4ee161';
 
 /// 📰 **Controlador del Feed (Infinite Scroll)**
 ///
@@ -233,7 +233,7 @@ final class UserPostsProvider
   }
 }
 
-String _$userPostsHash() => r'a0eb6cb65c6488fccdabb29c553ba2976fa95475';
+String _$userPostsHash() => r'787c8d90ba2854a28b05d2d73080fbf306b00c7d';
 
 /// Publicaciones de una persona (para su perfil), con paginación y me gusta.
 
@@ -357,7 +357,7 @@ final class PostDetailControllerProvider
 }
 
 String _$postDetailControllerHash() =>
-    r'27932ee27dfb94677b97bacc58c3cb550e1d2160';
+    r'f176c12d73da902a7bc259206d0dab49b7e188e5';
 
 /// 💬 **Controlador de Detalle de Post**
 ///

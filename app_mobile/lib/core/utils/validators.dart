@@ -1,63 +1,43 @@
-/// Email validator
+/// Validaciones de formularios. Siguen las mismas reglas que el servidor.
 class Validators {
   Validators._();
 
-  /// Validate email format
+  static final _emailRegex =
+      RegExp(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$');
+  static final _usernameRegex = RegExp(r'^[a-zA-Z0-9_.]+$');
+
   static String? email(String? value) {
-    if (value == null || value.isEmpty) {
-      return 'Email is required';
+    final v = value?.trim() ?? '';
+    if (v.isEmpty) return 'Escribe tu correo';
+    if (v.length > 255 || !_emailRegex.hasMatch(v)) {
+      return 'Escribe un correo válido';
     }
-
-    final emailRegex = RegExp(
-      r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
-    );
-
-    if (!emailRegex.hasMatch(value)) {
-      return 'Enter a valid email address';
-    }
-
     return null;
   }
 
-  /// Validate password (minimum 6 characters)
+  /// Contraseña nueva: entre 8 y 128 caracteres.
   static String? password(String? value) {
-    if (value == null || value.isEmpty) {
-      return 'Password is required';
-    }
-
-    if (value.length < 6) {
-      return 'Password must be at least 6 characters';
-    }
-
+    if (value == null || value.isEmpty) return 'Escribe una contraseña';
+    if (value.length < 8) return 'Usa al menos 8 caracteres';
+    if (value.length > 128) return 'Usa 128 caracteres como máximo';
     return null;
   }
 
-  /// Validate username (alphanumeric, 3-20 characters)
+  /// Nombre de usuario: 3 a 30 caracteres, letras, números, punto y guion bajo.
   static String? username(String? value) {
-    if (value == null || value.isEmpty) {
-      return 'Username is required';
+    final v = value?.trim() ?? '';
+    if (v.isEmpty) return 'Elige un nombre de usuario';
+    if (v.length < 3) return 'Usa al menos 3 caracteres';
+    if (v.length > 30) return 'Usa 30 caracteres como máximo';
+    if (!_usernameRegex.hasMatch(v)) {
+      return 'Solo letras, números, punto y guion bajo';
     }
-
-    if (value.length < 3) {
-      return 'Username must be at least 3 characters';
-    }
-
-    if (value.length > 20) {
-      return 'Username must be less than 20 characters';
-    }
-
-    final usernameRegex = RegExp(r'^[a-zA-Z0-9_]+$');
-    if (!usernameRegex.hasMatch(value)) {
-      return 'Username can only contain letters, numbers, and underscores';
-    }
-
     return null;
   }
 
-  /// Validate required field
   static String? required(String? value, {String? fieldName}) {
-    if (value == null || value.isEmpty) {
-      return '${fieldName ?? 'This field'} is required';
+    if (value == null || value.trim().isEmpty) {
+      return fieldName == null ? 'Este campo es obligatorio' : 'Escribe $fieldName';
     }
     return null;
   }

@@ -209,7 +209,7 @@ class _ARViewScreenState extends ConsumerState<ARViewScreen> {
               );
             },
             loading: () => const SizedBox.shrink(),
-            error: (_, __) => const SizedBox.shrink(),
+            error: (_, _) => const SizedBox.shrink(),
           ),
 
           // 4. HUD (Radar & Back Button)

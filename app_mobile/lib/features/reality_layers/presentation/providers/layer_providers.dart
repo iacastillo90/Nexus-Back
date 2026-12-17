@@ -126,10 +126,11 @@ class GeoPosts extends _$GeoPosts {
             longitude: position.longitude,
             locationName: locationName,
           );
-      return result.fold((f) => f.message, (_) {
+      final String? error = result.fold((f) => f.message, (_) {
         ref.invalidateSelf();
         return null;
       });
+      return error;
     } catch (e) {
       return e.toString().replaceFirst('Exception: ', '');
     }

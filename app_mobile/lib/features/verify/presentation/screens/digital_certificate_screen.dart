@@ -3,7 +3,6 @@ import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_typography.dart';
-import '../../../../app/theme/app_dimensions.dart';
 
 class DigitalCertificateScreen extends StatelessWidget {
   final String contentDNA;
@@ -84,7 +83,14 @@ class DigitalCertificateScreen extends StatelessWidget {
                       version: QrVersions.auto,
                       size: 200.0,
                       backgroundColor: Colors.white,
-                      foregroundColor: AppColors.voidBlack,
+                      eyeStyle: const QrEyeStyle(
+                        eyeShape: QrEyeShape.square,
+                        color: AppColors.voidBlack,
+                      ),
+                      dataModuleStyle: const QrDataModuleStyle(
+                        dataModuleShape: QrDataModuleShape.square,
+                        color: AppColors.voidBlack,
+                      ),
                     ),
                     const SizedBox(height: 24),
 

@@ -24,7 +24,7 @@ class DreamsDataSource {
   }) =>
       _call(() async {
         final response = await dio.get('/dreams', queryParameters: {
-          if (status != null) 'status': status,
+          'status': ?status,
           'offset': offset,
           'limit': limit,
         });

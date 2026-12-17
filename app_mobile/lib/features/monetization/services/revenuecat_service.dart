@@ -72,7 +72,7 @@ class RevenueCatService {
   Future<CustomerInfo?> purchasePackage(Package package) async {
     if (!_isInitialized) return null;
     try {
-      return (await Purchases.purchasePackage(package)).customerInfo;
+      return (await Purchases.purchase(PurchaseParams.package(package))).customerInfo;
     } catch (e) {
       debugPrint('❌ Error purchasing package: $e');
       return null;

@@ -7,6 +7,7 @@ import '../../../../app/theme/app_dimensions.dart';
 import '../../../../core/utils/validators.dart';
 import '../providers/auth_providers.dart';
 import '../../../../core/widgets/widgets.dart';
+import '../../../../core/network/dio_provider.dart';
 
 /// 🔐 **Pantalla de Inicio de Sesión**
 ///
@@ -16,7 +17,6 @@ import '../../../../core/widgets/widgets.dart';
 /// **Características:**
 /// - Validación de formulario (Email/Password).
 /// - Integración con [AuthController] para lógica de negocio.
-/// - Soporte para autenticación biométrica.
 /// - Navegación a Registro y Recuperación de contraseña.
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -30,7 +30,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
-  bool _rememberMe = false;
 
   @override
   void dispose() {
@@ -57,56 +56,64 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
     authState.whenOrNull(
       data: (user) {
-        if (user != null) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('Welcome back, ${user.displayName}!'),
-              backgroundColor: AppColors.successGlow,
-            ),
-          );
-          // Explicitly navigate to home
-          context.go('/home');
-        }
+        if (user != null) context.go('/home');
       },
-      error: (error, _) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(error.toString()),
-            backgroundColor: AppColors.errorFlare,
-          ),
-        );
-      },
+      error: (error, _) => showMessage(context, friendlyError(error), isError: true),
     );
   }
 
-  /// 👆 **Manejo de Biometría**
-  ///
-  /// Verifica disponibilidad y solicita autenticación.
-  Future<void> _handleBiometricLogin() async {
-    final isAvailable =
-        await ref.read(authControllerProvider.notifier).isBiometricAvailable();
-
-    if (!isAvailable) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Biometric authentication not available'),
-          backgroundColor: AppColors.warningPulse,
+  /// Pide el correo y envía el enlace para elegir una contraseña nueva.
+  Future<void> _forgotPassword() async {
+    final controller = TextEditingController(text: _emailController.text.trim());
+    final email = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Recuperar contraseña'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text(
+              'Te enviaremos un enlace para elegir una contraseña nueva. '
+              'Vence en 15 minutos.',
+            ),
+            const SizedBox(height: AppDimensions.space16),
+            TextField(
+              controller: controller,
+              keyboardType: TextInputType.emailAddress,
+              autofillHints: const [AutofillHints.email],
+              decoration: const InputDecoration(labelText: 'Correo'),
+            ),
+          ],
         ),
-      );
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, controller.text.trim()),
+            child: const Text('Enviar enlace'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (email == null || !mounted) return;
+    if (Validators.email(email) != null) {
+      showMessage(context, 'Escribe un correo válido.', isError: true);
       return;
     }
-
-    final authenticated =
-        await ref.read(authControllerProvider.notifier).verifyBiometric();
-
-    if (authenticated && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Biometric authentication successful'),
-          backgroundColor: AppColors.successGlow,
-        ),
+    try {
+      await ref
+          .read(networkDioProvider)
+          .post('/auth/recover-password', data: {'email': email});
+      if (!mounted) return;
+      showMessage(
+        context,
+        'Si ese correo tiene una cuenta, te llegará el enlace en unos minutos.',
       );
+    } catch (e) {
+      if (mounted) showMessage(context, friendlyError(e), isError: true);
     }
   }
 
@@ -168,7 +175,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ],
                       ).createShader(bounds),
                       child: Text(
-                        'Welcome Back',
+                        'Hola de nuevo',
                         style: AppTypography.displaySmall.copyWith(
                           color: Colors.white,
                         ),
@@ -180,7 +187,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
                   Center(
                     child: Text(
-                      'Sign in to continue your journey',
+                      'Inicia sesión para continuar',
                       style: AppTypography.bodyMedium.copyWith(
                         color: AppColors.textSecondary,
                       ),
@@ -192,11 +199,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   // Email Field
                   NexusTextField(
                     controller: _emailController,
-                    labelText: 'Email',
-                    hintText: 'your@email.com',
+                    labelText: 'Correo',
+                    hintText: 'tu@correo.com',
                     keyboardType: TextInputType.emailAddress,
                     prefixIcon: const Icon(Icons.email_outlined),
-                    // validator: Validators.email, // Assuming validator is handled externally or added to widget
+                    validator: Validators.email,
                   ),
 
                   const SizedBox(height: AppDimensions.space16),
@@ -204,8 +211,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   // Password Field
                   NexusTextField(
                     controller: _passwordController,
-                    labelText: 'Password',
-                    hintText: 'Enter your password',
+                    labelText: 'Contraseña',
+                    hintText: 'Tu contraseña',
                     obscureText: _obscurePassword,
                     prefixIcon: const Icon(Icons.lock_outlined),
                     suffixIcon: IconButton(
@@ -221,66 +228,36 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         });
                       },
                     ),
-                    // validator: Validators.password,
+                    validator: (v) =>
+                        (v == null || v.isEmpty) ? 'Escribe tu contraseña' : null,
                   ),
 
                   const SizedBox(height: AppDimensions.space16),
 
-                  // Remember Me & Forgot Password
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        children: [
-                          Checkbox(
-                            value: _rememberMe,
-                            onChanged: isLoading
-                                ? null
-                                : (value) {
-                                    setState(() {
-                                      _rememberMe = value ?? false;
-                                    });
-                                  },
-                            activeColor: AppColors.nexusBlue,
-                          ),
-                          const Text(
-                            'Remember me',
-                            style: AppTypography.bodySmall,
-                          ),
-                        ],
-                      ),
-                      TextButton(
-                        onPressed: isLoading ? null : () {},
-                        child: Text(
-                          'Forgot Password?',
-                          style: AppTypography.labelSmall.copyWith(
-                            color: AppColors.nexusBlue,
-                          ),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton(
+                      onPressed: isLoading ? null : _forgotPassword,
+                      child: Text(
+                        '¿Olvidaste tu contraseña?',
+                        style: AppTypography.labelSmall.copyWith(
+                          color: AppColors.nexusBlue,
                         ),
                       ),
-                    ],
+                    ),
                   ),
 
                   const SizedBox(height: AppDimensions.space32),
 
                   // Login Button
                   NexusButton(
-                    text: 'Sign In',
+                    text: 'Iniciar sesión',
                     onPressed: isLoading ? null : _handleLogin,
                     isLoading: isLoading,
                     width: double.infinity,
                   ),
 
-                  const SizedBox(height: AppDimensions.space16),
-
-                  // Biometric Login Button
-                  NexusButton(
-                    text: 'Use Biometrics',
-                    icon: Icons.fingerprint,
-                    onPressed: isLoading ? null : _handleBiometricLogin,
-                    type: NexusButtonType.secondary,
-                    width: double.infinity,
-                  ),
+                  const SizedBox(height: AppDimensions.space32),
 
                   const SizedBox(height: AppDimensions.space48),
 
@@ -293,7 +270,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           horizontal: AppDimensions.space16,
                         ),
                         child: Text(
-                          'OR',
+                          'O',
                           style: AppTypography.bodySmall.copyWith(
                             color: AppColors.textTertiary,
                           ),
@@ -310,7 +287,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        "Don't have an account? ",
+                        '¿No tienes cuenta? ',
                         style: AppTypography.bodyMedium.copyWith(
                           color: AppColors.textSecondary,
                         ),
@@ -322,7 +299,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                 context.push('/auth/register');
                               },
                         child: Text(
-                          'Sign Up',
+                          'Crear cuenta',
                           style: AppTypography.labelMedium.copyWith(
                             color: AppColors.nexusBlue,
                           ),

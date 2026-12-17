@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:socket_io_client/socket_io_client.dart' as IO;
+import 'package:socket_io_client/socket_io_client.dart' as io;
 import '../constants/api_constants.dart';
 import '../storage/storage_service.dart';
 import 'logger_service.dart';
@@ -29,7 +29,7 @@ final socketServiceProvider = Provider<SocketService>((ref) {
 /// Envoltura robusta sobre `socket_io_client`.
 class SocketService {
   final StorageService _storageService;
-  IO.Socket? _socket;
+  io.Socket? _socket;
 
   /// Registro interno de handlers para persistencia entre reconexiones.
   /// Mapea `evento` -> `lista de funciones`.
@@ -75,12 +75,12 @@ class SocketService {
     LoggerService.i('SocketService: Connecting to ${ApiConstants.socketUrl}');
 
     try {
-      // Socket nuevo cada vez: evita que IO.io reutilice uno cacheado y
+      // Socket nuevo cada vez: evita que io.io reutilice uno cacheado y
       // duplique los handlers.
       _socket?.dispose();
-      _socket = IO.io(
+      _socket = io.io(
         ApiConstants.socketUrl,
-        IO.OptionBuilder()
+        io.OptionBuilder()
             .setTransports(['websocket', 'polling']) 
             .setPath('/socket.io')
             .disableAutoConnect()

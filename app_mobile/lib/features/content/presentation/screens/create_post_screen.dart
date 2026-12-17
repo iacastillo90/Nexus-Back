@@ -5,7 +5,6 @@ import 'package:image_picker/image_picker.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/theme/app_dimensions.dart';
-import '../../../../core/widgets/state_views.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../feed/presentation/providers/feed_providers.dart';
 import '../../../reality_layers/data/datasources/layer_datasource.dart';

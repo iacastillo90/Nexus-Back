@@ -187,7 +187,7 @@ class DreamDetail extends _$DreamDetail {
 
   void _syncLists(DreamEntity dream) {
     for (final s in [null, DreamStatus.active, DreamStatus.completed]) {
-      if (ref.exists(dreamsListProvider(status: s))) {
+      if (ref.read(dreamsListProvider(status: s).exists)) {
         ref.read(dreamsListProvider(status: s).notifier).replace(dream);
       }
     }

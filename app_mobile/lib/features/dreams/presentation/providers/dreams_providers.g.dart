@@ -299,7 +299,7 @@ final class DreamDetailProvider
   }
 }
 
-String _$dreamDetailHash() => r'2a0d72a6075cca1ddddcea4a6df452875efcdf4d';
+String _$dreamDetailHash() => r'58083262b2200237b3054c0ca835911c3826888a';
 
 /// Detalle de un sueño. Escucha la sala en tiempo real para recibir la
 /// narración cuando la IA integra nuevos aportes.

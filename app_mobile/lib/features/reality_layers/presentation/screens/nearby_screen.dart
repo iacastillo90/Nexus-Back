@@ -104,7 +104,7 @@ class NearbyScreen extends ConsumerWidget {
                           96,
                         ),
                         itemCount: items.length,
-                        separatorBuilder: (_, __) =>
+                        separatorBuilder: (_, _) =>
                             const SizedBox(height: AppDimensions.space12),
                         itemBuilder: (_, i) => _GeoPostTile(
                           post: items[i],

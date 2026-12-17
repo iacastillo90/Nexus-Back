@@ -10,7 +10,6 @@ import 'package:record/record.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_dimensions.dart';
 import '../../../../app/theme/app_typography.dart';
-import '../../../../core/widgets/state_views.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../data/datasources/voice_datasource.dart';
 
