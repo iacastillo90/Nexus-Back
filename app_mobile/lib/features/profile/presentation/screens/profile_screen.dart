@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import '../../../../core/utils/share_post.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../moderation/moderation.dart';
-import 'package:share_plus/share_plus.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_dimensions.dart';
 import '../../../../app/theme/app_typography.dart';
@@ -177,9 +177,7 @@ class _ProfileBody extends ConsumerWidget {
                       onComment: () => context.push('/post/${post.id}'),
                       onLike: () => postsNotifier.toggleLike(post.id),
                       onBookmark: () => postsNotifier.toggleBookmark(post.id),
-                      onShare: () => SharePlus.instance.share(
-                        ShareParams(text: '${post.username} en Nexus:\n\n${post.content}'),
-                      ),
+                      onShare: () => sharePost(post),
                     );
                   },
                 ),

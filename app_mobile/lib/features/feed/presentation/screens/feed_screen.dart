@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/utils/share_post.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/widgets/state_views.dart';
@@ -8,7 +9,6 @@ import '../../../../app/theme/app_dimensions.dart';
 import '../providers/feed_providers.dart';
 import '../widgets/post_card.dart';
 import '../widgets/post_card_shimmer.dart';
-import 'package:share_plus/share_plus.dart';
 
 /// 📰 **Pantalla de Feed Principal**
 ///
@@ -154,11 +154,7 @@ class _FeedScreenState extends ConsumerState<FeedScreen> {
                   onComment: () {
                     context.push('/post/${post.id}');
                   },
-                  onShare: () {
-                    SharePlus.instance.share(ShareParams(
-                      text: '@${post.username ?? 'nexus'} en Nexus:\n\n${post.content}',
-                    ));
-                  },
+                  onShare: () => sharePost(post),
                   onBookmark: () {
                     ref
                         .read(feedControllerProvider.notifier)

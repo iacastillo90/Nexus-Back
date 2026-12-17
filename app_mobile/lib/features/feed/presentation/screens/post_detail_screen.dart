@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../../core/utils/share_post.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:share_plus/share_plus.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/theme/app_dimensions.dart';
@@ -132,11 +132,7 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                                               widget.postId)
                                           .notifier)
                                       .toggleBookmarkPost(),
-                                  onShare: () => SharePlus.instance
-                                      .share(ShareParams(
-                                    text:
-                                        '@${state.post!.username ?? 'nexus'} en Nexus:\n\n${state.post!.content}',
-                                  )),
+                                  onShare: () => sharePost(state.post!),
                                 ),
 
                               const SizedBox(height: AppDimensions.space24),

@@ -48,6 +48,10 @@ class AppConfig {
   /// compilar (TERMS_URL, PRIVACY_URL); si faltan, el registro las menciona
   /// sin enlace.
   static const String termsUrl = String.fromEnvironment('TERMS_URL');
+
+  /// Dominio público (el APP_PUBLIC_URL del servidor). Los enlaces
+  /// compartidos apuntan aquí; vacío, se comparte solo el texto.
+  static const String publicUrl = String.fromEnvironment('PUBLIC_URL');
   static const String privacyUrl = String.fromEnvironment('PRIVACY_URL');
 
   /// Timeouts de red.
