@@ -91,7 +91,7 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
       } catch (e) {
         if (!mounted) return;
         setState(() => _locating = false);
-        showMessage(context, friendlyError(e), isError: true);
+        showError(context, e);
         return;
       }
       if (!mounted) return;

@@ -18,7 +18,9 @@ class QuotaService {
 
         // If limit is undefined or 0, feature is not available
         if (limit === undefined || limit === 0) {
-            throw new ForbiddenError(`This feature is not available in your ${userPlan} plan. Upgrade to Premium.`);
+            const error = new ForbiddenError('Esta función es parte de Nexus Premium.');
+            error.code = 'PREMIUM_REQUIRED';
+            throw error;
         }
 
         // If limit is -1 or very high, it's unlimited (though we use high numbers in config)
@@ -41,7 +43,9 @@ class QuotaService {
             logger.debug(`[QuotaService] User ${userId} usage for ${action}: ${currentUsage}/${limit}`);
 
             if (currentUsage > limit) {
-                throw new RateLimitError(`Daily limit reached for ${action}. Limit: ${limit}. Upgrade to increase limits.`);
+                const error = new RateLimitError('Llegaste al límite de hoy para esta función. Vuelve mañana o pásate a Premium.');
+                error.code = 'DAILY_LIMIT';
+                throw error;
             }
         } catch (error) {
             // Re-throw RateLimitError as it's a business logic error

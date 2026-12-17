@@ -55,7 +55,7 @@ class _AccountSecurityScreenState extends ConsumerState<AccountSecurityScreen> {
             'Contraseña actualizada. Cerramos tu sesión en los demás dispositivos.');
       }
     } catch (e) {
-      if (mounted) showMessage(context, friendlyError(e), isError: true);
+      if (mounted) showError(context, e);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -98,7 +98,7 @@ class _AccountSecurityScreenState extends ConsumerState<AccountSecurityScreen> {
       // El servidor ya cerró la sesión: se borra también en el teléfono.
       await ref.read(authControllerProvider.notifier).logout();
     } catch (e) {
-      if (mounted) showMessage(context, friendlyError(e), isError: true);
+      if (mounted) showError(context, e);
     } finally {
       if (mounted) setState(() => _busy = false);
     }

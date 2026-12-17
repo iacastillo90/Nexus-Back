@@ -389,7 +389,7 @@ class PostCard extends StatelessWidget {
           }
           if (context.mounted) showMessage(context, 'Publicación eliminada.');
         } catch (e) {
-          if (context.mounted) showMessage(context, friendlyError(e), isError: true);
+          if (context.mounted) showError(context, e);
         }
     }
   }

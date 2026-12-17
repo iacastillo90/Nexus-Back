@@ -48,6 +48,14 @@ class SettingsScreen extends ConsumerWidget {
           ),
           _buildSettingsTile(
             context,
+            icon: Icons.workspace_premium_outlined,
+            title: 'Nexus Premium',
+            subtitle: 'Más funciones y sin límites diarios',
+            iconColor: AppColors.karmaVerified,
+            onTap: () => context.push('/premium'),
+          ),
+          _buildSettingsTile(
+            context,
             icon: Icons.notifications_outlined,
             title: 'Notificaciones',
             onTap: () => context.push('/notifications'),
