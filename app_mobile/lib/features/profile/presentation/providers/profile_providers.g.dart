@@ -8,12 +8,9 @@ part of 'profile_providers.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// ☁️ **Proveedor de DataSource (Profile)**
 
 @ProviderFor(profileDataSource)
 final profileDataSourceProvider = ProfileDataSourceProvider._();
-
-/// ☁️ **Proveedor de DataSource (Profile)**
 
 final class ProfileDataSourceProvider
     extends
@@ -23,7 +20,6 @@ final class ProfileDataSourceProvider
           ProfileDataSource
         >
     with $Provider<ProfileDataSource> {
-  /// ☁️ **Proveedor de DataSource (Profile)**
   ProfileDataSourceProvider._()
     : super(
         from: null,
@@ -60,12 +56,8 @@ final class ProfileDataSourceProvider
 
 String _$profileDataSourceHash() => r'6d64cfe422b3b16f19ee9fa6b4145dec410f3f62';
 
-/// 🛡️ **Proveedor de Repositorio (Profile)**
-
 @ProviderFor(profileRepository)
 final profileRepositoryProvider = ProfileRepositoryProvider._();
-
-/// 🛡️ **Proveedor de Repositorio (Profile)**
 
 final class ProfileRepositoryProvider
     extends
@@ -75,7 +67,6 @@ final class ProfileRepositoryProvider
           ProfileRepository
         >
     with $Provider<ProfileRepository> {
-  /// 🛡️ **Proveedor de Repositorio (Profile)**
   ProfileRepositoryProvider._()
     : super(
         from: null,
@@ -112,24 +103,15 @@ final class ProfileRepositoryProvider
 
 String _$profileRepositoryHash() => r'0cf386f946c7c78e4d51b0129fccf48acadc72cb';
 
-/// 👤 **Controlador del Perfil Actual**
-///
-/// Gestiona el estado del perfil del usuario logueado.
-/// Permite editar datos y ver estadísticas propias.
+/// Perfil de la persona que usa la app.
 
 @ProviderFor(CurrentProfile)
 final currentProfileProvider = CurrentProfileProvider._();
 
-/// 👤 **Controlador del Perfil Actual**
-///
-/// Gestiona el estado del perfil del usuario logueado.
-/// Permite editar datos y ver estadísticas propias.
+/// Perfil de la persona que usa la app.
 final class CurrentProfileProvider
     extends $AsyncNotifierProvider<CurrentProfile, ProfileEntity> {
-  /// 👤 **Controlador del Perfil Actual**
-  ///
-  /// Gestiona el estado del perfil del usuario logueado.
-  /// Permite editar datos y ver estadísticas propias.
+  /// Perfil de la persona que usa la app.
   CurrentProfileProvider._()
     : super(
         from: null,
@@ -149,12 +131,9 @@ final class CurrentProfileProvider
   CurrentProfile create() => CurrentProfile();
 }
 
-String _$currentProfileHash() => r'5a4b00434fc5e316b06d0f5bf3864f794d41a8e2';
+String _$currentProfileHash() => r'1e4a5389ab60f9d95780a35202f0f9b2f7b78eca';
 
-/// 👤 **Controlador del Perfil Actual**
-///
-/// Gestiona el estado del perfil del usuario logueado.
-/// Permite editar datos y ver estadísticas propias.
+/// Perfil de la persona que usa la app.
 
 abstract class _$CurrentProfile extends $AsyncNotifier<ProfileEntity> {
   FutureOr<ProfileEntity> build();
@@ -174,33 +153,15 @@ abstract class _$CurrentProfile extends $AsyncNotifier<ProfileEntity> {
   }
 }
 
-/// 👥 **Controlador de Perfil de Usuario**
-///
-/// Gestiona la vista del perfil de OTRO usuario.
-/// Permite seguir/dejar de seguir.
-///
-/// **Argumentos:**
-/// - [userId]: ID del usuario a visualizar.
+/// Perfil de otra persona, con seguir y dejar de seguir.
 
 @ProviderFor(UserProfile)
 final userProfileProvider = UserProfileFamily._();
 
-/// 👥 **Controlador de Perfil de Usuario**
-///
-/// Gestiona la vista del perfil de OTRO usuario.
-/// Permite seguir/dejar de seguir.
-///
-/// **Argumentos:**
-/// - [userId]: ID del usuario a visualizar.
+/// Perfil de otra persona, con seguir y dejar de seguir.
 final class UserProfileProvider
     extends $AsyncNotifierProvider<UserProfile, ProfileEntity> {
-  /// 👥 **Controlador de Perfil de Usuario**
-  ///
-  /// Gestiona la vista del perfil de OTRO usuario.
-  /// Permite seguir/dejar de seguir.
-  ///
-  /// **Argumentos:**
-  /// - [userId]: ID del usuario a visualizar.
+  /// Perfil de otra persona, con seguir y dejar de seguir.
   UserProfileProvider._({
     required UserProfileFamily super.from,
     required String super.argument,
@@ -237,15 +198,9 @@ final class UserProfileProvider
   }
 }
 
-String _$userProfileHash() => r'ab196adb7d097ec7b20f259ea4f2c722c2d73a42';
+String _$userProfileHash() => r'87594d57cf56fdd99958c94ea09eab71161c3649';
 
-/// 👥 **Controlador de Perfil de Usuario**
-///
-/// Gestiona la vista del perfil de OTRO usuario.
-/// Permite seguir/dejar de seguir.
-///
-/// **Argumentos:**
-/// - [userId]: ID del usuario a visualizar.
+/// Perfil de otra persona, con seguir y dejar de seguir.
 
 final class UserProfileFamily extends $Family
     with
@@ -265,13 +220,7 @@ final class UserProfileFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// 👥 **Controlador de Perfil de Usuario**
-  ///
-  /// Gestiona la vista del perfil de OTRO usuario.
-  /// Permite seguir/dejar de seguir.
-  ///
-  /// **Argumentos:**
-  /// - [userId]: ID del usuario a visualizar.
+  /// Perfil de otra persona, con seguir y dejar de seguir.
 
   UserProfileProvider call(String userId) =>
       UserProfileProvider._(argument: userId, from: this);
@@ -280,13 +229,7 @@ final class UserProfileFamily extends $Family
   String toString() => r'userProfileProvider';
 }
 
-/// 👥 **Controlador de Perfil de Usuario**
-///
-/// Gestiona la vista del perfil de OTRO usuario.
-/// Permite seguir/dejar de seguir.
-///
-/// **Argumentos:**
-/// - [userId]: ID del usuario a visualizar.
+/// Perfil de otra persona, con seguir y dejar de seguir.
 
 abstract class _$UserProfile extends $AsyncNotifier<ProfileEntity> {
   late final _$args = ref.$arg as String;
@@ -307,4 +250,88 @@ abstract class _$UserProfile extends $AsyncNotifier<ProfileEntity> {
             >;
     return element.handleCreate(ref, () => build(_$args));
   }
+}
+
+/// Detalle del karma de una persona.
+
+@ProviderFor(karmaDetails)
+final karmaDetailsProvider = KarmaDetailsFamily._();
+
+/// Detalle del karma de una persona.
+
+final class KarmaDetailsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<KarmaEntity>,
+          KarmaEntity,
+          FutureOr<KarmaEntity>
+        >
+    with $FutureModifier<KarmaEntity>, $FutureProvider<KarmaEntity> {
+  /// Detalle del karma de una persona.
+  KarmaDetailsProvider._({
+    required KarmaDetailsFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'karmaDetailsProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$karmaDetailsHash();
+
+  @override
+  String toString() {
+    return r'karmaDetailsProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<KarmaEntity> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<KarmaEntity> create(Ref ref) {
+    final argument = this.argument as String;
+    return karmaDetails(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is KarmaDetailsProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$karmaDetailsHash() => r'00e1573c9f8389f6d52ea3b6ba47b1f6551722d8';
+
+/// Detalle del karma de una persona.
+
+final class KarmaDetailsFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<KarmaEntity>, String> {
+  KarmaDetailsFamily._()
+    : super(
+        retry: null,
+        name: r'karmaDetailsProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Detalle del karma de una persona.
+
+  KarmaDetailsProvider call(String userId) =>
+      KarmaDetailsProvider._(argument: userId, from: this);
+
+  @override
+  String toString() => r'karmaDetailsProvider';
 }

@@ -31,6 +31,9 @@ abstract class CommentEntity with _$CommentEntity {
     /// Avatar del autor (caché).
     String? userAvatar,
 
+    /// Karma del autor (0 a 1000), para el anillo del avatar.
+    @Default(0) int userKarma,
+
     /// Texto del comentario.
     required String content,
 

@@ -3,133 +3,84 @@ import 'package:flutter/material.dart';
 
 part 'dream_entity.freezed.dart';
 
-/// 🌙 **Estados del Sueño**
-enum DreamStatus {
-  active,
-  completed,
-  archived,
-}
+/// Estado de un sueño colectivo.
+enum DreamStatus { active, completed, archived }
 
-/// 🌙 **Entidad de Sueño (Dream)**
+/// 🌙 **Sueño colectivo**
 ///
-/// Representa una historia colaborativa creada por múltiples usuarios.
-/// Funciona como un hilo narrativo donde cada participante añade un fragmento.
-///
-/// **Responsabilidades:**
-/// - Gestionar el ciclo de vida de la historia (Activa -> Completada).
-/// - Controlar el límite de contribuciones (slots).
-/// - Agrupar las partes narrativas ([DreamContributionEntity]).
-///
-/// **Referencias:**
-/// - Backend: `src/models/dream.model.js`
+/// Historia que escriben varias personas por turnos. La IA va integrando
+/// los aportes en [narrative]. Backend: `src/modules/content/dream.service.js`.
 @freezed
 abstract class DreamEntity with _$DreamEntity {
   const factory DreamEntity({
-    /// ID único del sueño.
     required String id,
-
-    /// Título creativo de la historia.
     required String title,
-
-    /// Premisa o semilla inicial.
     required String description,
-
-    /// ID del creador original.
     required String creatorId,
-
-    /// Nombre del creador (caché).
     required String creatorName,
-
-    /// Avatar del creador (caché).
     String? creatorAvatar,
-
-    /// Número máximo de partes permitidas.
     required int maxContributions,
-
-    /// Número actual de partes escritas.
     required int currentContributions,
-
-    /// Estado actual (Activo, Completado, Archivado).
     required DreamStatus status,
-
-    /// Fecha de inicio.
     required DateTime createdAt,
-
-    /// Fecha de finalización (cuando se llenaron los slots).
     DateTime? completedAt,
-
-    /// Etiquetas temáticas (ej: "Sci-Fi", "Horror").
     @Default([]) List<String> tags,
-
-    /// Contador de lecturas.
     @Default(0) int viewCount,
-
-    /// Contador de likes totales.
     @Default(0) int likeCount,
+    @Default(false) bool isLiked,
+
+    /// Historia generada por la IA a partir de los aportes.
+    String? narrative,
   }) = _DreamEntity;
 
   const DreamEntity._();
 
-  /// 📊 **Progreso de la Historia**
-  ///
-  /// Retorna un porcentaje (0.0 - 100.0) de completitud.
+  /// Avance de 0 a 100.
   double getProgress() {
     if (maxContributions == 0) return 0.0;
     return (currentContributions / maxContributions * 100).clamp(0.0, 100.0);
   }
 
-  /// 🔒 **Está Lleno**
-  ///
-  /// Retorna `true` si ya no acepta más contribuciones.
-  bool isFull() {
-    return currentContributions >= maxContributions;
-  }
+  bool isFull() => currentContributions >= maxContributions;
 
-  /// 🎨 **Color del Estado**
+  /// Si se pueden enviar aportes.
+  bool get acceptsContributions => status == DreamStatus.active && !isFull();
+
   Color getStatusColor() {
     switch (status) {
       case DreamStatus.active:
-        return const Color(0xFF00FF85); // Green
+        return const Color(0xFF00FF85);
       case DreamStatus.completed:
-        return const Color(0xFFB026FF); // Purple
+        return const Color(0xFFB026FF);
       case DreamStatus.archived:
-        return const Color(0xFF666666); // Gray
+        return const Color(0xFF666666);
     }
   }
 
-  /// 🏷️ **Etiqueta del Estado**
   String getStatusLabel() {
     switch (status) {
       case DreamStatus.active:
-        return 'Active';
+        return 'Activo';
       case DreamStatus.completed:
-        return 'Completed';
+        return 'Completo';
       case DreamStatus.archived:
-        return 'Archived';
+        return 'Archivado';
     }
   }
 
-  /// ⏳ **Texto de Tiempo Restante**
-  ///
-  /// Muestra cuántos espacios quedan disponibles.
-  /// Ej: "3 slots left".
+  /// "Quedan 3 turnos" o el estado si ya no está activo.
   String getTimeRemainingText() {
-    if (status != DreamStatus.active) {
-      return getStatusLabel();
-    }
-
+    if (status != DreamStatus.active) return getStatusLabel();
     final remaining = maxContributions - currentContributions;
-    return '$remaining ${remaining == 1 ? 'slot' : 'slots'} left';
+    return remaining == 1 ? 'Queda 1 turno' : 'Quedan $remaining turnos';
   }
 
-  /// 👁️ **Vistas Formateadas**
   String getFormattedViewCount() {
     if (viewCount >= 1000000) {
-      return '${(viewCount / 1000000).toStringAsFixed(1)}M views';
+      return '${(viewCount / 1000000).toStringAsFixed(1)} M vistas';
     } else if (viewCount >= 1000) {
-      return '${(viewCount / 1000).toStringAsFixed(1)}K views';
-    } else {
-      return '$viewCount views';
+      return '${(viewCount / 1000).toStringAsFixed(1)} K vistas';
     }
+    return viewCount == 1 ? '1 vista' : '$viewCount vistas';
   }
 }

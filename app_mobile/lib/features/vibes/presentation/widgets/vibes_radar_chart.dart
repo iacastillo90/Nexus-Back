@@ -48,7 +48,7 @@ class _VibesRadarChartState extends State<VibesRadarChart>
 
   @override
   Widget build(BuildContext context) {
-    final emotions = ['joy', 'anger', 'sadness', 'fear', 'surprise'];
+    const emotions = kEmotions;
 
     return AnimatedBuilder(
       animation: _animation,
@@ -74,14 +74,13 @@ class _VibesRadarChartState extends State<VibesRadarChart>
               tickBorderData: const BorderSide(
                 color: Colors.transparent,
               ),
+              titleTextStyle: AppTypography.labelSmall.copyWith(
+                color: AppColors.textSecondary,
+              ),
               getTitle: (index, angle) {
-                final emotion = emotions[index];
-                final icon = widget.vibes.getEmotionIcon(emotion);
-                final color = widget.vibes.getEmotionColor(emotion);
-
-                return const RadarChartTitle(
-                  text: '',
-                  positionPercentageOffset: 0.2,
+                return RadarChartTitle(
+                  text: emotionLabel(emotions[index]),
+                  positionPercentageOffset: 0.15,
                 );
               },
               dataSets: [

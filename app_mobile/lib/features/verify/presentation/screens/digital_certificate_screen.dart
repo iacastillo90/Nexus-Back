@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:go_router/go_router.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/theme/app_dimensions.dart';
@@ -23,23 +22,25 @@ class DigitalCertificateScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.voidBlack,
       appBar: AppBar(
-        title: const Text('Content DNA'),
+        title: const Text('Certificado'),
         backgroundColor: Colors.transparent,
         elevation: 0,
         actions: [
           IconButton(
             icon: const Icon(Icons.share, color: AppColors.nexusBlue),
+            tooltip: 'Compartir',
             onPressed: () {
-              Share.share(
-                'Verifying content authenticity on Nexus.\nDNA: $contentDNA\nAuthor: @$authorUsername',
-                subject: 'Nexus Content DNA Verification',
-              );
+              SharePlus.instance.share(ShareParams(
+                text: 'Contenido verificado en Nexus.\n'
+                    'ADN: $contentDNA\nAutor: @$authorUsername',
+                subject: 'Certificado de autenticidad de Nexus',
+              ));
             },
           ),
         ],
       ),
       body: Center(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(32.0),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -66,7 +67,7 @@ class DigitalCertificateScreen extends StatelessWidget {
                       children: [
                         const Icon(Icons.verified, color: AppColors.nexusBlue, size: 32),
                         Text(
-                          'NEXUS VERIFIED',
+                          'VERIFICADO EN NEXUS',
                           style: AppTypography.labelMedium.copyWith(
                             color: AppColors.voidBlack,
                             fontWeight: FontWeight.bold,
@@ -98,7 +99,7 @@ class DigitalCertificateScreen extends StatelessWidget {
                       child: Column(
                         children: [
                           Text(
-                            'DNA HASH',
+                            'ADN',
                             style: AppTypography.labelSmall.copyWith(
                               color: AppColors.textTertiary,
                             ),
@@ -118,14 +119,14 @@ class DigitalCertificateScreen extends StatelessWidget {
                     const SizedBox(height: 16),
 
                     // Metadata
-                    _buildMetadataRow('Author', '@$authorUsername'),
-                    _buildMetadataRow('Timestamp', timestamp),
+                    _buildMetadataRow('Autor', '@$authorUsername'),
+                    _buildMetadataRow('Fecha', timestamp),
                   ],
                 ),
               ),
               const SizedBox(height: 32),
               Text(
-                'This certificate guarantees the authenticity and origin of the content within the Nexus network.',
+                'Este certificado acredita el origen y la autoría del contenido dentro de Nexus.',
                 style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
                 textAlign: TextAlign.center,
               ),

@@ -15,21 +15,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$DreamEntity {
 
-/// ID único del sueño.
- String get id;/// Título creativo de la historia.
- String get title;/// Premisa o semilla inicial.
- String get description;/// ID del creador original.
- String get creatorId;/// Nombre del creador (caché).
- String get creatorName;/// Avatar del creador (caché).
- String? get creatorAvatar;/// Número máximo de partes permitidas.
- int get maxContributions;/// Número actual de partes escritas.
- int get currentContributions;/// Estado actual (Activo, Completado, Archivado).
- DreamStatus get status;/// Fecha de inicio.
- DateTime get createdAt;/// Fecha de finalización (cuando se llenaron los slots).
- DateTime? get completedAt;/// Etiquetas temáticas (ej: "Sci-Fi", "Horror").
- List<String> get tags;/// Contador de lecturas.
- int get viewCount;/// Contador de likes totales.
- int get likeCount;
+ String get id; String get title; String get description; String get creatorId; String get creatorName; String? get creatorAvatar; int get maxContributions; int get currentContributions; DreamStatus get status; DateTime get createdAt; DateTime? get completedAt; List<String> get tags; int get viewCount; int get likeCount; bool get isLiked;/// Historia generada por la IA a partir de los aportes.
+ String? get narrative;
 /// Create a copy of DreamEntity
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -41,20 +28,20 @@ $DreamEntityCopyWith<DreamEntity> get copyWith => _$DreamEntityCopyWithImpl<Drea
 @override
 bool operator ==(Object other) {
   final _this = this as DreamEntity;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DreamEntity&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.creatorId, _this.creatorId) || other.creatorId == _this.creatorId)&&(identical(other.creatorName, _this.creatorName) || other.creatorName == _this.creatorName)&&(identical(other.creatorAvatar, _this.creatorAvatar) || other.creatorAvatar == _this.creatorAvatar)&&(identical(other.maxContributions, _this.maxContributions) || other.maxContributions == _this.maxContributions)&&(identical(other.currentContributions, _this.currentContributions) || other.currentContributions == _this.currentContributions)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.completedAt, _this.completedAt) || other.completedAt == _this.completedAt)&&const DeepCollectionEquality().equals(other.tags, _this.tags)&&(identical(other.viewCount, _this.viewCount) || other.viewCount == _this.viewCount)&&(identical(other.likeCount, _this.likeCount) || other.likeCount == _this.likeCount));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DreamEntity&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.creatorId, _this.creatorId) || other.creatorId == _this.creatorId)&&(identical(other.creatorName, _this.creatorName) || other.creatorName == _this.creatorName)&&(identical(other.creatorAvatar, _this.creatorAvatar) || other.creatorAvatar == _this.creatorAvatar)&&(identical(other.maxContributions, _this.maxContributions) || other.maxContributions == _this.maxContributions)&&(identical(other.currentContributions, _this.currentContributions) || other.currentContributions == _this.currentContributions)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.completedAt, _this.completedAt) || other.completedAt == _this.completedAt)&&const DeepCollectionEquality().equals(other.tags, _this.tags)&&(identical(other.viewCount, _this.viewCount) || other.viewCount == _this.viewCount)&&(identical(other.likeCount, _this.likeCount) || other.likeCount == _this.likeCount)&&(identical(other.isLiked, _this.isLiked) || other.isLiked == _this.isLiked)&&(identical(other.narrative, _this.narrative) || other.narrative == _this.narrative));
 }
 
 
 @override
 int get hashCode {
   final _this = this as DreamEntity;
-  return Object.hash(runtimeType,_this.id,_this.title,_this.description,_this.creatorId,_this.creatorName,_this.creatorAvatar,_this.maxContributions,_this.currentContributions,_this.status,_this.createdAt,_this.completedAt,const DeepCollectionEquality().hash(_this.tags),_this.viewCount,_this.likeCount);
+  return Object.hash(runtimeType,_this.id,_this.title,_this.description,_this.creatorId,_this.creatorName,_this.creatorAvatar,_this.maxContributions,_this.currentContributions,_this.status,_this.createdAt,_this.completedAt,const DeepCollectionEquality().hash(_this.tags),_this.viewCount,_this.likeCount,_this.isLiked,_this.narrative);
 }
 
 @override
 String toString() {
   final _this = this as DreamEntity;
-  return 'DreamEntity(id: ${_this.id}, title: ${_this.title}, description: ${_this.description}, creatorId: ${_this.creatorId}, creatorName: ${_this.creatorName}, creatorAvatar: ${_this.creatorAvatar}, maxContributions: ${_this.maxContributions}, currentContributions: ${_this.currentContributions}, status: ${_this.status}, createdAt: ${_this.createdAt}, completedAt: ${_this.completedAt}, tags: ${_this.tags}, viewCount: ${_this.viewCount}, likeCount: ${_this.likeCount})';
+  return 'DreamEntity(id: ${_this.id}, title: ${_this.title}, description: ${_this.description}, creatorId: ${_this.creatorId}, creatorName: ${_this.creatorName}, creatorAvatar: ${_this.creatorAvatar}, maxContributions: ${_this.maxContributions}, currentContributions: ${_this.currentContributions}, status: ${_this.status}, createdAt: ${_this.createdAt}, completedAt: ${_this.completedAt}, tags: ${_this.tags}, viewCount: ${_this.viewCount}, likeCount: ${_this.likeCount}, isLiked: ${_this.isLiked}, narrative: ${_this.narrative})';
 }
 
 
@@ -65,7 +52,7 @@ abstract mixin class $DreamEntityCopyWith<$Res>  {
   factory $DreamEntityCopyWith(DreamEntity value, $Res Function(DreamEntity) _then) = _$DreamEntityCopyWithImpl;
 @useResult
 $Res call({
- String id, String title, String description, String creatorId, String creatorName, String? creatorAvatar, int maxContributions, int currentContributions, DreamStatus status, DateTime createdAt, DateTime? completedAt, List<String> tags, int viewCount, int likeCount
+ String id, String title, String description, String creatorId, String creatorName, String? creatorAvatar, int maxContributions, int currentContributions, DreamStatus status, DateTime createdAt, DateTime? completedAt, List<String> tags, int viewCount, int likeCount, bool isLiked, String? narrative
 });
 
 
@@ -82,7 +69,7 @@ class _$DreamEntityCopyWithImpl<$Res>
 
 /// Create a copy of DreamEntity
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? description = null,Object? creatorId = null,Object? creatorName = null,Object? creatorAvatar = freezed,Object? maxContributions = null,Object? currentContributions = null,Object? status = null,Object? createdAt = null,Object? completedAt = freezed,Object? tags = null,Object? viewCount = null,Object? likeCount = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? description = null,Object? creatorId = null,Object? creatorName = null,Object? creatorAvatar = freezed,Object? maxContributions = null,Object? currentContributions = null,Object? status = null,Object? createdAt = null,Object? completedAt = freezed,Object? tags = null,Object? viewCount = null,Object? likeCount = null,Object? isLiked = null,Object? narrative = freezed,}) {
   return _then(DreamEntity(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -98,7 +85,9 @@ as DateTime,completedAt: freezed == completedAt ? _self.completedAt : completedA
 as DateTime?,tags: null == tags ? _self.tags : tags // ignore: cast_nullable_to_non_nullable
 as List<String>,viewCount: null == viewCount ? _self.viewCount : viewCount // ignore: cast_nullable_to_non_nullable
 as int,likeCount: null == likeCount ? _self.likeCount : likeCount // ignore: cast_nullable_to_non_nullable
-as int,
+as int,isLiked: null == isLiked ? _self.isLiked : isLiked // ignore: cast_nullable_to_non_nullable
+as bool,narrative: freezed == narrative ? _self.narrative : narrative // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -183,10 +172,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String title,  String description,  String creatorId,  String creatorName,  String? creatorAvatar,  int maxContributions,  int currentContributions,  DreamStatus status,  DateTime createdAt,  DateTime? completedAt,  List<String> tags,  int viewCount,  int likeCount)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String title,  String description,  String creatorId,  String creatorName,  String? creatorAvatar,  int maxContributions,  int currentContributions,  DreamStatus status,  DateTime createdAt,  DateTime? completedAt,  List<String> tags,  int viewCount,  int likeCount,  bool isLiked,  String? narrative)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _DreamEntity() when $default != null:
-return $default(_that.id,_that.title,_that.description,_that.creatorId,_that.creatorName,_that.creatorAvatar,_that.maxContributions,_that.currentContributions,_that.status,_that.createdAt,_that.completedAt,_that.tags,_that.viewCount,_that.likeCount);case _:
+return $default(_that.id,_that.title,_that.description,_that.creatorId,_that.creatorName,_that.creatorAvatar,_that.maxContributions,_that.currentContributions,_that.status,_that.createdAt,_that.completedAt,_that.tags,_that.viewCount,_that.likeCount,_that.isLiked,_that.narrative);case _:
   return orElse();
 
 }
@@ -204,10 +193,10 @@ return $default(_that.id,_that.title,_that.description,_that.creatorId,_that.cre
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String title,  String description,  String creatorId,  String creatorName,  String? creatorAvatar,  int maxContributions,  int currentContributions,  DreamStatus status,  DateTime createdAt,  DateTime? completedAt,  List<String> tags,  int viewCount,  int likeCount)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String title,  String description,  String creatorId,  String creatorName,  String? creatorAvatar,  int maxContributions,  int currentContributions,  DreamStatus status,  DateTime createdAt,  DateTime? completedAt,  List<String> tags,  int viewCount,  int likeCount,  bool isLiked,  String? narrative)  $default,) {final _that = this;
 switch (_that) {
 case _DreamEntity():
-return $default(_that.id,_that.title,_that.description,_that.creatorId,_that.creatorName,_that.creatorAvatar,_that.maxContributions,_that.currentContributions,_that.status,_that.createdAt,_that.completedAt,_that.tags,_that.viewCount,_that.likeCount);case _:
+return $default(_that.id,_that.title,_that.description,_that.creatorId,_that.creatorName,_that.creatorAvatar,_that.maxContributions,_that.currentContributions,_that.status,_that.createdAt,_that.completedAt,_that.tags,_that.viewCount,_that.likeCount,_that.isLiked,_that.narrative);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -224,10 +213,10 @@ return $default(_that.id,_that.title,_that.description,_that.creatorId,_that.cre
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String title,  String description,  String creatorId,  String creatorName,  String? creatorAvatar,  int maxContributions,  int currentContributions,  DreamStatus status,  DateTime createdAt,  DateTime? completedAt,  List<String> tags,  int viewCount,  int likeCount)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String title,  String description,  String creatorId,  String creatorName,  String? creatorAvatar,  int maxContributions,  int currentContributions,  DreamStatus status,  DateTime createdAt,  DateTime? completedAt,  List<String> tags,  int viewCount,  int likeCount,  bool isLiked,  String? narrative)?  $default,) {final _that = this;
 switch (_that) {
 case _DreamEntity() when $default != null:
-return $default(_that.id,_that.title,_that.description,_that.creatorId,_that.creatorName,_that.creatorAvatar,_that.maxContributions,_that.currentContributions,_that.status,_that.createdAt,_that.completedAt,_that.tags,_that.viewCount,_that.likeCount);case _:
+return $default(_that.id,_that.title,_that.description,_that.creatorId,_that.creatorName,_that.creatorAvatar,_that.maxContributions,_that.currentContributions,_that.status,_that.createdAt,_that.completedAt,_that.tags,_that.viewCount,_that.likeCount,_that.isLiked,_that.narrative);case _:
   return null;
 
 }
@@ -239,44 +228,32 @@ return $default(_that.id,_that.title,_that.description,_that.creatorId,_that.cre
 
 
 class _DreamEntity extends DreamEntity {
-  const _DreamEntity({required this.id, required this.title, required this.description, required this.creatorId, required this.creatorName, this.creatorAvatar, required this.maxContributions, required this.currentContributions, required this.status, required this.createdAt, this.completedAt,  List<String> tags = const [], this.viewCount = 0, this.likeCount = 0}): _tags = tags,super._();
+  const _DreamEntity({required this.id, required this.title, required this.description, required this.creatorId, required this.creatorName, this.creatorAvatar, required this.maxContributions, required this.currentContributions, required this.status, required this.createdAt, this.completedAt,  List<String> tags = const [], this.viewCount = 0, this.likeCount = 0, this.isLiked = false, this.narrative}): _tags = tags,super._();
   
 
-/// ID único del sueño.
 @override final  String id;
-/// Título creativo de la historia.
 @override final  String title;
-/// Premisa o semilla inicial.
 @override final  String description;
-/// ID del creador original.
 @override final  String creatorId;
-/// Nombre del creador (caché).
 @override final  String creatorName;
-/// Avatar del creador (caché).
 @override final  String? creatorAvatar;
-/// Número máximo de partes permitidas.
 @override final  int maxContributions;
-/// Número actual de partes escritas.
 @override final  int currentContributions;
-/// Estado actual (Activo, Completado, Archivado).
 @override final  DreamStatus status;
-/// Fecha de inicio.
 @override final  DateTime createdAt;
-/// Fecha de finalización (cuando se llenaron los slots).
 @override final  DateTime? completedAt;
-/// Etiquetas temáticas (ej: "Sci-Fi", "Horror").
  final  List<String> _tags;
-/// Etiquetas temáticas (ej: "Sci-Fi", "Horror").
 @override@JsonKey() List<String> get tags {
   if (_tags is EqualUnmodifiableListView) return _tags;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableListView(_tags);
 }
 
-/// Contador de lecturas.
 @override@JsonKey() final  int viewCount;
-/// Contador de likes totales.
 @override@JsonKey() final  int likeCount;
+@override@JsonKey() final  bool isLiked;
+/// Historia generada por la IA a partir de los aportes.
+@override final  String? narrative;
 
 /// Create a copy of DreamEntity
 /// with the given fields replaced by the non-null parameter values.
@@ -288,18 +265,18 @@ _$DreamEntityCopyWith<_DreamEntity> get copyWith => __$DreamEntityCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DreamEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.description, description) || other.description == description)&&(identical(other.creatorId, creatorId) || other.creatorId == creatorId)&&(identical(other.creatorName, creatorName) || other.creatorName == creatorName)&&(identical(other.creatorAvatar, creatorAvatar) || other.creatorAvatar == creatorAvatar)&&(identical(other.maxContributions, maxContributions) || other.maxContributions == maxContributions)&&(identical(other.currentContributions, currentContributions) || other.currentContributions == currentContributions)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.completedAt, completedAt) || other.completedAt == completedAt)&&const DeepCollectionEquality().equals(other.tags, _tags)&&(identical(other.viewCount, viewCount) || other.viewCount == viewCount)&&(identical(other.likeCount, likeCount) || other.likeCount == likeCount));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DreamEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.description, description) || other.description == description)&&(identical(other.creatorId, creatorId) || other.creatorId == creatorId)&&(identical(other.creatorName, creatorName) || other.creatorName == creatorName)&&(identical(other.creatorAvatar, creatorAvatar) || other.creatorAvatar == creatorAvatar)&&(identical(other.maxContributions, maxContributions) || other.maxContributions == maxContributions)&&(identical(other.currentContributions, currentContributions) || other.currentContributions == currentContributions)&&(identical(other.status, status) || other.status == status)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.completedAt, completedAt) || other.completedAt == completedAt)&&const DeepCollectionEquality().equals(other.tags, _tags)&&(identical(other.viewCount, viewCount) || other.viewCount == viewCount)&&(identical(other.likeCount, likeCount) || other.likeCount == likeCount)&&(identical(other.isLiked, isLiked) || other.isLiked == isLiked)&&(identical(other.narrative, narrative) || other.narrative == narrative));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,title,description,creatorId,creatorName,creatorAvatar,maxContributions,currentContributions,status,createdAt,completedAt,const DeepCollectionEquality().hash(_tags),viewCount,likeCount);
+    return Object.hash(runtimeType,id,title,description,creatorId,creatorName,creatorAvatar,maxContributions,currentContributions,status,createdAt,completedAt,const DeepCollectionEquality().hash(_tags),viewCount,likeCount,isLiked,narrative);
 }
 
 @override
 String toString() {
-    return 'DreamEntity(id: $id, title: $title, description: $description, creatorId: $creatorId, creatorName: $creatorName, creatorAvatar: $creatorAvatar, maxContributions: $maxContributions, currentContributions: $currentContributions, status: $status, createdAt: $createdAt, completedAt: $completedAt, tags: $tags, viewCount: $viewCount, likeCount: $likeCount)';
+    return 'DreamEntity(id: $id, title: $title, description: $description, creatorId: $creatorId, creatorName: $creatorName, creatorAvatar: $creatorAvatar, maxContributions: $maxContributions, currentContributions: $currentContributions, status: $status, createdAt: $createdAt, completedAt: $completedAt, tags: $tags, viewCount: $viewCount, likeCount: $likeCount, isLiked: $isLiked, narrative: $narrative)';
 }
 
 
@@ -310,7 +287,7 @@ abstract mixin class _$DreamEntityCopyWith<$Res> implements $DreamEntityCopyWith
   factory _$DreamEntityCopyWith(_DreamEntity value, $Res Function(_DreamEntity) _then) = __$DreamEntityCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String title, String description, String creatorId, String creatorName, String? creatorAvatar, int maxContributions, int currentContributions, DreamStatus status, DateTime createdAt, DateTime? completedAt, List<String> tags, int viewCount, int likeCount
+ String id, String title, String description, String creatorId, String creatorName, String? creatorAvatar, int maxContributions, int currentContributions, DreamStatus status, DateTime createdAt, DateTime? completedAt, List<String> tags, int viewCount, int likeCount, bool isLiked, String? narrative
 });
 
 
@@ -327,7 +304,7 @@ class __$DreamEntityCopyWithImpl<$Res>
 
 /// Create a copy of DreamEntity
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? description = null,Object? creatorId = null,Object? creatorName = null,Object? creatorAvatar = freezed,Object? maxContributions = null,Object? currentContributions = null,Object? status = null,Object? createdAt = null,Object? completedAt = freezed,Object? tags = null,Object? viewCount = null,Object? likeCount = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? description = null,Object? creatorId = null,Object? creatorName = null,Object? creatorAvatar = freezed,Object? maxContributions = null,Object? currentContributions = null,Object? status = null,Object? createdAt = null,Object? completedAt = freezed,Object? tags = null,Object? viewCount = null,Object? likeCount = null,Object? isLiked = null,Object? narrative = freezed,}) {
   return _then(_DreamEntity(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
@@ -343,7 +320,9 @@ as DateTime,completedAt: freezed == completedAt ? _self.completedAt : completedA
 as DateTime?,tags: null == tags ? _self._tags : tags // ignore: cast_nullable_to_non_nullable
 as List<String>,viewCount: null == viewCount ? _self.viewCount : viewCount // ignore: cast_nullable_to_non_nullable
 as int,likeCount: null == likeCount ? _self.likeCount : likeCount // ignore: cast_nullable_to_non_nullable
-as int,
+as int,isLiked: null == isLiked ? _self.isLiked : isLiked // ignore: cast_nullable_to_non_nullable
+as bool,narrative: freezed == narrative ? _self.narrative : narrative // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

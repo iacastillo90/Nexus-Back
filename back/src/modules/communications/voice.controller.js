@@ -1,5 +1,11 @@
 const voiceService = require('./voice.service');
-const logger = require('../../utils/logger');
+const { ValidationError } = require('../../utils/errors');
+
+/** Lo que la app necesita saber de la voz, sin el identificador del proveedor. */
+const present = (profile) => profile && {
+    status: profile.status,
+    updatedAt: profile.updatedAt,
+};
 
 class VoiceController {
     /**
@@ -21,16 +27,23 @@ class VoiceController {
             const samplePaths = req.files ? req.files.map(f => f.path) : [];
 
             if (samplePaths.length === 0) {
-                return res.status(400).json({ error: 'No audio samples provided' });
+                throw new ValidationError('Graba al menos una muestra de voz.');
             }
 
-            const voiceName = typeof name === 'string' && name.trim() ? name.trim().slice(0, 50) : 'My Voice';
+            const voiceName = typeof name === 'string' && name.trim() ? name.trim().slice(0, 50) : 'Mi voz';
             const profile = await voiceService.createVoiceProfile(userId, voiceName, samplePaths);
 
-            res.status(200).json({
-                success: true,
-                data: profile
-            });
+            res.status(200).json({ success: true, data: present(profile) });
+        } catch (error) {
+            next(error);
+        }
+    }
+
+    /** Estado de la voz clonada del usuario, o null si aún no tiene. */
+    async getProfile(req, res, next) {
+        try {
+            const profile = await voiceService.getProfile(req.user.id);
+            res.json({ success: true, data: present(profile) || null });
         } catch (error) {
             next(error);
         }
@@ -48,9 +61,7 @@ class VoiceController {
             const { text } = req.body;
             const userId = req.user.id;
 
-            if (!text) {
-                return res.status(400).json({ error: 'Text is required' });
-            }
+            if (!text) throw new ValidationError('Escribe el texto que quieres escuchar.');
 
             const audioBuffer = await voiceService.generateAudio(userId, text);
 

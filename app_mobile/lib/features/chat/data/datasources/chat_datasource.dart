@@ -1,49 +1,41 @@
 import 'package:dio/dio.dart';
+import '../../../../core/network/api_error.dart';
 import '../models/conversation_model.dart';
+import '../models/mentor.dart';
 import '../models/message_model.dart';
 
-/// Chat data source for REST API
+/// Chat por la API REST (el socket solo avisa en vivo).
 class ChatDataSource {
-  final Dio dio;
-
   ChatDataSource(this.dio);
 
-  /// Get all conversations
-  Future<List<ConversationModel>> getConversations() async {
+  final Dio dio;
+
+  List<Map<String, dynamic>> _list(dynamic data) {
+    final raw = data is List ? data : (data is Map ? data['data'] : null);
+    if (raw is! List) return const [];
+    return raw.map((e) => Map<String, dynamic>.from(e as Map)).toList();
+  }
+
+  Future<List<ConversationModel>> getConversations({int offset = 0, int limit = 50}) async {
     try {
-      final response = await dio.get('/conversations');
-      final List<dynamic> data = response.data;
-      return data.map((json) => ConversationModel.fromJson(json)).toList();
+      final response = await dio.get('/conversations', queryParameters: {'offset': offset, 'limit': limit});
+      return _list(response.data).map(ConversationModel.fromJson).toList();
     } on DioException catch (e) {
-      throw _handleDioError(e);
+      throw ApiException.fromDio(e);
     }
   }
 
-  /// Create or get conversation with a user
+  /// Abre (o recupera) el chat con otra persona.
   Future<ConversationModel> createConversation(String recipientId) async {
     try {
-      final response = await dio.post(
-        '/conversations',
-        data: {'recipientId': recipientId},
-      );
-      
-      final data = Map<String, dynamic>.from(response.data);
-      
-      // 🛠️ Patch: Backend might not return participant info on creation
-      if (data['participantId'] == null) {
-        data['participantId'] = recipientId;
-      }
-      if (data['participantName'] == null) {
-        data['participantName'] = 'User'; // Placeholder
-      }
-      
-      return ConversationModel.fromJson(data);
+      final response = await dio.post('/conversations', data: {'recipientId': recipientId});
+      return ConversationModel.fromJson(Map<String, dynamic>.from(response.data as Map));
     } on DioException catch (e) {
-      throw _handleDioError(e);
+      throw ApiException.fromDio(e);
     }
   }
 
-  /// Get messages for a conversation
+  /// Mensajes del más viejo al más nuevo; [offset] cuenta desde el más nuevo.
   Future<List<MessageModel>> getMessages({
     required String conversationId,
     required int offset,
@@ -52,69 +44,64 @@ class ChatDataSource {
     try {
       final response = await dio.get(
         '/conversations/$conversationId/messages',
-        queryParameters: {
-          'offset': offset,
-          'limit': limit,
-        },
+        queryParameters: {'offset': offset, 'limit': limit},
       );
-      
-      List<dynamic> data;
-      if (response.data is List) {
-        data = response.data;
-      } else if (response.data is Map) {
-        // Handle pagination wrapper or data envelope
-        final map = response.data as Map<String, dynamic>;
-        if (map.containsKey('data') && map['data'] is List) {
-          data = map['data'];
-        } else if (map.containsKey('messages') && map['messages'] is List) {
-          data = map['messages'];
-        } else if (map.containsKey('results') && map['results'] is List) {
-          data = map['results'];
-        } else {
-          // Fallback: try to find any list in the map
-          final firstList = map.values.firstWhere(
-            (v) => v is List,
-            orElse: () => [],
-          );
-          data = firstList is List ? firstList : [];
-        }
-      } else {
-        data = [];
-      }
-
-      return data.map((json) => MessageModel.fromJson(json)).toList();
+      return _list(response.data).map(MessageModel.fromJson).toList();
     } on DioException catch (e) {
-      throw _handleDioError(e);
+      throw ApiException.fromDio(e);
     }
   }
 
-  /// Delete message
+  Future<MessageModel> sendMessage({required String conversationId, required String content}) async {
+    try {
+      final response = await dio.post('/conversations/$conversationId/messages', data: {'content': content});
+      return MessageModel.fromJson(Map<String, dynamic>.from(response.data as Map));
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
+  Future<void> markRead(String conversationId) async {
+    try {
+      await dio.post('/conversations/$conversationId/read');
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
   Future<void> deleteMessage(String messageId) async {
     try {
       await dio.delete('/messages/$messageId');
     } on DioException catch (e) {
-      throw _handleDioError(e);
+      throw ApiException.fromDio(e);
     }
   }
 
-  /// Handle Dio errors
-  Exception _handleDioError(DioException error) {
-    if (error.response != null) {
-      final statusCode = error.response!.statusCode;
-      final message = error.response!.data['message'] ?? 'Unknown error';
+  Future<List<Mentor>> getMentors() async {
+    try {
+      final response = await dio.get('/assist/mentors');
+      return _list(response.data).map(Mentor.fromJson).toList();
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
 
-      switch (statusCode) {
-        case 404:
-          return Exception('Resource not found');
-        case 401:
-          return Exception('Unauthorized');
-        case 500:
-          return Exception('Server error: $message');
-        default:
-          return Exception('Error $statusCode: $message');
-      }
-    } else {
-      return Exception('Network error');
+  Future<String> askMentor({
+    required String mentorId,
+    required String message,
+    required List<MentorTurn> history,
+  }) async {
+    try {
+      final response = await dio.post(
+        '/assist/mentors/$mentorId/chat',
+        data: {
+          'message': message,
+          'history': history.where((t) => !t.failed).map((t) => t.toJson()).toList(),
+        },
+      );
+      return (response.data as Map)['reply'] as String? ?? '';
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
     }
   }
 }

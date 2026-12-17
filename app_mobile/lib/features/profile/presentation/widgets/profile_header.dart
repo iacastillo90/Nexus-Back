@@ -26,6 +26,10 @@ class ProfileHeader extends StatelessWidget {
   final bool isFollowing;
   final VoidCallback? onEditProfile;
   final VoidCallback? onToggleFollow;
+  final VoidCallback? onMessage;
+  final VoidCallback? onAvatarTap;
+  final String? displayName;
+  final String? website;
 
   const ProfileHeader({
     super.key,
@@ -40,7 +44,17 @@ class ProfileHeader extends StatelessWidget {
     this.isFollowing = false,
     this.onEditProfile,
     this.onToggleFollow,
+    this.onMessage,
+    this.onAvatarTap,
+    this.displayName,
+    this.website,
   });
+
+  String get _initials {
+    final name = username.trim();
+    if (name.isEmpty) return '?';
+    return name.substring(0, name.length >= 2 ? 2 : 1).toUpperCase();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -85,11 +99,18 @@ class ProfileHeader extends StatelessWidget {
             Positioned(
               bottom: -40,
               left: AppDimensions.space16,
-              child: KarmaRingAvatar(
-                imageUrl: avatar,
-                initials: username.substring(0, 2).toUpperCase(),
-                size: 100,
-                karmaScore: karmaScore,
+              child: Semantics(
+                button: onAvatarTap != null,
+                label: 'Karma de $username',
+                child: GestureDetector(
+                  onTap: onAvatarTap,
+                  child: KarmaRingAvatar(
+                    imageUrl: avatar,
+                    initials: _initials,
+                    size: 100,
+                    karmaScore: karmaScore,
+                  ),
+                ),
               ),
             ),
           ],
@@ -112,12 +133,19 @@ class ProfileHeader extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          username,
+                          displayName ?? username,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: AppTypography.headlineSmall.copyWith(
                             color: AppColors.textPrimary,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
+                        if (displayName != null && displayName != username)
+                          Text(
+                            '@$username',
+                            style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
+                          ),
                         const SizedBox(height: 4),
                         Row(
                           children: [
@@ -128,7 +156,7 @@ class ProfileHeader extends StatelessWidget {
                             ),
                             const SizedBox(width: 4),
                             Text(
-                              'Member for $memberSince',
+                              'En Nexus hace $memberSince',
                               style: AppTypography.bodySmall.copyWith(
                                 color: AppColors.textTertiary,
                               ),
@@ -143,13 +171,19 @@ class ProfileHeader extends StatelessWidget {
                     OutlinedButton.icon(
                       onPressed: onEditProfile,
                       icon: const Icon(Icons.edit, size: 16),
-                      label: const Text('Edit'),
+                      label: const Text('Editar'),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.nexusBlue,
                         side: const BorderSide(color: AppColors.nexusBlue),
                       ),
                     )
-                  else
+                  else ...[
+                    if (onMessage != null)
+                      IconButton(
+                        tooltip: 'Enviar mensaje',
+                        onPressed: onMessage,
+                        icon: const Icon(Icons.chat_bubble_outline, color: AppColors.nexusBlue),
+                      ),
                     ElevatedButton(
                       onPressed: onToggleFollow,
                       style: ElevatedButton.styleFrom(
@@ -157,12 +191,13 @@ class ProfileHeader extends StatelessWidget {
                             ? AppColors.carbonFiber
                             : AppColors.nexusBlue,
                       ),
-                      child: Text(isFollowing ? 'Following' : 'Follow'),
+                      child: Text(isFollowing ? 'Siguiendo' : 'Seguir'),
                     ),
+                  ],
                 ],
               ),
 
-              if (bio != null) ...[
+              if (bio != null && bio!.isNotEmpty) ...[
                 const SizedBox(height: AppDimensions.space12),
                 Text(
                   bio!,
@@ -172,7 +207,25 @@ class ProfileHeader extends StatelessWidget {
                 ),
               ],
 
-              if (location != null) ...[
+              if (website != null && website!.isNotEmpty) ...[
+                const SizedBox(height: AppDimensions.space8),
+                Row(
+                  children: [
+                    const Icon(Icons.link, size: 16, color: AppColors.textTertiary),
+                    const SizedBox(width: 4),
+                    Flexible(
+                      child: Text(
+                        website!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.bodySmall.copyWith(color: AppColors.textLink),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+
+              if (location != null && location!.isNotEmpty) ...[
                 const SizedBox(height: AppDimensions.space8),
                 Row(
                   children: [

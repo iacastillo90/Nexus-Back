@@ -1,74 +1,71 @@
 import 'package:geolocator/geolocator.dart';
 
-/// Location data source using Geolocator
+/// Error de ubicación con un mensaje listo para mostrar.
+class LocationException implements Exception {
+  final String message;
+
+  /// true cuando el usuario debe abrir los ajustes del sistema para arreglarlo.
+  final bool needsSettings;
+
+  /// true si son los ajustes de la app (permiso bloqueado), no los de ubicación.
+  final bool appSettings;
+
+  const LocationException(
+    this.message, {
+    this.needsSettings = false,
+    this.appSettings = false,
+  });
+
+  @override
+  String toString() => message;
+}
+
+/// Acceso a la ubicación del dispositivo (Geolocator).
 class LocationDataSource {
-  /// Check if location services are enabled
-  Future<bool> isLocationServiceEnabled() async {
-    return await Geolocator.isLocationServiceEnabled();
-  }
+  static const _settings = LocationSettings(
+    accuracy: LocationAccuracy.high,
+    distanceFilter: 10,
+  );
 
-  /// Check location permission
-  Future<LocationPermission> checkPermission() async {
-    return await Geolocator.checkPermission();
-  }
-
-  /// Request location permission
-  Future<LocationPermission> requestPermission() async {
-    return await Geolocator.requestPermission();
-  }
-
-  /// Get current location
+  /// Pide permiso si hace falta y devuelve la posición actual.
   Future<Position> getCurrentLocation() async {
-    // Check if location services are enabled
-    bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
-    if (!serviceEnabled) {
-      throw Exception('Location services are disabled');
-    }
-
-    // Check permission
-    LocationPermission permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
-      permission = await Geolocator.requestPermission();
-      if (permission == LocationPermission.denied) {
-        throw Exception('Location permissions are denied');
-      }
-    }
-
-    if (permission == LocationPermission.deniedForever) {
-      throw Exception(
-        'Location permissions are permanently denied, we cannot request permissions.',
+    if (!await Geolocator.isLocationServiceEnabled()) {
+      throw const LocationException(
+        'La ubicación del teléfono está desactivada. Actívala para ver qué hay cerca.',
+        needsSettings: true,
       );
     }
 
-    // Get position
-    return await Geolocator.getCurrentPosition(
-      desiredAccuracy: LocationAccuracy.high,
-    );
+    var permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+      if (permission == LocationPermission.denied) {
+        throw const LocationException(
+          'Necesitamos tu ubicación para mostrar publicaciones cercanas.',
+        );
+      }
+    }
+    if (permission == LocationPermission.deniedForever) {
+      throw const LocationException(
+        'El permiso de ubicación está bloqueado. Puedes activarlo en los ajustes de la app.',
+        needsSettings: true,
+        appSettings: true,
+      );
+    }
+
+    return Geolocator.getCurrentPosition(locationSettings: _settings);
   }
 
-  /// Get location stream for real-time tracking
-  Stream<Position> getLocationStream() {
-    return Geolocator.getPositionStream(
-      locationSettings: const LocationSettings(
-        accuracy: LocationAccuracy.high,
-        distanceFilter: 10, // Update every 10 meters
-      ),
-    );
-  }
+  /// Posición en tiempo real (cada 10 m).
+  Stream<Position> getLocationStream() =>
+      Geolocator.getPositionStream(locationSettings: _settings);
 
-  /// Calculate distance between two points (km)
-  double calculateDistance({
-    required double startLat,
-    required double startLng,
-    required double endLat,
-    required double endLng,
-  }) {
-    return Geolocator.distanceBetween(
-          startLat,
-          startLng,
-          endLat,
-          endLng,
-        ) /
-        1000; // Convert meters to km
+  /// Abre los ajustes de ubicación o de la app, según el caso.
+  Future<void> openSettings({bool app = false}) async {
+    if (app) {
+      await Geolocator.openAppSettings();
+    } else {
+      await Geolocator.openLocationSettings();
+    }
   }
 }

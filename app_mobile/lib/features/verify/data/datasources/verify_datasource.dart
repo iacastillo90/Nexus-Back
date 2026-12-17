@@ -1,55 +1,43 @@
 import 'package:dio/dio.dart';
+import '../../../../core/network/api_error.dart';
 import '../models/verification_result_model.dart';
 import '../../domain/entities/verification_result_entity.dart';
 
-/// Verify data source
+/// Verificación de contenido (ADN). Las rutas son públicas.
 class VerifyDataSource {
   final Dio dio;
 
   VerifyDataSource(this.dio);
 
-  /// Verify by QR code
-  Future<VerificationResultModel> verifyByQR(String qrData) async {
+  /// Verifica lo que leyó el escáner (el ADN o un enlace que lo lleve).
+  Future<VerificationResultEntity> verifyByQR(String qrData) =>
+      _verify(() => dio.post('/verify/qr', data: {'qrData': qrData}));
+
+  /// Verifica por ADN o por id de publicación.
+  Future<VerificationResultEntity> verifyById(String ref) =>
+      _verify(() => dio.get('/verify/${Uri.encodeComponent(ref)}'));
+
+  Future<VerificationResultEntity> _verify(
+      Future<Response<dynamic>> Function() call) async {
     try {
-      final response = await dio.post(
-        '/verify/qr',
-        data: {'qrData': qrData},
-      );
-
-      return VerificationResultModel.fromJson(response.data);
+      final response = await call();
+      return _parse(response.data);
     } on DioException catch (e) {
-      throw _handleDioError(e);
+      // El servidor responde 404 con el mismo formato cuando no lo encuentra:
+      // eso es un resultado "no encontrado", no un error.
+      if (e.response?.statusCode == 404) {
+        final body = e.response?.data;
+        final payload =
+            body is Map && body['data'] is Map ? body['data'] : body;
+        if (payload is Map && payload['status'] != null) {
+          return _parse(payload);
+        }
+      }
+      throw ApiException.fromDio(e);
     }
   }
 
-  /// Verify by content ID
-  Future<VerificationResultModel> verifyById(String contentId) async {
-    try {
-      final response = await dio.get('/verify/$contentId');
-      return VerificationResultModel.fromJson(response.data);
-    } on DioException catch (e) {
-      throw _handleDioError(e);
-    }
-  }
-
-  /// Get content DNA
-  Future<String> getContentDNA(String contentId) async {
-    try {
-      final response = await dio.get('/verify/$contentId/dna');
-      return response.data['dna'] as String;
-    } on DioException catch (e) {
-      throw _handleDioError(e);
-    }
-  }
-
-  /// Handle Dio errors
-  Exception _handleDioError(DioException error) {
-    if (error.response != null) {
-      final statusCode = error.response!.statusCode;
-      final message = error.response!.data?['message'] ?? 'Unknown error';
-      return Exception('Error $statusCode: $message');
-    } else {
-      return Exception('Connection error');
-    }
-  }
+  VerificationResultEntity _parse(dynamic data) =>
+      VerificationResultModel.fromJson(Map<String, dynamic>.from(data as Map))
+          .toEntity();
 }

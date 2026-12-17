@@ -31,6 +31,9 @@ abstract class PostModel with _$PostModel {
     /// Avatar del autor.
     String? userAvatar,
 
+    /// Karma del autor (0 a 1000), para el anillo del avatar.
+    @Default(0) int userKarma,
+
     /// Contenido textual.
     required String content,
 
@@ -85,6 +88,7 @@ abstract class PostModel with _$PostModel {
       userId: userId,
       username: username,
       userAvatar: userAvatar,
+      userKarma: userKarma,
       content: content,
       mediaUrls: mediaUrls,
       mediaType: mediaType,

@@ -1,6 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/utils/time_format.dart';
+import '../../../../core/widgets/state_views.dart';
+import '../../../auth/presentation/providers/auth_providers.dart';
+import '../../../moderation/moderation.dart';
+import '../providers/feed_providers.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/theme/app_dimensions.dart';
@@ -105,7 +111,7 @@ class PostCard extends StatelessWidget {
                     imageUrl: post.userAvatar,
                     initials: _getInitials(post.username),
                     size: 48,
-                    karmaScore: 0.7,
+                    karmaScore: (post.userKarma / 1000).clamp(0.0, 1.0),
                   ),
                   const SizedBox(width: AppDimensions.space12),
                   Expanded(
@@ -115,7 +121,7 @@ class PostCard extends StatelessWidget {
                         Row(
                           children: [
                             Text(
-                              post.username ?? 'Unknown User',
+                              post.username ?? 'Cuenta eliminada',
                               style: AppTypography.titleSmall.copyWith(
                                 color: AppColors.textPrimary,
                               ),
@@ -128,8 +134,8 @@ class PostCard extends StatelessWidget {
                                     '/verify/certificate',
                                     extra: {
                                       'contentDNA': post.contentDNA,
-                                      'authorUsername': post.username ?? 'Unknown',
-                                      'timestamp': post.createdAt.toIso8601String(),
+                                      'authorUsername': post.username ?? '',
+                                      'timestamp': shortDate(post.createdAt),
                                     },
                                   );
                                 },
@@ -170,47 +176,15 @@ class PostCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  IconButton(
-                    icon: const Icon(
-                      Icons.more_vert,
-                      color: AppColors.textSecondary,
+                  Consumer(
+                    builder: (context, ref, _) => IconButton(
+                      tooltip: 'Más opciones',
+                      icon: const Icon(
+                        Icons.more_vert,
+                        color: AppColors.textSecondary,
+                      ),
+                      onPressed: () => _showMenu(context, ref),
                     ),
-                    onPressed: () {
-                      // ... existing modal bottom sheet code ...
-                      showModalBottomSheet(
-                        context: context,
-                        backgroundColor: AppColors.voidBlack,
-                        shape: const RoundedRectangleBorder(
-                          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-                        ),
-                        builder: (context) => Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            ListTile(
-                              leading: const Icon(Icons.flag_outlined, color: AppColors.errorFlare),
-                              title: const Text('Report Content', style: TextStyle(color: Colors.white)),
-                              onTap: () {
-                                Navigator.pop(context);
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text('Content reported for review'),
-                                    backgroundColor: AppColors.nexusBlue,
-                                  ),
-                                );
-                              },
-                            ),
-                            ListTile(
-                              leading: const Icon(Icons.block_outlined, color: AppColors.textSecondary),
-                              title: const Text('Block User', style: TextStyle(color: Colors.white)),
-                              onTap: () {
-                                Navigator.pop(context);
-                              },
-                            ),
-                            const SizedBox(height: 20),
-                          ],
-                        ),
-                      );
-                    },
                   ),
                 ],
               ),
@@ -345,6 +319,80 @@ class PostCard extends StatelessWidget {
       return username.toUpperCase();
     }
     return username.substring(0, 2).toUpperCase();
+  }
+
+  Future<void> _showMenu(BuildContext context, WidgetRef ref) async {
+    final mine = ref.read(currentUserProvider)?.id == post.userId;
+    final username = post.username ?? '';
+    final action = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: AppColors.voidBlack,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (mine)
+              ListTile(
+                leading: const Icon(Icons.delete_outline, color: AppColors.errorFlare),
+                title: const Text('Eliminar publicación'),
+                onTap: () => Navigator.pop(ctx, 'delete'),
+              )
+            else ...[
+              ListTile(
+                leading: const Icon(Icons.flag_outlined, color: AppColors.errorFlare),
+                title: const Text('Reportar publicación'),
+                onTap: () => Navigator.pop(ctx, 'report'),
+              ),
+              if (username.isNotEmpty)
+                ListTile(
+                  leading: const Icon(Icons.block, color: AppColors.textSecondary),
+                  title: Text('Bloquear a @$username'),
+                  onTap: () => Navigator.pop(ctx, 'block'),
+                ),
+            ],
+          ],
+        ),
+      ),
+    );
+    if (action == null || !context.mounted) return;
+
+    switch (action) {
+      case 'report':
+        await showReportSheet(context, ref, postId: post.id);
+      case 'block':
+        await confirmBlock(context, ref, userId: post.userId, username: username);
+      case 'delete':
+        final ok = await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            backgroundColor: AppColors.darkMatter,
+            title: const Text('¿Eliminar la publicación?'),
+            content: const Text('Dejará de verse en Nexus.'),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                style: TextButton.styleFrom(foregroundColor: AppColors.errorFlare),
+                child: const Text('Eliminar'),
+              ),
+            ],
+          ),
+        );
+        if (ok != true || !context.mounted) return;
+        try {
+          await ref.read(feedRemoteDataSourceProvider).deletePost(post.id);
+          if (ref.exists(feedControllerProvider)) {
+            ref.read(feedControllerProvider.notifier).removeWhere((p) => p.id == post.id);
+          }
+          if (ref.exists(userPostsProvider(post.userId))) {
+            ref.read(userPostsProvider(post.userId).notifier).removeWhere((p) => p.id == post.id);
+          }
+          if (context.mounted) showMessage(context, 'Publicación eliminada.');
+        } catch (e) {
+          if (context.mounted) showMessage(context, friendlyError(e), isError: true);
+        }
+    }
   }
 }
 

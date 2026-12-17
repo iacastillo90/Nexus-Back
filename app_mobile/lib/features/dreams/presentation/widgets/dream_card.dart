@@ -120,7 +120,7 @@ class DreamCard extends StatelessWidget {
                     children: [
                       Flexible(
                         child: Text(
-                          '${dream.currentContributions}/${dream.maxContributions} contributions',
+                          '${dream.currentContributions}/${dream.maxContributions} aportes',
                           style: AppTypography.labelSmall.copyWith(
                             color: AppColors.textTertiary,
                           ),

@@ -73,11 +73,11 @@ abstract class SearchResultEntity with _$SearchResultEntity {
   String getTypeLabel() {
     switch (type) {
       case SearchResultType.user:
-        return 'User';
+        return 'Persona';
       case SearchResultType.post:
-        return 'Post';
+        return 'Publicación';
       case SearchResultType.tag:
-        return 'Tag';
+        return 'Etiqueta';
     }
   }
 

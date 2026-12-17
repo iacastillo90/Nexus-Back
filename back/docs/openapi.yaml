@@ -1314,13 +1314,39 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+  /voice/profile:
+    get:
+      tags:
+        - Voz e IA
+      summary: Estado de mi voz clonada (null si aún no hay)
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: object
+                    nullable: true
+                    properties:
+                      status:
+                        type: string
+                      updatedAt:
+                        type: string
+                        format: date-time
+        '401':
+          $ref: '#/components/responses/Unauthorized'
   /voice/clone:
     post:
       tags:
         - Voz e IA
       summary: Crear mi voz clonada (multipart, hasta 5 audios)
       responses:
-        '201':
+        '200':
           description: Correcto
           content:
             application/json:
@@ -2230,6 +2256,137 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+  /users/{userId}/block:
+    post:
+      tags:
+        - Moderación
+      summary: Bloquear una cuenta
+      description: Oculta su contenido en ambos sentidos y deja de seguirse. Repetirlo no cambia nada.
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: object
+                    properties:
+                      blocked:
+                        type: boolean
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags:
+        - Moderación
+      summary: Desbloquear una cuenta
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Correcto
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /users/me/blocks:
+    get:
+      tags:
+        - Moderación
+      summary: Cuentas que bloqueé
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+        - name: offset
+          in: query
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        username:
+                          type: string
+                        avatarUrl:
+                          type: string
+                          nullable: true
+                        blockedAt:
+                          type: string
+                          format: date-time
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /reports:
+    post:
+      tags:
+        - Moderación
+      summary: Reportar una publicación o una cuenta
+      description: Indica postId o userId, no ambos. Un reporte pendiente igual no se duplica (responde 200).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - reason
+              properties:
+                postId:
+                  type: string
+                  format: uuid
+                userId:
+                  type: string
+                  format: uuid
+                reason:
+                  type: string
+                  enum: [spam, harassment, hate, violence, sexual, self_harm, misinformation, other]
+                details:
+                  type: string
+                  maxLength: 500
+      responses:
+        '200':
+          description: Ya existía un reporte pendiente igual
+        '201':
+          description: Reporte creado
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /comments/{commentId}:
     delete:
       tags:
@@ -2429,6 +2586,80 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+  /assist/mentors:
+    get:
+      tags:
+        - Voz e IA
+      summary: Mentores de IA disponibles
+      responses:
+        '200':
+          description: Lista de mentores (id, name, role, description, emoji)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: array
+                    items:
+                      type: object
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /assist/mentors/{mentorId}/chat:
+    post:
+      tags:
+        - Voz e IA
+      summary: Conversar con un mentor de IA
+      parameters:
+        - name: mentorId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - message
+              properties:
+                message:
+                  type: string
+                  maxLength: 1000
+                history:
+                  type: array
+                  maxItems: 20
+                  items:
+                    type: object
+                    properties:
+                      role:
+                        type: string
+                        enum:
+                          - user
+                          - mentor
+                      content:
+                        type: string
+      responses:
+        '200':
+          description: Respuesta del mentor ({ reply })
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data: {}
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /conversations:
     get:
       tags:

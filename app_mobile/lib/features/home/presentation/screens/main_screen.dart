@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../../../app/theme/app_colors.dart';
+import '../../../chat/presentation/providers/chat_providers.dart';
 
-/// 🏠 **Pantalla Principal (Shell)**
+/// Contenedor con la barra de navegación inferior.
 ///
-/// Contenedor principal que implementa la barra de navegación inferior.
-/// Mantiene el estado de las pestañas (Feed, Search, Chat, Profile).
-class MainScreen extends StatelessWidget {
-  final StatefulNavigationShell navigationShell;
+/// Mientras está en pantalla mantiene abierta la conexión en vivo (mensajes,
+/// notificaciones y salas), que se cierra al salir de la sesión.
+class MainScreen extends ConsumerWidget {
+  const MainScreen({required this.navigationShell, super.key});
 
-  const MainScreen({
-    required this.navigationShell,
-    super.key,
-  });
+  final StatefulNavigationShell navigationShell;
 
   void _onTap(int index) {
     navigationShell.goBranch(
@@ -22,7 +22,8 @@ class MainScreen extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(chatWebSocketDataSourceProvider);
     return Scaffold(
       body: navigationShell,
       bottomNavigationBar: NavigationBar(
@@ -34,22 +35,27 @@ class MainScreen extends StatelessWidget {
           NavigationDestination(
             icon: Icon(Icons.home_outlined),
             selectedIcon: Icon(Icons.home, color: AppColors.nexusBlue),
-            label: 'Feed',
+            label: 'Inicio',
           ),
           NavigationDestination(
             icon: Icon(Icons.search_outlined),
             selectedIcon: Icon(Icons.search, color: AppColors.nexusBlue),
-            label: 'Search',
+            label: 'Buscar',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.explore_outlined),
+            selectedIcon: Icon(Icons.explore, color: AppColors.nexusBlue),
+            label: 'Explorar',
           ),
           NavigationDestination(
             icon: Icon(Icons.chat_bubble_outline),
             selectedIcon: Icon(Icons.chat_bubble, color: AppColors.nexusBlue),
-            label: 'Chat',
+            label: 'Mensajes',
           ),
           NavigationDestination(
             icon: Icon(Icons.person_outline),
             selectedIcon: Icon(Icons.person, color: AppColors.nexusBlue),
-            label: 'Profile',
+            label: 'Perfil',
           ),
         ],
       ),

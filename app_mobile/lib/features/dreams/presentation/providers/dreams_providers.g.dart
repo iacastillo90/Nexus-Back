@@ -8,12 +8,9 @@ part of 'dreams_providers.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Dreams datasource provider
 
 @ProviderFor(dreamsDataSource)
 final dreamsDataSourceProvider = DreamsDataSourceProvider._();
-
-/// Dreams datasource provider
 
 final class DreamsDataSourceProvider
     extends
@@ -23,7 +20,6 @@ final class DreamsDataSourceProvider
           DreamsDataSource
         >
     with $Provider<DreamsDataSource> {
-  /// Dreams datasource provider
   DreamsDataSourceProvider._()
     : super(
         from: null,
@@ -57,14 +53,10 @@ final class DreamsDataSourceProvider
   }
 }
 
-String _$dreamsDataSourceHash() => r'fcfdabbfa9b22212dd847aaeaf3e52c24bb04682';
-
-/// Dreams repository provider
+String _$dreamsDataSourceHash() => r'a1b670e400ce228315825795a8702ba39863d21b';
 
 @ProviderFor(dreamsRepository)
 final dreamsRepositoryProvider = DreamsRepositoryProvider._();
-
-/// Dreams repository provider
 
 final class DreamsRepositoryProvider
     extends
@@ -74,7 +66,6 @@ final class DreamsRepositoryProvider
           DreamsRepository
         >
     with $Provider<DreamsRepository> {
-  /// Dreams repository provider
   DreamsRepositoryProvider._()
     : super(
         from: null,
@@ -108,17 +99,17 @@ final class DreamsRepositoryProvider
   }
 }
 
-String _$dreamsRepositoryHash() => r'13e49b23859743d36a01f88830f5d13f186b8f3e';
+String _$dreamsRepositoryHash() => r'a6e538e4754f85a5177cb66431d61909dab0a96f';
 
-/// Dreams list provider
+/// Lista de sueños (por estado, o todos salvo archivados si es null).
 
 @ProviderFor(DreamsList)
 final dreamsListProvider = DreamsListFamily._();
 
-/// Dreams list provider
+/// Lista de sueños (por estado, o todos salvo archivados si es null).
 final class DreamsListProvider
     extends $AsyncNotifierProvider<DreamsList, List<DreamEntity>> {
-  /// Dreams list provider
+  /// Lista de sueños (por estado, o todos salvo archivados si es null).
   DreamsListProvider._({
     required DreamsListFamily super.from,
     required DreamStatus? super.argument,
@@ -155,9 +146,9 @@ final class DreamsListProvider
   }
 }
 
-String _$dreamsListHash() => r'faf15708a03c31f0b645ac4f9506fec4578cb49b';
+String _$dreamsListHash() => r'2283f827ca775c7111efb9cf72ac830f08783371';
 
-/// Dreams list provider
+/// Lista de sueños (por estado, o todos salvo archivados si es null).
 
 final class DreamsListFamily extends $Family
     with
@@ -177,7 +168,7 @@ final class DreamsListFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// Dreams list provider
+  /// Lista de sueños (por estado, o todos salvo archivados si es null).
 
   DreamsListProvider call({DreamStatus? status}) =>
       DreamsListProvider._(argument: status, from: this);
@@ -186,7 +177,7 @@ final class DreamsListFamily extends $Family
   String toString() => r'dreamsListProvider';
 }
 
-/// Dreams list provider
+/// Lista de sueños (por estado, o todos salvo archivados si es null).
 
 abstract class _$DreamsList extends $AsyncNotifier<List<DreamEntity>> {
   late final _$args = ref.$arg as DreamStatus?;
@@ -210,15 +201,68 @@ abstract class _$DreamsList extends $AsyncNotifier<List<DreamEntity>> {
   }
 }
 
-/// Dream detail provider
+/// Crea un sueño y devuelve el creado, o lanza un error legible.
+
+@ProviderFor(DreamCreator)
+final dreamCreatorProvider = DreamCreatorProvider._();
+
+/// Crea un sueño y devuelve el creado, o lanza un error legible.
+final class DreamCreatorProvider
+    extends $AsyncNotifierProvider<DreamCreator, DreamEntity?> {
+  /// Crea un sueño y devuelve el creado, o lanza un error legible.
+  DreamCreatorProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'dreamCreatorProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$dreamCreatorHash();
+
+  @$internal
+  @override
+  DreamCreator create() => DreamCreator();
+}
+
+String _$dreamCreatorHash() => r'58bce6fe6c43d27a94ccc255df74617c84aef6d3';
+
+/// Crea un sueño y devuelve el creado, o lanza un error legible.
+
+abstract class _$DreamCreator extends $AsyncNotifier<DreamEntity?> {
+  FutureOr<DreamEntity?> build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<AsyncValue<DreamEntity?>, DreamEntity?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<AsyncValue<DreamEntity?>, DreamEntity?>,
+              AsyncValue<DreamEntity?>,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
+/// Detalle de un sueño. Escucha la sala en tiempo real para recibir la
+/// narración cuando la IA integra nuevos aportes.
 
 @ProviderFor(DreamDetail)
 final dreamDetailProvider = DreamDetailFamily._();
 
-/// Dream detail provider
+/// Detalle de un sueño. Escucha la sala en tiempo real para recibir la
+/// narración cuando la IA integra nuevos aportes.
 final class DreamDetailProvider
     extends $AsyncNotifierProvider<DreamDetail, DreamEntity> {
-  /// Dream detail provider
+  /// Detalle de un sueño. Escucha la sala en tiempo real para recibir la
+  /// narración cuando la IA integra nuevos aportes.
   DreamDetailProvider._({
     required DreamDetailFamily super.from,
     required String super.argument,
@@ -255,9 +299,10 @@ final class DreamDetailProvider
   }
 }
 
-String _$dreamDetailHash() => r'8b511b4c8b8057e6d169400838fecda2d5cbd0c3';
+String _$dreamDetailHash() => r'2a0d72a6075cca1ddddcea4a6df452875efcdf4d';
 
-/// Dream detail provider
+/// Detalle de un sueño. Escucha la sala en tiempo real para recibir la
+/// narración cuando la IA integra nuevos aportes.
 
 final class DreamDetailFamily extends $Family
     with
@@ -277,7 +322,8 @@ final class DreamDetailFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// Dream detail provider
+  /// Detalle de un sueño. Escucha la sala en tiempo real para recibir la
+  /// narración cuando la IA integra nuevos aportes.
 
   DreamDetailProvider call(String dreamId) =>
       DreamDetailProvider._(argument: dreamId, from: this);
@@ -286,7 +332,8 @@ final class DreamDetailFamily extends $Family
   String toString() => r'dreamDetailProvider';
 }
 
-/// Dream detail provider
+/// Detalle de un sueño. Escucha la sala en tiempo real para recibir la
+/// narración cuando la IA integra nuevos aportes.
 
 abstract class _$DreamDetail extends $AsyncNotifier<DreamEntity> {
   late final _$args = ref.$arg as String;
@@ -309,19 +356,19 @@ abstract class _$DreamDetail extends $AsyncNotifier<DreamEntity> {
   }
 }
 
-/// Dream contributions provider
+/// Aportes de un sueño, en orden.
 
 @ProviderFor(DreamContributions)
 final dreamContributionsProvider = DreamContributionsFamily._();
 
-/// Dream contributions provider
+/// Aportes de un sueño, en orden.
 final class DreamContributionsProvider
     extends
         $AsyncNotifierProvider<
           DreamContributions,
           List<DreamContributionEntity>
         > {
-  /// Dream contributions provider
+  /// Aportes de un sueño, en orden.
   DreamContributionsProvider._({
     required DreamContributionsFamily super.from,
     required String super.argument,
@@ -359,9 +406,9 @@ final class DreamContributionsProvider
 }
 
 String _$dreamContributionsHash() =>
-    r'eff491e7c68de7eb47372969be1c18eabbeed24f';
+    r'b600e60d7411d220e7f19cb12dfeef5e64b0985e';
 
-/// Dream contributions provider
+/// Aportes de un sueño, en orden.
 
 final class DreamContributionsFamily extends $Family
     with
@@ -381,7 +428,7 @@ final class DreamContributionsFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// Dream contributions provider
+  /// Aportes de un sueño, en orden.
 
   DreamContributionsProvider call(String dreamId) =>
       DreamContributionsProvider._(argument: dreamId, from: this);
@@ -390,7 +437,7 @@ final class DreamContributionsFamily extends $Family
   String toString() => r'dreamContributionsProvider';
 }
 
-/// Dream contributions provider
+/// Aportes de un sueño, en orden.
 
 abstract class _$DreamContributions
     extends $AsyncNotifier<List<DreamContributionEntity>> {

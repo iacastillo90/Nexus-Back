@@ -36,7 +36,7 @@ class FeedService {
                     visibility: 'PUBLIC'
                 },
                 include: [
-                    { model: User, as: 'author', attributes: ['id', 'username', 'avatarUrl'] },
+                    { model: User, as: 'author', attributes: ['id', 'username', 'avatarUrl', 'karmaPoints'] },
                     { model: Comment, as: 'comments', attributes: ['id'] },
                     { model: Like, as: 'likes', attributes: ['id'] }
                 ],

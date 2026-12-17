@@ -32,6 +32,9 @@ abstract class CommentModel with _$CommentModel {
     /// Avatar del autor.
     String? userAvatar,
 
+    /// Karma del autor (0 a 1000), para el anillo del avatar.
+    @Default(0) int userKarma,
+
     /// Contenido textual.
     required String content,
 
@@ -62,6 +65,7 @@ abstract class CommentModel with _$CommentModel {
       userId: userId,
       username: username,
       userAvatar: userAvatar,
+      userKarma: userKarma,
       content: content,
       likesCount: likesCount,
       isLiked: isLiked,

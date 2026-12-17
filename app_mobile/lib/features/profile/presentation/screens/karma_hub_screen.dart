@@ -1,29 +1,46 @@
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
-import 'package:go_router/go_router.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/widgets/state_views.dart';
+import '../providers/profile_providers.dart';
+import '../utils/karma_labels.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/theme/app_dimensions.dart';
 import '../../domain/entities/karma_entity.dart';
 
-class KarmaHubScreen extends StatelessWidget {
+/// Karma de una persona: puntaje, nivel, desglose y privilegios.
+class KarmaScreen extends ConsumerWidget {
+  const KarmaScreen({required this.userId, super.key});
+
+  final String userId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final karma = ref.watch(karmaDetailsProvider(userId));
+    return Scaffold(
+      backgroundColor: AppColors.voidBlack,
+      appBar: AppBar(title: const Text('Karma'), backgroundColor: Colors.transparent, elevation: 0),
+      body: karma.when(
+        loading: () => const LoadingView(),
+        error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(karmaDetailsProvider(userId))),
+        data: (k) => KarmaHubView(karma: k),
+      ),
+    );
+  }
+}
+
+class KarmaHubView extends StatelessWidget {
   final KarmaEntity karma;
 
-  const KarmaHubScreen({
+  const KarmaHubView({
     required this.karma,
     super.key,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.voidBlack,
-      appBar: AppBar(
-        title: const Text('Karma Hub'),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-      ),
-      body: SingleChildScrollView(
+    return SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -40,7 +57,7 @@ class KarmaHubScreen extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    'KARMA SCORE',
+                    'PUNTAJE DE KARMA',
                     style: AppTypography.labelSmall.copyWith(
                       color: AppColors.textSecondary,
                       letterSpacing: 2,
@@ -55,7 +72,7 @@ class KarmaHubScreen extends StatelessWidget {
                       border: Border.all(color: _getTierColor(karma.tier)),
                     ),
                     child: Text(
-                      karma.tier.toUpperCase(),
+                      karmaTierLabel(karma.tier).toUpperCase(),
                       style: AppTypography.labelMedium.copyWith(
                         color: _getTierColor(karma.tier),
                         fontWeight: FontWeight.bold,
@@ -94,13 +111,13 @@ class KarmaHubScreen extends StatelessWidget {
                   getTitle: (index, angle) {
                     switch (index) {
                       case 0:
-                        return RadarChartTitle(text: 'Authenticity');
+                        return RadarChartTitle(text: 'Confianza');
                       case 1:
-                        return RadarChartTitle(text: 'Community');
+                        return RadarChartTitle(text: 'Comunidad');
                       case 2:
-                        return RadarChartTitle(text: 'Contribution');
+                        return RadarChartTitle(text: 'Participación');
                       case 3:
-                        return RadarChartTitle(text: 'Consistency');
+                        return RadarChartTitle(text: 'Antigüedad');
                       default:
                         return const RadarChartTitle(text: '');
                     }
@@ -116,33 +133,37 @@ class KarmaHubScreen extends StatelessWidget {
 
             // Privileges Section
             Text(
-              'PRIVILEGES',
+              'PRIVILEGIOS',
               style: AppTypography.titleMedium.copyWith(color: Colors.white),
             ),
             const SizedBox(height: 16),
             _buildPrivilegeItem(
-              'Voice Cloning',
-              'Create your digital voice twin.',
+              'Clonar tu voz',
+              'Crea tu voz digital para leer tus publicaciones.',
               karma.privileges.contains('voice_clone'),
             ),
             _buildPrivilegeItem(
-              'Reality Layers',
-              'Post content in AR locations.',
+              'Capas de realidad',
+              'Publica en lugares del mapa.',
               karma.privileges.contains('reality_layers'),
             ),
             _buildPrivilegeItem(
-              'Priority Support',
-              'Direct line to the Council.',
-              karma.privileges.contains('priority_support'),
+              'Respuestas automáticas',
+              'Echo puede sugerir respuestas por ti.',
+              karma.privileges.contains('auto_reply'),
             ),
             _buildPrivilegeItem(
-              'Dream Creation',
-              'Start new collective dreams.',
-              karma.privileges.contains('dream_creation'),
+              'Soporte prioritario',
+              'Tus consultas se atienden primero.',
+              karma.privileges.contains('priority_support'),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Subes de nivel publicando contenido original, participando con respeto y manteniendo tu cuenta activa.',
+              style: AppTypography.bodySmall.copyWith(color: AppColors.textTertiary),
             ),
           ],
         ),
-      ),
     );
   }
 
@@ -195,20 +216,6 @@ class KarmaHubScreen extends StatelessWidget {
     );
   }
 
-  Color _getTierColor(String tier) {
-    switch (tier.toLowerCase()) {
-      case 'legendary':
-        return Colors.amber;
-      case 'verified':
-        return Colors.greenAccent;
-      case 'established':
-        return Colors.blueAccent;
-      case 'newcomer':
-        return Colors.purpleAccent;
-      case 'suspicious':
-        return Colors.redAccent;
-      default:
-        return Colors.grey;
-    }
-  }
+  Color _getTierColor(String tier) => karmaTierColor(tier);
+
 }

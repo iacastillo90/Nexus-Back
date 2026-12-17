@@ -224,13 +224,13 @@ return $default(_that.id,_that.dreamId,_that.userId,_that.userName,_that.userAva
 @JsonSerializable()
 
 class _DreamContributionModel extends DreamContributionModel {
-  const _DreamContributionModel({required this.id, required this.dreamId, required this.userId, required this.userName, this.userAvatar, required this.content, required this.order, required this.createdAt, this.likeCount = 0, this.isLiked = false}): super._();
+  const _DreamContributionModel({required this.id, required this.dreamId, required this.userId, this.userName = '', this.userAvatar, required this.content, required this.order, required this.createdAt, this.likeCount = 0, this.isLiked = false}): super._();
   factory _DreamContributionModel.fromJson(Map<String, dynamic> json) => _$DreamContributionModelFromJson(json);
 
 @override final  String id;
 @override final  String dreamId;
 @override final  String userId;
-@override final  String userName;
+@override@JsonKey() final  String userName;
 @override final  String? userAvatar;
 @override final  String content;
 @override final  int order;

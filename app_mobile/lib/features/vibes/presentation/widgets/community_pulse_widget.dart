@@ -81,7 +81,7 @@ class _CommunityPulseWidgetState extends State<CommunityPulseWidget>
         children: [
           // Title
           Text(
-            'Community Pulse',
+            'Pulso de la comunidad',
             style: AppTypography.titleMedium.copyWith(
               color: AppColors.textPrimary,
             ),
@@ -145,7 +145,7 @@ class _CommunityPulseWidgetState extends State<CommunityPulseWidget>
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'Energy',
+                            'Energía',
                             style: AppTypography.labelSmall.copyWith(
                               color: AppColors.textSecondary,
                             ),
@@ -176,13 +176,11 @@ class _CommunityPulseWidgetState extends State<CommunityPulseWidget>
 
   String _getPulseDescription(double avg) {
     if (avg >= 70) {
-      return 'The community is thriving with positive energy! 🌟';
+      return 'Esta semana la comunidad publica con mucha energía.';
     } else if (avg >= 50) {
-      return 'Balanced vibes across the network ⚖️';
-    } else if (avg >= 30) {
-      return 'Community energy is moderate 🌙';
+      return 'Esta semana el tono de la comunidad está equilibrado.';
     } else {
-      return 'The network needs support 💙';
+      return 'Esta semana la comunidad publica con un tono más tranquilo.';
     }
   }
 }

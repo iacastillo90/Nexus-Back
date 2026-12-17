@@ -44,7 +44,9 @@ router.post('/',
 );
 
 // POST /api/v1/challenges/:challengeId/join - Join a challenge
-router.post('/:challengeId/join', challengeController.joinChallenge);
+router.post('/:challengeId/join',
+    validate(z.object({ params: z.object({ challengeId: z.string().uuid('Identificador no válido.') }) })),
+    challengeController.joinChallenge);
 
 module.exports = router;
 

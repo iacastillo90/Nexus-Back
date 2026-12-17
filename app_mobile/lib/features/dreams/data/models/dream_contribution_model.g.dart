@@ -12,7 +12,7 @@ _DreamContributionModel _$DreamContributionModelFromJson(
   id: json['id'] as String,
   dreamId: json['dreamId'] as String,
   userId: json['userId'] as String,
-  userName: json['userName'] as String,
+  userName: json['userName'] as String? ?? '',
   userAvatar: json['userAvatar'] as String?,
   content: json['content'] as String,
   order: (json['order'] as num).toInt(),

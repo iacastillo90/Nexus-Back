@@ -22,7 +22,7 @@ class LayerRepositoryImpl implements LayerRepository {
       final layers = layerDataSource.getLayers();
       return Right(layers);
     } catch (e) {
-      return Left(ServerFailure(message: e.toString()));
+      return Left(ServerFailure(message: e.toString().replaceFirst('Exception: ', '')));
     }
   }
 
@@ -53,7 +53,7 @@ class LayerRepositoryImpl implements LayerRepository {
 
       return Right(entities);
     } on Exception catch (e) {
-      return Left(ServerFailure(message: e.toString()));
+      return Left(ServerFailure(message: e.toString().replaceFirst('Exception: ', '')));
     }
   }
 
@@ -78,7 +78,7 @@ class LayerRepositoryImpl implements LayerRepository {
 
       return Right(post.toEntity());
     } on Exception catch (e) {
-      return Left(ServerFailure(message: e.toString()));
+      return Left(ServerFailure(message: e.toString().replaceFirst('Exception: ', '')));
     }
   }
 }

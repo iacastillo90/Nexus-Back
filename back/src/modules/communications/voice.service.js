@@ -31,10 +31,14 @@ class VoiceService {
      * @param {string[]} samplePaths - Paths to audio samples
      * @returns {Promise<Object>} VoiceProfile
      */
+    getProfile(userId) {
+        return VoiceProfile.findOne({ where: { userId } });
+    }
+
     async createVoiceProfile(userId, name, samplePaths) {
         try {
             const user = await User.findByPk(userId);
-            if (!user) throw new NotFoundError('User not found');
+            if (!user) throw new NotFoundError('Usuario no encontrado.');
 
             // Check if profile exists
             let profile = await VoiceProfile.findOne({ where: { userId } });

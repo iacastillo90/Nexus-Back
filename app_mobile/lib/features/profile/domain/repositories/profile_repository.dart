@@ -29,8 +29,8 @@ abstract class ProfileRepository {
     String? bio,
     String? location,
     String? website,
-    String? avatarPath,
-    String? coverImagePath,
+    String? avatarUrl,
+    String? coverImageUrl,
   });
 
   /// ➕ **Seguir Usuario**

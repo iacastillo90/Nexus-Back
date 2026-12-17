@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:flutter/material.dart';
+import '../../../../core/utils/time_format.dart' as tf;
 
 part 'notification_entity.freezed.dart';
 
@@ -8,7 +9,7 @@ enum NotificationType {
   like,
   comment,
   follow,
-  mention,
+  message,
   system,
 }
 
@@ -71,8 +72,8 @@ abstract class NotificationEntity with _$NotificationEntity {
         return Icons.comment;
       case NotificationType.follow:
         return Icons.person_add;
-      case NotificationType.mention:
-        return Icons.alternate_email;
+      case NotificationType.message:
+        return Icons.chat_bubble_outline;
       case NotificationType.system:
         return Icons.notifications;
     }
@@ -87,7 +88,7 @@ abstract class NotificationEntity with _$NotificationEntity {
         return const Color(0xFF00D9FF); // Cyan
       case NotificationType.follow:
         return const Color(0xFF00FF85); // Green
-      case NotificationType.mention:
+      case NotificationType.message:
         return const Color(0xFFB026FF); // Purple
       case NotificationType.system:
         return const Color(0xFFFF9500); // Orange
@@ -95,36 +96,21 @@ abstract class NotificationEntity with _$NotificationEntity {
   }
 
   /// ⏱️ **Tiempo Transcurrido**
-  String timeAgo() {
-    final now = DateTime.now();
-    final difference = now.difference(createdAt);
-
-    if (difference.inSeconds < 60) {
-      return 'Just now';
-    } else if (difference.inMinutes < 60) {
-      return '${difference.inMinutes}m ago';
-    } else if (difference.inHours < 24) {
-      return '${difference.inHours}h ago';
-    } else if (difference.inDays < 7) {
-      return '${difference.inDays}d ago';
-    } else {
-      return '${(difference.inDays / 7).floor()}w ago';
-    }
-  }
+  String timeAgo() => tf.timeAgo(createdAt);
 
   /// 🏷️ **Etiqueta del Tipo**
   String getTypeLabel() {
     switch (type) {
       case NotificationType.like:
-        return 'Like';
+        return 'Me gusta';
       case NotificationType.comment:
-        return 'Comment';
+        return 'Comentario';
       case NotificationType.follow:
-        return 'Follow';
-      case NotificationType.mention:
-        return 'Mention';
+        return 'Seguidor';
+      case NotificationType.message:
+        return 'Mensaje';
       case NotificationType.system:
-        return 'System';
+        return 'Nexus';
     }
   }
 }

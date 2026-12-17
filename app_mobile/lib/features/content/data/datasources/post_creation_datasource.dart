@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import '../../../../core/network/api_error.dart';
 import '../../../feed/data/models/post_model.dart';
 
 /// Post creation data source
@@ -24,12 +25,11 @@ class PostCreationDataSource {
         data: {
           'content': content,
           if (mediaUrls != null && mediaUrls.isNotEmpty) 'mediaUrls': mediaUrls,
-          if (mediaType != null) 'mediaType': mediaType,
           if (realityLayer != null) 'realityLayer': realityLayer,
-          if (latitude != null) 'latitude': latitude,
-          if (longitude != null) 'longitude': longitude,
+          if (latitude != null && longitude != null)
+            'location': {'lat': latitude, 'lng': longitude},
           if (locationName != null) 'locationName': locationName,
-          if (metadata != null) 'metadata': metadata,
+          if (metadata != null) 'arMetadata': metadata,
         },
       );
 
@@ -39,31 +39,5 @@ class PostCreationDataSource {
     }
   }
 
-  /// Handle Dio errors
-  Exception _handleDioError(DioException error) {
-    if (error.response != null) {
-      final statusCode = error.response!.statusCode;
-      final message = error.response!.data['message'] ?? 'Unknown error';
-
-      switch (statusCode) {
-        case 400:
-          return Exception('Invalid post data: $message');
-        case 401:
-          return Exception('Unauthorized: Please login');
-        case 413:
-          return Exception('Post content too large');
-        case 500:
-          return Exception('Server error: $message');
-        default:
-          return Exception('Error $statusCode: $message');
-      }
-    } else if (error.type == DioExceptionType.connectionTimeout ||
-        error.type == DioExceptionType.receiveTimeout) {
-      return Exception('Connection timeout');
-    } else if (error.type == DioExceptionType.connectionError) {
-      return Exception('No internet connection');
-    } else {
-      return Exception('Failed to create post');
-    }
-  }
+  Exception _handleDioError(DioException error) => ApiException.fromDio(error);
 }

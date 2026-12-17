@@ -26,7 +26,9 @@ abstract class ProfileEntity with _$ProfileEntity {
     required String username,
 
     /// Email (puede estar ofuscado si no es el propio usuario).
-    required String email,
+    String? email,
+    String? firstName,
+    String? lastName,
 
     /// URL del avatar.
     String? avatar,
@@ -71,7 +73,10 @@ abstract class ProfileEntity with _$ProfileEntity {
   const ProfileEntity._();
 
   /// 🏷️ **Nombre para Mostrar**
-  String get displayName => username;
+  String get displayName {
+    final full = [firstName, lastName].whereType<String>().where((s) => s.trim().isNotEmpty).join(' ');
+    return full.isEmpty ? username : full;
+  }
 
   /// 🔤 **Iniciales**
   ///
@@ -89,15 +94,16 @@ abstract class ProfileEntity with _$ProfileEntity {
   ///
   /// Texto amigable indicando la antigüedad de la cuenta.
   String get memberSince {
-    final now = DateTime.now();
-    final difference = now.difference(createdAt);
-
-    if (difference.inDays > 365) {
-      return '${(difference.inDays / 365).floor()} years';
-    } else if (difference.inDays > 30) {
-      return '${(difference.inDays / 30).floor()} months';
-    } else {
-      return '${difference.inDays} days';
+    final days = DateTime.now().difference(createdAt).inDays;
+    if (days >= 365) {
+      final years = days ~/ 365;
+      return years == 1 ? '1 año' : '$years años';
     }
+    if (days >= 30) {
+      final months = days ~/ 30;
+      return months == 1 ? '1 mes' : '$months meses';
+    }
+    return days == 1 ? '1 día' : '$days días';
   }
+
 }

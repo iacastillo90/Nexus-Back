@@ -8,17 +8,13 @@ part of 'chat_providers.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// ☁️ **Proveedor de DataSource REST (Chat)**
 
 @ProviderFor(chatDataSource)
 final chatDataSourceProvider = ChatDataSourceProvider._();
 
-/// ☁️ **Proveedor de DataSource REST (Chat)**
-
 final class ChatDataSourceProvider
     extends $FunctionalProvider<ChatDataSource, ChatDataSource, ChatDataSource>
     with $Provider<ChatDataSource> {
-  /// ☁️ **Proveedor de DataSource REST (Chat)**
   ChatDataSourceProvider._()
     : super(
         from: null,
@@ -52,71 +48,14 @@ final class ChatDataSourceProvider
   }
 }
 
-String _$chatDataSourceHash() => r'817ba7b59e6e9319ebf63b3b7f67f15141a35be8';
+String _$chatDataSourceHash() => r'8b43d8309d438330cf929d35ae64993505e5ec3d';
 
-/// 🧠 **Proveedor de DataSource de Mentores**
-
-@ProviderFor(mentorDataSource)
-final mentorDataSourceProvider = MentorDataSourceProvider._();
-
-/// 🧠 **Proveedor de DataSource de Mentores**
-
-final class MentorDataSourceProvider
-    extends
-        $FunctionalProvider<
-          MentorDataSource,
-          MentorDataSource,
-          MentorDataSource
-        >
-    with $Provider<MentorDataSource> {
-  /// 🧠 **Proveedor de DataSource de Mentores**
-  MentorDataSourceProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'mentorDataSourceProvider',
-        isAutoDispose: true,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$mentorDataSourceHash();
-
-  @$internal
-  @override
-  $ProviderElement<MentorDataSource> $createElement($ProviderPointer pointer) =>
-      $ProviderElement(pointer);
-
-  @override
-  MentorDataSource create(Ref ref) {
-    return mentorDataSource(ref);
-  }
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(MentorDataSource value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<MentorDataSource>(value),
-    );
-  }
-}
-
-String _$mentorDataSourceHash() => r'0612a97aaf5b11a184c7318798c19a2032d64f63';
-
-/// 🔌 **Proveedor de WebSocket (Singleton)**
-///
-/// Mantiene la conexión persistente del chat.
-/// Se conecta automáticamente cuando el usuario se autentica.
+/// Conexión en vivo del chat; se abre cuando hay sesión.
 
 @ProviderFor(chatWebSocketDataSource)
 final chatWebSocketDataSourceProvider = ChatWebSocketDataSourceProvider._();
 
-/// 🔌 **Proveedor de WebSocket (Singleton)**
-///
-/// Mantiene la conexión persistente del chat.
-/// Se conecta automáticamente cuando el usuario se autentica.
+/// Conexión en vivo del chat; se abre cuando hay sesión.
 
 final class ChatWebSocketDataSourceProvider
     extends
@@ -126,10 +65,7 @@ final class ChatWebSocketDataSourceProvider
           ChatWebSocketDataSource
         >
     with $Provider<ChatWebSocketDataSource> {
-  /// 🔌 **Proveedor de WebSocket (Singleton)**
-  ///
-  /// Mantiene la conexión persistente del chat.
-  /// Se conecta automáticamente cuando el usuario se autentica.
+  /// Conexión en vivo del chat; se abre cuando hay sesión.
   ChatWebSocketDataSourceProvider._()
     : super(
         from: null,
@@ -165,19 +101,14 @@ final class ChatWebSocketDataSourceProvider
 }
 
 String _$chatWebSocketDataSourceHash() =>
-    r'e91e6b24ea215d51fadff0b76c5c3719eed25476';
-
-/// 🔌 **Estado de Conexión del Socket**
+    r'33f9ba78f4f04fa5d7d9e03874623395a9780036';
 
 @ProviderFor(socketStatus)
 final socketStatusProvider = SocketStatusProvider._();
 
-/// 🔌 **Estado de Conexión del Socket**
-
 final class SocketStatusProvider
     extends $FunctionalProvider<AsyncValue<bool>, bool, Stream<bool>>
     with $FutureModifier<bool>, $StreamProvider<bool> {
-  /// 🔌 **Estado de Conexión del Socket**
   SocketStatusProvider._()
     : super(
         from: null,
@@ -203,25 +134,14 @@ final class SocketStatusProvider
   }
 }
 
-String _$socketStatusHash() => r'ccd6a072202364c4b5e2d2d8f042726f67f6c56c';
-
-/// 🛡️ **Proveedor de Repositorio (Chat)**
-///
-/// Combina REST y WebSockets.
+String _$socketStatusHash() => r'e1ed706ce63af8fcece4aad904b92ddaf2ccc76f';
 
 @ProviderFor(chatRepository)
 final chatRepositoryProvider = ChatRepositoryProvider._();
 
-/// 🛡️ **Proveedor de Repositorio (Chat)**
-///
-/// Combina REST y WebSockets.
-
 final class ChatRepositoryProvider
     extends $FunctionalProvider<ChatRepository, ChatRepository, ChatRepository>
     with $Provider<ChatRepository> {
-  /// 🛡️ **Proveedor de Repositorio (Chat)**
-  ///
-  /// Combina REST y WebSockets.
   ChatRepositoryProvider._()
     : super(
         from: null,
@@ -255,67 +175,60 @@ final class ChatRepositoryProvider
   }
 }
 
-String _$chatRepositoryHash() => r'14a057d48525c95732962bf953965f2816d364be';
+String _$chatRepositoryHash() => r'c48ace0abd4c3cd5484e3188ea2634b537490ddc';
 
-/// 👥 **Lista de Mentores**
-///
-/// Provee la lista estática de mentores AI disponibles.
+/// Lista de chats, que se reordena cuando llega un mensaje.
 
-@ProviderFor(Mentors)
-final mentorsProvider = MentorsProvider._();
+@ProviderFor(Conversations)
+final conversationsProvider = ConversationsProvider._();
 
-/// 👥 **Lista de Mentores**
-///
-/// Provee la lista estática de mentores AI disponibles.
-final class MentorsProvider
-    extends $NotifierProvider<Mentors, List<MentorEntity>> {
-  /// 👥 **Lista de Mentores**
-  ///
-  /// Provee la lista estática de mentores AI disponibles.
-  MentorsProvider._()
+/// Lista de chats, que se reordena cuando llega un mensaje.
+final class ConversationsProvider
+    extends $AsyncNotifierProvider<Conversations, List<ConversationEntity>> {
+  /// Lista de chats, que se reordena cuando llega un mensaje.
+  ConversationsProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
-        name: r'mentorsProvider',
+        name: r'conversationsProvider',
         isAutoDispose: true,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
 
   @override
-  String debugGetCreateSourceHash() => _$mentorsHash();
+  String debugGetCreateSourceHash() => _$conversationsHash();
 
   @$internal
   @override
-  Mentors create() => Mentors();
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(List<MentorEntity> value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<List<MentorEntity>>(value),
-    );
-  }
+  Conversations create() => Conversations();
 }
 
-String _$mentorsHash() => r'b187babc844392136f9f7efb8a15bf454b027e34';
+String _$conversationsHash() => r'49fbec02b487daaa9e5e26024e282d8faeb430db';
 
-/// 👥 **Lista de Mentores**
-///
-/// Provee la lista estática de mentores AI disponibles.
+/// Lista de chats, que se reordena cuando llega un mensaje.
 
-abstract class _$Mentors extends $Notifier<List<MentorEntity>> {
-  List<MentorEntity> build();
+abstract class _$Conversations
+    extends $AsyncNotifier<List<ConversationEntity>> {
+  FutureOr<List<ConversationEntity>> build();
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref as $Ref<List<MentorEntity>, List<MentorEntity>>;
+    final ref =
+        this.ref
+            as $Ref<
+              AsyncValue<List<ConversationEntity>>,
+              List<ConversationEntity>
+            >;
     final element =
         ref.element
             as $ClassProviderElement<
-              AnyNotifier<List<MentorEntity>, List<MentorEntity>>,
-              List<MentorEntity>,
+              AnyNotifier<
+                AsyncValue<List<ConversationEntity>>,
+                List<ConversationEntity>
+              >,
+              AsyncValue<List<ConversationEntity>>,
               Object?,
               Object?
             >;
@@ -323,33 +236,101 @@ abstract class _$Mentors extends $Notifier<List<MentorEntity>> {
   }
 }
 
-/// 💬 **Controlador de Mensajes de Chat**
-///
-/// Gestiona la lista de mensajes de una conversación específica.
-/// Escucha eventos de WebSocket para actualizaciones en tiempo real.
-///
-/// **Argumentos:**
-/// - [mentorId]: ID de la conversación/mentor.
+/// Chat con otra persona (se crea si todavía no existe).
+
+@ProviderFor(chatConversation)
+final chatConversationProvider = ChatConversationFamily._();
+
+/// Chat con otra persona (se crea si todavía no existe).
+
+final class ChatConversationProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<ConversationEntity>,
+          ConversationEntity,
+          FutureOr<ConversationEntity>
+        >
+    with
+        $FutureModifier<ConversationEntity>,
+        $FutureProvider<ConversationEntity> {
+  /// Chat con otra persona (se crea si todavía no existe).
+  ChatConversationProvider._({
+    required ChatConversationFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'chatConversationProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$chatConversationHash();
+
+  @override
+  String toString() {
+    return r'chatConversationProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<ConversationEntity> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<ConversationEntity> create(Ref ref) {
+    final argument = this.argument as String;
+    return chatConversation(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ChatConversationProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$chatConversationHash() => r'a01b1dd4d5e0afb537d3ff3284e4903aaf3a5dac';
+
+/// Chat con otra persona (se crea si todavía no existe).
+
+final class ChatConversationFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<ConversationEntity>, String> {
+  ChatConversationFamily._()
+    : super(
+        retry: null,
+        name: r'chatConversationProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Chat con otra persona (se crea si todavía no existe).
+
+  ChatConversationProvider call(String userId) =>
+      ChatConversationProvider._(argument: userId, from: this);
+
+  @override
+  String toString() => r'chatConversationProvider';
+}
+
+/// Mensajes de un chat, del más nuevo (índice 0) al más viejo.
 
 @ProviderFor(ChatMessages)
 final chatMessagesProvider = ChatMessagesFamily._();
 
-/// 💬 **Controlador de Mensajes de Chat**
-///
-/// Gestiona la lista de mensajes de una conversación específica.
-/// Escucha eventos de WebSocket para actualizaciones en tiempo real.
-///
-/// **Argumentos:**
-/// - [mentorId]: ID de la conversación/mentor.
+/// Mensajes de un chat, del más nuevo (índice 0) al más viejo.
 final class ChatMessagesProvider
     extends $AsyncNotifierProvider<ChatMessages, List<MessageEntity>> {
-  /// 💬 **Controlador de Mensajes de Chat**
-  ///
-  /// Gestiona la lista de mensajes de una conversación específica.
-  /// Escucha eventos de WebSocket para actualizaciones en tiempo real.
-  ///
-  /// **Argumentos:**
-  /// - [mentorId]: ID de la conversación/mentor.
+  /// Mensajes de un chat, del más nuevo (índice 0) al más viejo.
   ChatMessagesProvider._({
     required ChatMessagesFamily super.from,
     required String super.argument,
@@ -386,15 +367,9 @@ final class ChatMessagesProvider
   }
 }
 
-String _$chatMessagesHash() => r'99e017b37915297f8bcb7199028894ff794da0ed';
+String _$chatMessagesHash() => r'ce76b796a07726c0fffdefb04f7ccfff3063598f';
 
-/// 💬 **Controlador de Mensajes de Chat**
-///
-/// Gestiona la lista de mensajes de una conversación específica.
-/// Escucha eventos de WebSocket para actualizaciones en tiempo real.
-///
-/// **Argumentos:**
-/// - [mentorId]: ID de la conversación/mentor.
+/// Mensajes de un chat, del más nuevo (índice 0) al más viejo.
 
 final class ChatMessagesFamily extends $Family
     with
@@ -414,34 +389,22 @@ final class ChatMessagesFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// 💬 **Controlador de Mensajes de Chat**
-  ///
-  /// Gestiona la lista de mensajes de una conversación específica.
-  /// Escucha eventos de WebSocket para actualizaciones en tiempo real.
-  ///
-  /// **Argumentos:**
-  /// - [mentorId]: ID de la conversación/mentor.
+  /// Mensajes de un chat, del más nuevo (índice 0) al más viejo.
 
-  ChatMessagesProvider call(String mentorId) =>
-      ChatMessagesProvider._(argument: mentorId, from: this);
+  ChatMessagesProvider call(String userId) =>
+      ChatMessagesProvider._(argument: userId, from: this);
 
   @override
   String toString() => r'chatMessagesProvider';
 }
 
-/// 💬 **Controlador de Mensajes de Chat**
-///
-/// Gestiona la lista de mensajes de una conversación específica.
-/// Escucha eventos de WebSocket para actualizaciones en tiempo real.
-///
-/// **Argumentos:**
-/// - [mentorId]: ID de la conversación/mentor.
+/// Mensajes de un chat, del más nuevo (índice 0) al más viejo.
 
 abstract class _$ChatMessages extends $AsyncNotifier<List<MessageEntity>> {
   late final _$args = ref.$arg as String;
-  String get mentorId => _$args;
+  String get userId => _$args;
 
-  FutureOr<List<MessageEntity>> build(String mentorId);
+  FutureOr<List<MessageEntity>> build(String userId);
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
@@ -459,21 +422,15 @@ abstract class _$ChatMessages extends $AsyncNotifier<List<MessageEntity>> {
   }
 }
 
-/// ⌨️ **Indicador de Typing Global**
-///
-/// Mantiene un mapa de usuarios que están escribiendo.
+/// Quién está escribiendo (por id de persona).
 
 @ProviderFor(TypingIndicator)
 final typingIndicatorProvider = TypingIndicatorProvider._();
 
-/// ⌨️ **Indicador de Typing Global**
-///
-/// Mantiene un mapa de usuarios que están escribiendo.
+/// Quién está escribiendo (por id de persona).
 final class TypingIndicatorProvider
     extends $NotifierProvider<TypingIndicator, Map<String, bool>> {
-  /// ⌨️ **Indicador de Typing Global**
-  ///
-  /// Mantiene un mapa de usuarios que están escribiendo.
+  /// Quién está escribiendo (por id de persona).
   TypingIndicatorProvider._()
     : super(
         from: null,
@@ -501,11 +458,9 @@ final class TypingIndicatorProvider
   }
 }
 
-String _$typingIndicatorHash() => r'8379d1643b74162b4ef230524b6560fb4cb9638c';
+String _$typingIndicatorHash() => r'db72d6a98190745617feda275da8edbe5c015ade';
 
-/// ⌨️ **Indicador de Typing Global**
-///
-/// Mantiene un mapa de usuarios que están escribiendo.
+/// Quién está escribiendo (por id de persona).
 
 abstract class _$TypingIndicator extends $Notifier<Map<String, bool>> {
   Map<String, bool> build();
@@ -522,5 +477,146 @@ abstract class _$TypingIndicator extends $Notifier<Map<String, bool>> {
               Object?
             >;
     return element.handleCreate(ref, build);
+  }
+}
+
+/// Mentores de IA disponibles.
+
+@ProviderFor(mentors)
+final mentorsProvider = MentorsProvider._();
+
+/// Mentores de IA disponibles.
+
+final class MentorsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<Mentor>>,
+          List<Mentor>,
+          FutureOr<List<Mentor>>
+        >
+    with $FutureModifier<List<Mentor>>, $FutureProvider<List<Mentor>> {
+  /// Mentores de IA disponibles.
+  MentorsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'mentorsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$mentorsHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<List<Mentor>> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<List<Mentor>> create(Ref ref) {
+    return mentors(ref);
+  }
+}
+
+String _$mentorsHash() => r'4354530fd35381f55f21c39c5b8dcac08c972fb5';
+
+@ProviderFor(MentorChat)
+final mentorChatProvider = MentorChatFamily._();
+
+final class MentorChatProvider
+    extends $NotifierProvider<MentorChat, MentorChatState> {
+  MentorChatProvider._({
+    required MentorChatFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'mentorChatProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$mentorChatHash();
+
+  @override
+  String toString() {
+    return r'mentorChatProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  MentorChat create() => MentorChat();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(MentorChatState value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<MentorChatState>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is MentorChatProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$mentorChatHash() => r'42760f9e4bf3a453f35ec2e5f8c9d9fdfda6e631';
+
+final class MentorChatFamily extends $Family
+    with
+        $ClassFamilyOverride<
+          MentorChat,
+          MentorChatState,
+          MentorChatState,
+          MentorChatState,
+          String
+        > {
+  MentorChatFamily._()
+    : super(
+        retry: null,
+        name: r'mentorChatProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  MentorChatProvider call(String mentorId) =>
+      MentorChatProvider._(argument: mentorId, from: this);
+
+  @override
+  String toString() => r'mentorChatProvider';
+}
+
+abstract class _$MentorChat extends $Notifier<MentorChatState> {
+  late final _$args = ref.$arg as String;
+  String get mentorId => _$args;
+
+  MentorChatState build(String mentorId);
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<MentorChatState, MentorChatState>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<MentorChatState, MentorChatState>,
+              MentorChatState,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, () => build(_$args));
   }
 }

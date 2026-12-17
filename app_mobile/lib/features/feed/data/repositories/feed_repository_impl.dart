@@ -64,6 +64,20 @@ class FeedRepositoryImpl implements FeedRepository {
   }
 
   @override
+  Future<Either<Failure, List<PostEntity>>> getUserPosts({
+    required String userId,
+    required int offset,
+    required int limit,
+  }) async {
+    try {
+      final posts = await remoteDataSource.getUserPosts(userId: userId, offset: offset, limit: limit);
+      return Right(posts.map((p) => p.toEntity()).toList());
+    } catch (e) {
+      return Left(ServerFailure(message: e.toString()));
+    }
+  }
+
+  @override
   Future<Either<Failure, Unit>> likePost(String postId) =>
       _run(() => remoteDataSource.likePost(postId));
 

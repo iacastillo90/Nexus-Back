@@ -24,6 +24,7 @@ const MOUNTS = {
     media: 'modules/media/media.routes',
     comments: 'modules/social/comment.routes',
     layers: 'modules/social/layer.routes',
+    reports: 'modules/social/moderation.routes',
     assist: 'modules/assist/assist.routes',
 };
 

@@ -31,9 +31,13 @@ class CommentCard extends StatelessWidget {
           // Avatar
           KarmaRingAvatar(
             imageUrl: comment.userAvatar,
-            initials: comment.username.substring(0, 2).toUpperCase(),
+            initials: comment.username.isEmpty
+                ? '?'
+                : comment.username
+                    .substring(0, comment.username.length < 2 ? 1 : 2)
+                    .toUpperCase(),
             size: 36,
-            karmaScore: 0.6, // TODO: Get from user karma
+            karmaScore: (comment.userKarma / 1000).clamp(0.0, 1.0),
           ),
 
           const SizedBox(width: AppDimensions.space12),

@@ -11,7 +11,7 @@ abstract class DreamContributionModel with _$DreamContributionModel {
     required String id,
     required String dreamId,
     required String userId,
-    required String userName,
+    @Default('') String userName,
     String? userAvatar,
     required String content,
     required int order,

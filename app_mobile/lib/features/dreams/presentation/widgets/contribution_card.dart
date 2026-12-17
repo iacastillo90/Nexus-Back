@@ -58,7 +58,7 @@ class ContributionCard extends StatelessWidget {
                     Row(
                       children: [
                         Text(
-                          contribution.userName,
+                          contribution.userName.isEmpty ? 'Alguien' : contribution.userName,
                           style: AppTypography.titleSmall.copyWith(
                             color: AppColors.textPrimary,
                             fontWeight: FontWeight.w600,

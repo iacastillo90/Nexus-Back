@@ -3,6 +3,8 @@ const logger = require('../utils/logger');
 const presenceService = require('../modules/communications/presence.service');
 const chatRealtime = require('../modules/chat/chat.realtime');
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 /**
  * Configura los event handlers de Socket.IO.
  * @param {import('socket.io').Server} io - Instancia de Socket.IO
@@ -36,6 +38,15 @@ function setupSocketHandlers(io) {
         socket.on('leave:feed', () => {
             socket.leave('feed');
             logger.debug(`[Socket.IO] User ${socket.username} left feed`);
+        });
+
+        // Sala de un sueño colectivo: recibe 'dream:updated' cuando la IA
+        // integra nuevos aportes a la narración. Los sueños son públicos.
+        socket.on('join:dream', (dreamId) => {
+            if (typeof dreamId === 'string' && UUID.test(dreamId)) socket.join(`dream:${dreamId}`);
+        });
+        socket.on('leave:dream', (dreamId) => {
+            if (typeof dreamId === 'string' && UUID.test(dreamId)) socket.leave(`dream:${dreamId}`);
         });
 
         // Marcar notificación como leída

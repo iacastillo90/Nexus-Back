@@ -1,54 +1,51 @@
 import '../../domain/entities/reality_layer_entity.dart';
 
-/// Layer data source with hardcoded reality layers
+/// Capas de realidad disponibles. Deben coincidir con LAYERS del backend.
 class LayerDataSource {
-  /// Get all reality layers
   List<RealityLayerEntity> getLayers() {
     return [
       const RealityLayerEntity(
         id: 'tech',
-        name: 'Tech',
-        description: 'Technology, innovation, and digital frontier',
+        name: 'Tecnología',
+        description: 'Tecnología, innovación y lo digital',
         icon: '🔧',
         colorHex: '#00D9FF', // Cyan
       ),
       const RealityLayerEntity(
         id: 'art',
-        name: 'Art',
-        description: 'Creative expression and digital art',
+        name: 'Arte',
+        description: 'Expresión creativa y arte digital',
         icon: '🎨',
         colorHex: '#FF006E', // Pink
       ),
       const RealityLayerEntity(
         id: 'science',
-        name: 'Science',
-        description: 'Scientific discoveries and research',
+        name: 'Ciencia',
+        description: 'Descubrimientos e investigación',
         icon: '🧬',
         colorHex: '#B026FF', // Purple
       ),
       const RealityLayerEntity(
         id: 'underground',
         name: 'Underground',
-        description: 'Hidden knowledge and alternative perspectives',
+        description: 'Escena alternativa y lo que no sale en el mapa',
         icon: '🔐',
         colorHex: '#00FF85', // Green
       ),
       const RealityLayerEntity(
         id: 'social',
         name: 'Social',
-        description: 'Community, events, and connections',
+        description: 'Comunidad, eventos y encuentros',
         icon: '👥',
         colorHex: '#FF9500', // Orange
       ),
     ];
   }
 
-  /// Get layer by ID
   RealityLayerEntity? getLayerById(String id) {
-    try {
-      return getLayers().firstWhere((layer) => layer.id == id);
-    } catch (e) {
-      return null;
+    for (final layer in getLayers()) {
+      if (layer.id == id) return layer;
     }
+    return null;
   }
 }

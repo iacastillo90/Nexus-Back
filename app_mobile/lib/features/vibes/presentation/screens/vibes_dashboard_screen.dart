@@ -1,27 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/theme/app_dimensions.dart';
+import '../../../../core/widgets/widgets.dart';
+import '../../domain/entities/vibes_entity.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../providers/vibes_providers.dart';
 import '../widgets/vibes_radar_chart.dart';
 import '../widgets/community_pulse_widget.dart';
 import '../widgets/emotion_breakdown_card.dart';
 
-/// Vibes dashboard screen with radar chart and community pulse
+/// Vibras: tono emocional de tus publicaciones y pulso de la comunidad.
+/// Se calcula con el análisis de sentimiento que hace el backend al publicar.
 class VibesDashboardScreen extends ConsumerWidget {
   const VibesDashboardScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final authState = ref.watch(authControllerProvider);
-    final userId = authState.when(
-      data: (user) => user?.id ?? 'demo_user',
-      loading: () => 'demo_user',
-      error: (_, __) => 'demo_user',
-    );
+    final me = ref.watch(currentUserProvider);
+    if (me == null) return const Scaffold(body: LoadingView());
+    final userId = me.id;
 
     final vibesState = ref.watch(userVibesProvider(userId));
     final communityPulseState = ref.watch(communityPulseProvider);
@@ -37,7 +36,7 @@ class VibesDashboardScreen extends ConsumerWidget {
             ],
           ).createShader(bounds),
           child: Text(
-            'Vibes Dashboard',
+            'Vibras',
             style: AppTypography.headlineSmall.copyWith(
               color: Colors.white,
               fontWeight: FontWeight.w700,
@@ -51,12 +50,7 @@ class VibesDashboardScreen extends ConsumerWidget {
               ref.read(userVibesProvider(userId).notifier).refresh();
               ref.read(communityPulseProvider.notifier).refresh();
             },
-            tooltip: 'Refresh',
-          ),
-          IconButton(
-            icon: const Icon(Icons.psychology),
-            onPressed: () => context.push('/vibes/prism'),
-            tooltip: 'Deep Dive (Prism)',
+            tooltip: 'Actualizar',
           ),
         ],
       ),
@@ -100,14 +94,14 @@ class VibesDashboardScreen extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Emotion Analysis',
+                        'Tus emociones',
                         style: AppTypography.titleMedium.copyWith(
                           color: AppColors.textPrimary,
                         ),
                       ),
                       const SizedBox(height: AppDimensions.space8),
                       Text(
-                        'Your emotional spectrum over recent activity',
+                        'Según el tono de tus publicaciones recientes',
                         style: AppTypography.bodySmall.copyWith(
                           color: AppColors.textTertiary,
                         ),
@@ -181,7 +175,7 @@ class VibesDashboardScreen extends ConsumerWidget {
       child: Column(
         children: [
           Text(
-            'Your Vibe Score',
+            'Tu índice de vibras',
             style: AppTypography.titleMedium.copyWith(
               color: Colors.white,
             ),
@@ -249,21 +243,21 @@ class VibesDashboardScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Dominant Emotion',
+                  'Emoción principal',
                   style: AppTypography.labelSmall.copyWith(
                     color: AppColors.textTertiary,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '${dominantEmotion[0].toUpperCase()}${dominantEmotion.substring(1)}',
+                  emotionLabel(dominantEmotion),
                   style: AppTypography.titleMedium.copyWith(
                     color: color,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
                 Text(
-                  '${vibes.getEmotion(dominantEmotion).toInt()}% intensity',
+                  '${vibes.getEmotion(dominantEmotion).toInt()} % de intensidad',
                   style: AppTypography.bodySmall.copyWith(
                     color: AppColors.textSecondary,
                   ),
@@ -277,7 +271,7 @@ class VibesDashboardScreen extends ConsumerWidget {
   }
 
   Widget _buildEmotionLabels(vibes) {
-    final emotions = ['joy', 'anger', 'sadness', 'fear', 'surprise'];
+    const emotions = kEmotions;
 
     return Wrap(
       spacing: 12,
@@ -310,7 +304,7 @@ class VibesDashboardScreen extends ConsumerWidget {
               ),
               const SizedBox(width: 6),
               Text(
-                '${emotion[0].toUpperCase()}${emotion.substring(1)}',
+                emotionLabel(emotion),
                 style: AppTypography.labelSmall.copyWith(
                   color: color,
                   fontWeight: FontWeight.w600,
@@ -358,7 +352,7 @@ class VibesDashboardScreen extends ConsumerWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              'Error loading data',
+              'No se pudo cargar',
               style: AppTypography.bodyMedium.copyWith(
                 color: AppColors.textSecondary,
               ),

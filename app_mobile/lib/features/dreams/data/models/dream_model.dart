@@ -10,9 +10,9 @@ abstract class DreamModel with _$DreamModel {
   const factory DreamModel({
     required String id,
     required String title,
-    required String description,
+    @Default('') String description,
     required String creatorId,
-    required String creatorName,
+    @Default('') String creatorName,
     String? creatorAvatar,
     required int maxContributions,
     required int currentContributions,
@@ -22,6 +22,8 @@ abstract class DreamModel with _$DreamModel {
     @Default([]) List<String> tags,
     @Default(0) int viewCount,
     @Default(0) int likeCount,
+    @Default(false) bool isLiked,
+    String? narrative,
   }) = _DreamModel;
 
   const DreamModel._();
@@ -47,6 +49,8 @@ abstract class DreamModel with _$DreamModel {
       tags: tags,
       viewCount: viewCount,
       likeCount: likeCount,
+      isLiked: isLiked,
+      narrative: narrative,
     );
   }
 

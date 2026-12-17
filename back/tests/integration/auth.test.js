@@ -140,6 +140,31 @@ describe('Auth and user security', () => {
         });
     });
 
+    describe('change password', () => {
+        it('asks for the current password and closes the other sessions', async () => {
+            const other = await request(app).post('/api/v1/auth/login').send({ email: alice.email, password: alice.password }).expect(200);
+            const here = await request(app).post('/api/v1/auth/login').send({ email: alice.email, password: alice.password }).expect(200);
+            const auth = { Authorization: `Bearer ${here.body.token}` };
+
+            await request(app).post('/api/v1/auth/change-password').set(auth)
+                .send({ currentPassword: 'not-my-password', newPassword: 'Changed-pass-789' }).expect(400);
+            await request(app).post('/api/v1/auth/change-password').set(auth)
+                .send({ currentPassword: alice.password, newPassword: 'short' }).expect(400);
+            await request(app).post('/api/v1/auth/change-password').set(auth)
+                .send({ currentPassword: alice.password, newPassword: 'Changed-pass-789' }).expect(200);
+
+            await request(app).post('/api/v1/auth/refresh').send({ refreshToken: other.body.refreshToken }).expect(401);
+            await request(app).post('/api/v1/auth/login').send({ email: alice.email, password: 'Changed-pass-789' }).expect(200);
+            alice.password = 'Changed-pass-789';
+        });
+
+        it('closes every session on request', async () => {
+            const login = await request(app).post('/api/v1/auth/login').send({ email: alice.email, password: alice.password }).expect(200);
+            await request(app).post('/api/v1/auth/logout-all').set('Authorization', `Bearer ${login.body.token}`).expect(200);
+            await request(app).post('/api/v1/auth/refresh').send({ refreshToken: login.body.refreshToken }).expect(401);
+        });
+    });
+
     describe('user profile permissions', () => {
         it('hides private fields from other users', async () => {
             const res = await request(app)

@@ -40,7 +40,7 @@ class _EmotionBreakdownCardState extends State<EmotionBreakdownCard> {
         children: [
           // Title
           Text(
-            'Emotion Breakdown',
+            'Detalle por emoción',
             style: AppTypography.titleMedium.copyWith(
               color: AppColors.textPrimary,
             ),
@@ -147,7 +147,7 @@ class _EmotionBreakdownCardState extends State<EmotionBreakdownCard> {
         ),
         const SizedBox(width: 6),
         Text(
-          '${emotion[0].toUpperCase()}${emotion.substring(1)}',
+          emotionLabel(emotion),
           style: AppTypography.labelSmall.copyWith(
             color: AppColors.textSecondary,
           ),

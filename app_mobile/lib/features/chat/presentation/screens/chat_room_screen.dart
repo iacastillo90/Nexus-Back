@@ -1,196 +1,146 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_typography.dart';
-import '../../../../app/theme/app_dimensions.dart';
-import '../../../../features/auth/presentation/providers/auth_providers.dart';
+import '../../../../core/widgets/state_views.dart';
+import '../../../auth/presentation/providers/auth_providers.dart';
+import '../../domain/entities/message_entity.dart';
 import '../providers/chat_providers.dart';
 import '../widgets/message_bubble.dart';
-import '../widgets/chat_mic_button.dart';
+import '../widgets/chat_composer.dart';
 
+/// Chat con otra persona ([userId] es el id de esa persona).
 class ChatRoomScreen extends ConsumerStatefulWidget {
-  final String mentorId;
+  const ChatRoomScreen({required this.userId, super.key});
 
-  const ChatRoomScreen({
-    required this.mentorId,
-    super.key,
-  });
+  final String userId;
 
   @override
   ConsumerState<ChatRoomScreen> createState() => _ChatRoomScreenState();
 }
 
 class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
-  final TextEditingController _controller = TextEditingController();
-  final ScrollController _scrollController = ScrollController();
-  bool _isTyping = false;
+  final _scroll = ScrollController();
 
   @override
   void initState() {
     super.initState();
-    _controller.addListener(() {
-      setState(() {
-        _isTyping = _controller.text.trim().isNotEmpty;
-      });
+    _scroll.addListener(() {
+      if (_scroll.position.pixels >= _scroll.position.maxScrollExtent - 200) {
+        ref.read(chatMessagesProvider(widget.userId).notifier).loadOlder();
+      }
     });
   }
 
   @override
   void dispose() {
-    _controller.dispose();
-    _scrollController.dispose();
+    _scroll.dispose();
     super.dispose();
   }
 
-  void _sendMessage() {
-    final content = _controller.text.trim();
-    if (content.isEmpty) return;
-
-    ref.read(chatMessagesProvider(widget.mentorId).notifier).sendMessage(content);
-    
-    _controller.clear();
-    _scrollToBottom();
+  Future<bool> _send(String text) async {
+    final error = await ref.read(chatMessagesProvider(widget.userId).notifier).sendMessage(text);
+    if (error != null) {
+      if (mounted) showMessage(context, error, isError: true);
+      return false;
+    }
+    if (_scroll.hasClients) {
+      _scroll.animateTo(0, duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
+    }
+    return true;
   }
 
-  void _scrollToBottom() {
-    if (_scrollController.hasClients) {
-      _scrollController.animateTo(
-        0, 
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeOut,
-      );
-    }
+  Future<void> _confirmDelete(MessageEntity message) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('¿Borrar este mensaje?'),
+        content: const Text('Se borra para las dos personas.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Borrar')),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    final error = await ref.read(chatMessagesProvider(widget.userId).notifier).deleteMessage(message.id);
+    if (error != null && mounted) showMessage(context, error, isError: true);
   }
 
   @override
   Widget build(BuildContext context) {
-    final chatState = ref.watch(chatMessagesProvider(widget.mentorId));
-    final currentUser = ref.watch(authControllerProvider).value;
+    final conversation = ref.watch(chatConversationProvider(widget.userId)).value;
+    final messages = ref.watch(chatMessagesProvider(widget.userId));
+    final me = ref.watch(currentUserProvider);
+    final typing = ref.watch(typingIndicatorProvider)[widget.userId] ?? false;
+
+    final subtitle = typing ? 'escribiendo…' : (conversation?.statusText ?? '');
 
     return Scaffold(
       backgroundColor: AppColors.voidBlack,
       appBar: AppBar(
-        title: const Text('Chat'),
         backgroundColor: AppColors.darkMatter,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
-          onPressed: () => Navigator.pop(context),
+        titleSpacing: 0,
+        title: InkWell(
+          onTap: () => context.push('/u/${widget.userId}'),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(conversation?.participantName ?? 'Chat'),
+              if (subtitle.isNotEmpty)
+                Text(subtitle, style: AppTypography.labelSmall.copyWith(color: AppColors.textSecondary)),
+            ],
+          ),
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.more_vert, color: Colors.white),
-            onPressed: () {},
+            tooltip: 'Ver perfil',
+            icon: const Icon(Icons.person_outline),
+            onPressed: () => context.push('/u/${widget.userId}'),
           ),
         ],
       ),
       body: Column(
         children: [
           Expanded(
-            child: chatState.when(
-              data: (messages) {
-                if (messages.isEmpty) {
-                  return Center(
-                    child: Text(
-                      "Start the conversation...",
-                      style: AppTypography.bodyMedium.copyWith(color: AppColors.textTertiary),
-                    ),
+            child: messages.when(
+              loading: () => const LoadingView(),
+              error: (e, _) => ErrorView(
+                error: e,
+                onRetry: () => ref.invalidate(chatConversationProvider(widget.userId)),
+              ),
+              data: (list) {
+                if (list.isEmpty) {
+                  return const EmptyView(
+                    icon: Icons.waving_hand_outlined,
+                    title: 'Empieza la conversación',
+                    message: 'Escribe el primer mensaje.',
                   );
                 }
                 return ListView.builder(
-                  controller: _scrollController,
+                  controller: _scroll,
                   reverse: true,
-                  padding: const EdgeInsets.all(16),
-                  itemCount: messages.length,
-                  itemBuilder: (context, index) {
-                    final message = messages[index];
-                    final isMe = message.senderId == 'current_user' || (currentUser != null && message.senderId == currentUser.id);
-                    
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  itemCount: list.length,
+                  itemBuilder: (context, i) {
+                    final m = list[i];
+                    final own = me != null && m.senderId == me.id;
                     return MessageBubble(
-                      message: message,
-                      isOwn: isMe,
+                      message: m,
+                      isOwn: own,
+                      onLongPress: own && !m.isSending ? () => _confirmDelete(m) : null,
                     );
                   },
                 );
               },
-              loading: () => const Center(child: CircularProgressIndicator(color: AppColors.nexusBlue)),
-              error: (err, stack) => Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Text(
-                    'Error: $err',
-                    textAlign: TextAlign.center,
-                    style: AppTypography.bodyMedium.copyWith(color: AppColors.errorFlare),
-                  ),
-                ),
-              ),
             ),
           ),
-          _buildInputArea(),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildInputArea() {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: const BoxDecoration(
-        color: AppColors.voidBlack,
-        border: Border(
-          top: BorderSide(color: AppColors.glassLight),
-        ),
-      ),
-      child: Row(
-        children: [
-          IconButton(
-            icon: const Icon(Icons.add, color: AppColors.nexusBlue),
-            onPressed: () {},
+          ChatComposer(
+            enabled: messages.hasValue,
+            onSend: _send,
+            onTyping: () => ref.read(chatMessagesProvider(widget.userId).notifier).startTyping(),
           ),
-          Expanded(
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              decoration: BoxDecoration(
-                color: AppColors.deepSpace,
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: AppColors.glassLight),
-              ),
-              child: TextField(
-                controller: _controller,
-                style: const TextStyle(color: Colors.white),
-                decoration: const InputDecoration(
-                  hintText: 'Type a message...',
-                  hintStyle: TextStyle(color: AppColors.textSecondary),
-                  border: InputBorder.none,
-                ),
-                onSubmitted: (_) => _sendMessage(),
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          _isTyping
-              ? Container(
-                  decoration: const BoxDecoration(
-                    color: AppColors.nexusBlue,
-                    shape: BoxShape.circle,
-                  ),
-                  child: IconButton(
-                    icon: const Icon(Icons.send, color: Colors.white),
-                    onPressed: _sendMessage,
-                  ),
-                )
-              : ChatMicButton(
-                  onSendAudio: (path) {
-                    // Send audio message via provider
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text('Audio recorded: $path'),
-                        backgroundColor: AppColors.karmaVerified,
-                      ),
-                    );
-                    // TODO: Implement sending audio in backend/provider
-                  },
-                ),
         ],
       ),
     );

@@ -188,6 +188,106 @@ abstract class _$FeedController extends $AsyncNotifier<List<PostEntity>> {
   }
 }
 
+/// Publicaciones de una persona (para su perfil), con paginación y me gusta.
+
+@ProviderFor(UserPosts)
+final userPostsProvider = UserPostsFamily._();
+
+/// Publicaciones de una persona (para su perfil), con paginación y me gusta.
+final class UserPostsProvider
+    extends $AsyncNotifierProvider<UserPosts, List<PostEntity>> {
+  /// Publicaciones de una persona (para su perfil), con paginación y me gusta.
+  UserPostsProvider._({
+    required UserPostsFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'userPostsProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$userPostsHash();
+
+  @override
+  String toString() {
+    return r'userPostsProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  UserPosts create() => UserPosts();
+
+  @override
+  bool operator ==(Object other) {
+    return other is UserPostsProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$userPostsHash() => r'a0eb6cb65c6488fccdabb29c553ba2976fa95475';
+
+/// Publicaciones de una persona (para su perfil), con paginación y me gusta.
+
+final class UserPostsFamily extends $Family
+    with
+        $ClassFamilyOverride<
+          UserPosts,
+          AsyncValue<List<PostEntity>>,
+          List<PostEntity>,
+          FutureOr<List<PostEntity>>,
+          String
+        > {
+  UserPostsFamily._()
+    : super(
+        retry: null,
+        name: r'userPostsProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Publicaciones de una persona (para su perfil), con paginación y me gusta.
+
+  UserPostsProvider call(String userId) =>
+      UserPostsProvider._(argument: userId, from: this);
+
+  @override
+  String toString() => r'userPostsProvider';
+}
+
+/// Publicaciones de una persona (para su perfil), con paginación y me gusta.
+
+abstract class _$UserPosts extends $AsyncNotifier<List<PostEntity>> {
+  late final _$args = ref.$arg as String;
+  String get userId => _$args;
+
+  FutureOr<List<PostEntity>> build(String userId);
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref =
+        this.ref as $Ref<AsyncValue<List<PostEntity>>, List<PostEntity>>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<AsyncValue<List<PostEntity>>, List<PostEntity>>,
+              AsyncValue<List<PostEntity>>,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, () => build(_$args));
+  }
+}
+
 /// 💬 **Controlador de Detalle de Post**
 ///
 /// Gestiona la vista individual de un post y sus comentarios.

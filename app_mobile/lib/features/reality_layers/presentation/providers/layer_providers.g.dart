@@ -409,7 +409,7 @@ final class UserLocationProvider
   UserLocation create() => UserLocation();
 }
 
-String _$userLocationHash() => r'dd0d4c73de9d2d572fe8dfba571fedd578956133';
+String _$userLocationHash() => r'612b4f939d5f5eccc635ebf8b78b7a4530c36d8f';
 
 /// User location provider
 
@@ -431,15 +431,24 @@ abstract class _$UserLocation extends $AsyncNotifier<Position> {
   }
 }
 
-/// Geo posts controller
+/// Publicaciones cercanas para la capa y el radio elegidos.
+///
+/// Una sola llamada: el backend acepta la capa 'all'.
+/// Los errores de ubicación o de red se propagan para que la UI los muestre.
 
 @ProviderFor(GeoPosts)
 final geoPostsProvider = GeoPostsProvider._();
 
-/// Geo posts controller
+/// Publicaciones cercanas para la capa y el radio elegidos.
+///
+/// Una sola llamada: el backend acepta la capa 'all'.
+/// Los errores de ubicación o de red se propagan para que la UI los muestre.
 final class GeoPostsProvider
     extends $AsyncNotifierProvider<GeoPosts, List<GeoPostEntity>> {
-  /// Geo posts controller
+  /// Publicaciones cercanas para la capa y el radio elegidos.
+  ///
+  /// Una sola llamada: el backend acepta la capa 'all'.
+  /// Los errores de ubicación o de red se propagan para que la UI los muestre.
   GeoPostsProvider._()
     : super(
         from: null,
@@ -459,9 +468,12 @@ final class GeoPostsProvider
   GeoPosts create() => GeoPosts();
 }
 
-String _$geoPostsHash() => r'dc628393b42c94e9ec0b8c8a4fdd372dcc584a42';
+String _$geoPostsHash() => r'51035f5801e3fe752e9e8e861403fe410979b317';
 
-/// Geo posts controller
+/// Publicaciones cercanas para la capa y el radio elegidos.
+///
+/// Una sola llamada: el backend acepta la capa 'all'.
+/// Los errores de ubicación o de red se propagan para que la UI los muestre.
 
 abstract class _$GeoPosts extends $AsyncNotifier<List<GeoPostEntity>> {
   FutureOr<List<GeoPostEntity>> build();

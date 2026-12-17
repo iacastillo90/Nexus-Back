@@ -47,13 +47,14 @@ abstract class NotificationModel with _$NotificationModel {
   NotificationType _parseNotificationType(String type) {
     switch (type.toLowerCase()) {
       case 'like':
+      case 'comment_like':
         return NotificationType.like;
       case 'comment':
         return NotificationType.comment;
       case 'follow':
         return NotificationType.follow;
-      case 'mention':
-        return NotificationType.mention;
+      case 'message':
+        return NotificationType.message;
       case 'system':
         return NotificationType.system;
       default:

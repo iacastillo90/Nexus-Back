@@ -34,6 +34,7 @@ class SocketService {
   /// Registro interno de handlers para persistencia entre reconexiones.
   /// Mapea `evento` -> `lista de funciones`.
   final Map<String, List<Function(dynamic)>> _handlers = {};
+  final Map<String, (String, dynamic)> _rooms = {};
 
   SocketService(this._storageService);
 
@@ -71,24 +72,28 @@ class SocketService {
       return;
     }
 
-    LoggerService.i('SocketService: Connecting to ${ApiConstants.socketUrl} with token: ${token.substring(0, 10)}...');
+    LoggerService.i('SocketService: Connecting to ${ApiConstants.socketUrl}');
 
     try {
+      // Socket nuevo cada vez: evita que IO.io reutilice uno cacheado y
+      // duplique los handlers.
+      _socket?.dispose();
       _socket = IO.io(
         ApiConstants.socketUrl,
         IO.OptionBuilder()
             .setTransports(['websocket', 'polling']) 
             .setPath('/socket.io')
             .disableAutoConnect()
+            .enableForceNew()
             .setAuth({'token': token})
-            .setExtraHeaders({'ngrok-skip-browser-warning': 'true'}) 
             .build(),
       );
 
       _socket!.onConnect((_) {
         LoggerService.i('SocketService: ✅ Connected successfully');
         _connectionStatusController.add(true);
-        _reattachHandlers();
+        // Las salas se pierden al reconectar: se vuelve a entrar.
+        _rooms.forEach((_, join) => _socket?.emit(join.$1, join.$2));
       });
 
       _socket!.onDisconnect((data) {
@@ -120,8 +125,9 @@ class SocketService {
   /// Cierra la conexión manualmente y libera recursos del socket.
   /// Mantiene el registro de `_handlers` por si se desea reconectar después.
   void disconnect() {
+    _rooms.clear();
     if (_socket != null) {
-      _socket!.disconnect();
+      _socket!.dispose();
       _socket = null;
       LoggerService.i('SocketService: Disconnected manually');
     }
@@ -176,11 +182,27 @@ class SocketService {
   ///
   /// **Parámetros:**
   /// - [event]: Nombre del evento a dejar de escuchar.
-  void off(String event) {
-    _handlers.remove(event);
-    if (_socket != null) {
-      _socket!.off(event);
+  /// Quita un handler concreto, o todos los del evento si no se indica.
+  void off(String event, [Function(dynamic)? handler]) {
+    if (handler == null) {
+      _handlers.remove(event);
+      _socket?.off(event);
+      return;
     }
+    _handlers[event]?.remove(handler);
+    _socket?.off(event, handler);
+  }
+
+  /// Entra a una sala y recuerda la petición para repetirla al reconectar.
+  void joinRoom(String key, String event, dynamic data) {
+    _rooms[key] = (event, data);
+    emit(event, data);
+  }
+
+  /// Sale de una sala y deja de repetirla al reconectar.
+  void leaveRoom(String key, String event, dynamic data) {
+    _rooms.remove(key);
+    emit(event, data);
   }
 
   /// 🔄 **Re-adjuntar Handlers (Interno)**

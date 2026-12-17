@@ -9,9 +9,9 @@ part of 'dream_model.dart';
 _DreamModel _$DreamModelFromJson(Map<String, dynamic> json) => _DreamModel(
   id: json['id'] as String,
   title: json['title'] as String,
-  description: json['description'] as String,
+  description: json['description'] as String? ?? '',
   creatorId: json['creatorId'] as String,
-  creatorName: json['creatorName'] as String,
+  creatorName: json['creatorName'] as String? ?? '',
   creatorAvatar: json['creatorAvatar'] as String?,
   maxContributions: (json['maxContributions'] as num).toInt(),
   currentContributions: (json['currentContributions'] as num).toInt(),
@@ -25,6 +25,8 @@ _DreamModel _$DreamModelFromJson(Map<String, dynamic> json) => _DreamModel(
       const [],
   viewCount: (json['viewCount'] as num?)?.toInt() ?? 0,
   likeCount: (json['likeCount'] as num?)?.toInt() ?? 0,
+  isLiked: json['isLiked'] as bool? ?? false,
+  narrative: json['narrative'] as String?,
 );
 
 Map<String, dynamic> _$DreamModelToJson(_DreamModel instance) =>
@@ -43,4 +45,6 @@ Map<String, dynamic> _$DreamModelToJson(_DreamModel instance) =>
       'tags': instance.tags,
       'viewCount': instance.viewCount,
       'likeCount': instance.likeCount,
+      'isLiked': instance.isLiked,
+      'narrative': instance.narrative,
     };

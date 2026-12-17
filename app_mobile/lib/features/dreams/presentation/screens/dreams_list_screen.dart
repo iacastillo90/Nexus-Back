@@ -1,192 +1,127 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/theme/app_dimensions.dart';
+import '../../../../core/widgets/widgets.dart';
+import '../../domain/entities/dream_entity.dart';
 import '../providers/dreams_providers.dart';
 import '../widgets/dream_card.dart';
-import '../../domain/entities/dream_entity.dart';
 
-/// Dreams list screen with active dreams grid
-class DreamsListScreen extends ConsumerStatefulWidget {
+/// Sueños colectivos: historias que se escriben entre varias personas.
+class DreamsListScreen extends StatelessWidget {
   const DreamsListScreen({super.key});
 
   @override
-  ConsumerState<DreamsListScreen> createState() => _DreamsListScreenState();
-}
-
-class _DreamsListScreenState extends ConsumerState<DreamsListScreen>
-    with SingleTickerProviderStateMixin {
-  late TabController _tabController;
-
-  @override
-  void initState() {
-    super.initState();
-    _tabController = TabController(length: 3, vsync: this);
-  }
-
-  @override
-  void dispose() {
-    _tabController.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.voidBlack,
-      appBar: AppBar(
-        title: ShaderMask(
-          shaderCallback: (bounds) => const LinearGradient(
-            colors: [
-              AppColors.cyberPurple,
-              AppColors.neonPink,
+    return DefaultTabController(
+      length: 3,
+      child: Scaffold(
+        backgroundColor: AppColors.voidBlack,
+        appBar: AppBar(
+          title: const Text('Sueños colectivos'),
+          bottom: const TabBar(
+            indicatorColor: AppColors.cyberPurple,
+            labelColor: AppColors.cyberPurple,
+            unselectedLabelColor: AppColors.textTertiary,
+            tabs: [
+              Tab(text: 'Activos'),
+              Tab(text: 'Completos'),
+              Tab(text: 'Todos'),
             ],
-          ).createShader(bounds),
-          child: Text(
-            'Collective Dreams',
-            style: AppTypography.headlineSmall.copyWith(
-              color: Colors.white,
-              fontWeight: FontWeight.w700,
-            ),
           ),
         ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.add_circle_outline),
-            onPressed: () {
-              // Navigate to create dream screen
-              // context.push('/dreams/create');
-            },
-            tooltip: 'Create Dream',
-          ),
-        ],
-        bottom: TabBar(
-          controller: _tabController,
-          indicatorColor: AppColors.cyberPurple,
-          labelColor: AppColors.cyberPurple,
-          unselectedLabelColor: AppColors.textTertiary,
-          labelStyle: AppTypography.labelMedium.copyWith(
-            fontWeight: FontWeight.w600,
-          ),
-          tabs: const [
-            Tab(text: 'Active'),
-            Tab(text: 'Completed'),
-            Tab(text: 'All'),
+        floatingActionButton: FloatingActionButton.extended(
+          backgroundColor: AppColors.cyberPurple,
+          foregroundColor: AppColors.textPrimary,
+          icon: const Icon(Icons.auto_awesome),
+          label: const Text('Nuevo sueño'),
+          onPressed: () => context.push('/dreams/new'),
+        ),
+        body: const TabBarView(
+          children: [
+            _DreamsGrid(status: DreamStatus.active),
+            _DreamsGrid(status: DreamStatus.completed),
+            _DreamsGrid(status: null),
           ],
         ),
       ),
-      body: TabBarView(
-        controller: _tabController,
-        children: [
-          _buildDreamsList(DreamStatus.active),
-          _buildDreamsList(DreamStatus.completed),
-          _buildDreamsList(null),
-        ],
-      ),
     );
   }
+}
 
-  Widget _buildDreamsList(DreamStatus? status) {
-    final dreamsState = ref.watch(dreamsListProvider(status: status));
+class _DreamsGrid extends ConsumerWidget {
+  const _DreamsGrid({required this.status});
+
+  final DreamStatus? status;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final provider = dreamsListProvider(status: status);
+    final dreams = ref.watch(provider);
 
     return RefreshIndicator(
-      onRefresh: () async {
-        await ref.read(dreamsListProvider(status: status).notifier).refresh();
-      },
       color: AppColors.cyberPurple,
       backgroundColor: AppColors.darkMatter,
-      child: dreamsState.when(
-        data: (dreams) {
-          if (dreams.isEmpty) {
-            return _buildEmptyState(status);
+      onRefresh: () => ref.read(provider.notifier).refresh(),
+      child: dreams.when(
+        loading: () => const LoadingView(),
+        error: (e, _) => _fill(ErrorView(
+          error: e,
+          onRetry: () => ref.read(provider.notifier).refresh(),
+        )),
+        data: (items) {
+          if (items.isEmpty) {
+            return _fill(EmptyView(
+              icon: Icons.nightlight_round,
+              title: status == DreamStatus.completed
+                  ? 'Aún no hay sueños completos'
+                  : 'Aún no hay sueños',
+              message: 'Empieza una historia y deja que otros la continúen.',
+              action: NexusButton(
+                text: 'Crear un sueño',
+                onPressed: () => context.push('/dreams/new'),
+              ),
+            ));
           }
-
-          return GridView.builder(
-            padding: const EdgeInsets.all(AppDimensions.space16),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              childAspectRatio: 0.75,
-              crossAxisSpacing: AppDimensions.space12,
-              mainAxisSpacing: AppDimensions.space12,
-            ),
-            itemCount: dreams.length,
-            itemBuilder: (context, index) {
-              final dream = dreams[index];
-
-              return DreamCard(
-                dream: dream,
-                onTap: () {
-                  // Navigate to dream detail
-                  // context.push('/dreams/${dream.id}');
-                },
-              );
+          return NotificationListener<ScrollNotification>(
+            onNotification: (n) {
+              if (n.metrics.pixels > n.metrics.maxScrollExtent - 400) {
+                ref.read(provider.notifier).loadMore();
+              }
+              return false;
             },
+            child: GridView.builder(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(
+                AppDimensions.space16,
+                AppDimensions.space16,
+                AppDimensions.space16,
+                96,
+              ),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                childAspectRatio: 0.75,
+                crossAxisSpacing: AppDimensions.space12,
+                mainAxisSpacing: AppDimensions.space12,
+              ),
+              itemCount: items.length,
+              itemBuilder: (_, i) => DreamCard(
+                dream: items[i],
+                onTap: () => context.push('/dreams/${items[i].id}'),
+              ),
+            ),
           );
         },
-        loading: () => const Center(
-          child: CircularProgressIndicator(
-            valueColor: AlwaysStoppedAnimation<Color>(AppColors.cyberPurple),
-          ),
-        ),
-        error: (error, _) => Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(
-                Icons.error_outline,
-                size: 64,
-                color: AppColors.errorFlare,
-              ),
-              const SizedBox(height: AppDimensions.space16),
-              Text(
-                'Error loading dreams',
-                style: AppTypography.titleMedium.copyWith(
-                  color: AppColors.textSecondary,
-                ),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }
 
-  Widget _buildEmptyState(DreamStatus? status) {
-    String message;
-    if (status == DreamStatus.active) {
-      message = 'No active dreams yet';
-    } else if (status == DreamStatus.completed) {
-      message = 'No completed dreams yet';
-    } else {
-      message = 'No dreams yet';
-    }
-
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Icon(
-            Icons.nightlight_round,
-            size: 64,
-            color: AppColors.textTertiary,
-          ),
-          const SizedBox(height: AppDimensions.space16),
-          Text(
-            message,
-            style: AppTypography.titleMedium.copyWith(
-              color: AppColors.textSecondary,
-            ),
-          ),
-          const SizedBox(height: AppDimensions.space8),
-          Text(
-            'Start a collaborative story!',
-            style: AppTypography.bodySmall.copyWith(
-              color: AppColors.textTertiary,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget _fill(Widget child) => LayoutBuilder(
+        builder: (_, c) => SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          child: SizedBox(height: c.maxHeight, child: child),
+        ),
+      );
 }

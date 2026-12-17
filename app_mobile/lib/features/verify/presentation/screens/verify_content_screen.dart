@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+import '../../../../core/utils/time_format.dart';
+import '../../../../core/widgets/state_views.dart';
+import '../../domain/entities/verification_result_entity.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/theme/app_dimensions.dart';
 import '../providers/verify_providers.dart';
 
-/// Verify content screen with QR scanner
+/// Verifica una publicación escaneando su código QR o escribiendo su ADN.
 class VerifyContentScreen extends ConsumerStatefulWidget {
   const VerifyContentScreen({super.key});
 
@@ -39,7 +43,7 @@ class _VerifyContentScreenState extends ConsumerState<VerifyContentScreen> {
             ],
           ).createShader(bounds),
           child: Text(
-            'Verify Content',
+            'Verificar contenido',
             style: AppTypography.headlineSmall.copyWith(
               color: Colors.white,
               fontWeight: FontWeight.w700,
@@ -48,10 +52,17 @@ class _VerifyContentScreenState extends ConsumerState<VerifyContentScreen> {
         ),
         actions: [
           IconButton(
+            tooltip: 'Escribir el código',
+            icon: const Icon(Icons.keyboard),
+            onPressed: _enterCode,
+          ),
+          IconButton(
+            tooltip: 'Linterna',
             icon: const Icon(Icons.flash_on),
             onPressed: () => cameraController.toggleTorch(),
           ),
           IconButton(
+            tooltip: 'Cambiar cámara',
             icon: const Icon(Icons.flip_camera_ios),
             onPressed: () => cameraController.switchCamera(),
           ),
@@ -71,34 +82,44 @@ class _VerifyContentScreenState extends ConsumerState<VerifyContentScreen> {
                 AlwaysStoppedAnimation<Color>(AppColors.karmaVerified),
           ),
         ),
-        error: (error, _) => Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(
-                Icons.error_outline,
-                size: 64,
-                color: AppColors.errorFlare,
-              ),
-              const SizedBox(height: AppDimensions.space16),
-              Text(
-                'Verification failed',
-                style: AppTypography.titleMedium.copyWith(
-                  color: AppColors.textSecondary,
-                ),
-              ),
-              const SizedBox(height: AppDimensions.space16),
-              ElevatedButton(
-                onPressed: () {
-                  ref.read(verificationResultProvider.notifier).clear();
-                },
-                child: const Text('Scan Again'),
-              ),
-            ],
-          ),
+        error: (error, _) => ErrorView(
+          error: error,
+          onRetry: () => ref.read(verificationResultProvider.notifier).clear(),
         ),
       ),
     );
+  }
+
+  Future<void> _enterCode() async {
+    final controller = TextEditingController();
+    final code = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.darkMatter,
+        title: const Text('Verificar por código'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          decoration: const InputDecoration(
+            hintText: 'ADN o id de la publicación',
+          ),
+          onSubmitted: (v) => Navigator.of(ctx).pop(v),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(controller.text),
+            child: const Text('Verificar'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (code == null || code.trim().isEmpty || !mounted) return;
+    await ref.read(verificationResultProvider.notifier).verifyById(code);
   }
 
   Widget _buildScanner() {
@@ -107,6 +128,15 @@ class _VerifyContentScreenState extends ConsumerState<VerifyContentScreen> {
         // Camera view
         MobileScanner(
           controller: cameraController,
+          errorBuilder: (context, error) => EmptyView(
+            icon: Icons.no_photography_outlined,
+            title: 'No pudimos usar la cámara',
+            message: 'Revisa el permiso de cámara o escribe el código a mano.',
+            action: TextButton(
+              onPressed: _enterCode,
+              child: const Text('Escribir el código'),
+            ),
+          ),
           onDetect: (capture) {
             final List<Barcode> barcodes = capture.barcodes;
             for (final barcode in barcodes) {
@@ -168,14 +198,14 @@ class _VerifyContentScreenState extends ConsumerState<VerifyContentScreen> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Scan QR Code',
+                  'Escanea el código QR',
                   style: AppTypography.titleSmall.copyWith(
                     color: AppColors.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Align the QR code within the frame',
+                  'Centra el código dentro del marco',
                   style: AppTypography.bodySmall.copyWith(
                     color: AppColors.textTertiary,
                   ),
@@ -189,7 +219,8 @@ class _VerifyContentScreenState extends ConsumerState<VerifyContentScreen> {
     );
   }
 
-  Widget _buildResult(result) {
+  Widget _buildResult(VerificationResultEntity result) {
+    final known = result.status != VerificationStatus.unknown;
     final statusColor = result.getStatusColor();
 
     return SingleChildScrollView(
@@ -241,8 +272,9 @@ class _VerifyContentScreenState extends ConsumerState<VerifyContentScreen> {
           const SizedBox(height: AppDimensions.space8),
 
           // Authenticity score
+          if (known)
           Text(
-            '${result.authenticityScore.toInt()}% Authentic',
+            '${result.percent}% de autenticidad',
             style: AppTypography.titleMedium.copyWith(
               color: AppColors.textSecondary,
             ),
@@ -260,6 +292,7 @@ class _VerifyContentScreenState extends ConsumerState<VerifyContentScreen> {
           const SizedBox(height: AppDimensions.space32),
 
           // Content DNA
+          if (result.contentDNA.isNotEmpty)
           Container(
             padding: const EdgeInsets.all(AppDimensions.space16),
             decoration: BoxDecoration(
@@ -282,7 +315,7 @@ class _VerifyContentScreenState extends ConsumerState<VerifyContentScreen> {
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      'Content DNA',
+                      'ADN del contenido',
                       style: AppTypography.titleSmall.copyWith(
                         color: AppColors.textPrimary,
                       ),
@@ -327,20 +360,17 @@ class _VerifyContentScreenState extends ConsumerState<VerifyContentScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Original Content',
+                    'Origen',
                     style: AppTypography.titleSmall.copyWith(
                       color: AppColors.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 12),
-                  _buildInfoRow('Author', result.originalAuthor!),
+                  _buildInfoRow('Autor', result.originalAuthor!),
                   if (result.originalSource != null)
-                    _buildInfoRow('Source', result.originalSource!),
+                    _buildInfoRow('Fuente', result.originalSource!),
                   if (result.originalDate != null)
-                    _buildInfoRow(
-                      'Date',
-                      '${result.originalDate!.day}/${result.originalDate!.month}/${result.originalDate!.year}',
-                    ),
+                    _buildInfoRow('Fecha', shortDate(result.originalDate!)),
                 ],
               ),
             ),
@@ -372,7 +402,7 @@ class _VerifyContentScreenState extends ConsumerState<VerifyContentScreen> {
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        'Detected Modifications',
+                        'Cambios detectados',
                         style: AppTypography.titleSmall.copyWith(
                           color: AppColors.textPrimary,
                         ),
@@ -390,12 +420,12 @@ class _VerifyContentScreenState extends ConsumerState<VerifyContentScreen> {
                               color: AppColors.errorFlare,
                             ),
                             const SizedBox(width: 8),
-                            Text(
+                            Expanded(child: Text(
                               mod,
                               style: AppTypography.bodySmall.copyWith(
                                 color: AppColors.textSecondary,
                               ),
-                            ),
+                            )),
                           ],
                         ),
                       )),
@@ -404,6 +434,19 @@ class _VerifyContentScreenState extends ConsumerState<VerifyContentScreen> {
             ),
 
           const SizedBox(height: AppDimensions.space32),
+
+          if (result.status == VerificationStatus.verified) ...[
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: () =>
+                    context.push('/verify/certificate', extra: result),
+                icon: const Icon(Icons.workspace_premium_outlined),
+                label: const Text('Ver certificado'),
+              ),
+            ),
+            const SizedBox(height: AppDimensions.space12),
+          ],
 
           // Scan again button
           SizedBox(
@@ -416,7 +459,7 @@ class _VerifyContentScreenState extends ConsumerState<VerifyContentScreen> {
                 backgroundColor: AppColors.nexusBlue,
                 padding: const EdgeInsets.symmetric(vertical: 16),
               ),
-              child: const Text('Scan Another'),
+              child: const Text('Escanear otro'),
             ),
           ),
         ],

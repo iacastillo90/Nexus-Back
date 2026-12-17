@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import '../../../../core/widgets/state_views.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/theme/app_dimensions.dart';
@@ -23,7 +25,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 6, vsync: this);
+    _tabController = TabController(length: 5, vsync: this);
   }
 
   @override
@@ -48,7 +50,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
             ],
           ).createShader(bounds),
           child: Text(
-            'Notifications',
+            'Notificaciones',
             style: AppTypography.headlineSmall.copyWith(
               color: Colors.white,
               fontWeight: FontWeight.w700,
@@ -62,7 +64,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
               ref.read(userNotificationsProvider.notifier).markAllAsRead();
               ref.read(unreadNotificationsCountProvider.notifier).refresh();
             },
-            tooltip: 'Mark all as read',
+            tooltip: 'Marcar todo como leído',
           ),
         ],
         bottom: TabBar(
@@ -75,12 +77,11 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
             fontWeight: FontWeight.w600,
           ),
           tabs: [
-            Tab(text: 'All (${unreadCount.value ?? 0})'),
-            const Tab(text: 'Likes'),
-            const Tab(text: 'Comments'),
-            const Tab(text: 'Follows'),
-            const Tab(text: 'Mentions'),
-            const Tab(text: 'System'),
+            Tab(text: 'Todas (${unreadCount.value ?? 0})'),
+            const Tab(text: 'Me gusta'),
+            const Tab(text: 'Comentarios'),
+            const Tab(text: 'Seguidores'),
+            const Tab(text: 'Mensajes'),
           ],
         ),
       ),
@@ -115,11 +116,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
                 )),
                 _buildNotificationsList(_filterByType(
                   notifications,
-                  NotificationType.mention,
-                )),
-                _buildNotificationsList(_filterByType(
-                  notifications,
-                  NotificationType.system,
+                  NotificationType.message,
                 )),
               ],
             );
@@ -129,32 +126,10 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
               valueColor: AlwaysStoppedAnimation<Color>(AppColors.nexusBlue),
             ),
           ),
-          error: (error, _) => Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(
-                  Icons.error_outline,
-                  size: 64,
-                  color: AppColors.errorFlare,
-                ),
-                const SizedBox(height: AppDimensions.space16),
-                Text(
-                  'Error loading notifications',
-                  style: AppTypography.titleMedium.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: AppDimensions.space8),
-                Text(
-                  error.toString(),
-                  style: AppTypography.bodySmall.copyWith(
-                    color: AppColors.textTertiary,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-              ],
-            ),
+          error: (error, _) => ErrorView(
+            error: error,
+            onRetry: () =>
+                ref.read(userNotificationsProvider.notifier).refresh(),
           ),
         ),
       ),
@@ -197,31 +172,17 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
   }
 
   Widget _buildEmptyState() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Icon(
-            Icons.notifications_none,
-            size: 64,
-            color: AppColors.textTertiary,
-          ),
-          const SizedBox(height: AppDimensions.space16),
-          Text(
-            'No notifications',
-            style: AppTypography.titleMedium.copyWith(
-              color: AppColors.textSecondary,
-            ),
-          ),
-          const SizedBox(height: AppDimensions.space8),
-          Text(
-            'You\'re all caught up!',
-            style: AppTypography.bodySmall.copyWith(
-              color: AppColors.textTertiary,
-            ),
-          ),
-        ],
-      ),
+    // Desplazable para que el gesto de recargar funcione también sin avisos.
+    return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      children: const [
+        SizedBox(height: 120),
+        EmptyView(
+          icon: Icons.notifications_none,
+          title: 'No tienes notificaciones',
+          message: 'Aquí verás los me gusta, comentarios, seguidores y mensajes.',
+        ),
+      ],
     );
   }
 
@@ -233,24 +194,17 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen>
   }
 
   void _handleNotificationTap(NotificationEntity notification) {
-    // Navigate based on notification type and targetId
+    final target = notification.targetId;
+    final actor = notification.actorId;
     switch (notification.type) {
       case NotificationType.like:
       case NotificationType.comment:
-      case NotificationType.mention:
-        if (notification.targetId != null) {
-          // Navigate to post detail
-          // context.push('/post/${notification.targetId}');
-        }
-        break;
+        if (target != null) context.push('/post/$target');
       case NotificationType.follow:
-        if (notification.actorId != null) {
-          // Navigate to user profile
-          // context.push('/profile/${notification.actorId}');
-        }
-        break;
+        if (actor != null) context.push('/u/$actor');
+      case NotificationType.message:
+        if (actor != null) context.push('/chat/$actor');
       case NotificationType.system:
-        // Handle system notification
         break;
     }
   }

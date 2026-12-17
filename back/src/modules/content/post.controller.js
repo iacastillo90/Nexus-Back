@@ -7,6 +7,7 @@ const { Post } = require('../../models');
 const { NotFoundError, ForbiddenError } = require('../../utils/errors');
 const { presentPost, presentPosts, authorInclude } = require('../social/presenter');
 const cacheService = require('../../services/cache.service');
+const { hideBlocked } = require('../social/moderation.service');
 
 async function createPost(req, res, next) {
     try {
@@ -38,7 +39,9 @@ async function createGeoPost(req, res, next) {
 async function getPost(req, res, next) {
     try {
         const post = await Post.findByPk(req.params.id, { include: [authorInclude()] });
-        if (!post) throw new NotFoundError('Publicación no encontrada.');
+        if (!post || !(await hideBlocked(req.user.id, [post])).length) {
+            throw new NotFoundError('Publicación no encontrada.');
+        }
         res.json({ success: true, data: await presentPost(post, req.user.id) });
     } catch (error) {
         next(error);
@@ -85,7 +88,7 @@ async function nearby(req, res, { layer = null, geo = false } = {}) {
     const lat = Number(req.query.lat);
     const lng = Number(req.query.lng);
     const radius = Number(req.query.radius) || 1000;
-    const posts = await postService.getPostsByLocation(lat, lng, radius, { layer });
+    const posts = await hideBlocked(req.user.id, await postService.getPostsByLocation(lat, lng, radius, { layer }));
     const presented = await presentPosts(posts, req.user.id);
     const data = geo
         ? presented.map((p, i) => toGeo(p, posts[i].get('distance')))

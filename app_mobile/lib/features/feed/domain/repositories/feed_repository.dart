@@ -28,6 +28,13 @@ abstract class FeedRepository {
     required int limit,
   });
 
+  /// Publicaciones de una persona.
+  Future<Either<Failure, List<PostEntity>>> getUserPosts({
+    required String userId,
+    required int offset,
+    required int limit,
+  });
+
   /// ❤️ **Dar Like a Post**
   Future<Either<Failure, Unit>> likePost(String postId);
 

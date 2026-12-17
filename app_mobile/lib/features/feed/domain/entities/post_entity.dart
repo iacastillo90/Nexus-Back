@@ -31,6 +31,9 @@ abstract class PostEntity with _$PostEntity {
     /// URL del avatar del autor (caché).
     String? userAvatar,
 
+    /// Karma del autor (0 a 1000), para el anillo del avatar.
+    @Default(0) int userKarma,
+
     /// Contenido textual de la publicación.
     required String content,
 
