@@ -60,6 +60,9 @@ async function streamPostAudio(req, res, next) {
 function getVoices(req, res) {
     const voices = ttsService.getVoices();
     res.status(200).json({
+        success: true,
+        data: { voices, default: 'alloy' },
+        // Forma anterior.
         voices,
         default: 'alloy'
     });
@@ -91,6 +94,7 @@ async function deletePostAudio(req, res, next) {
         await audioService.deletePostAudio(postId);
 
         res.status(200).json({
+            success: true,
             message: 'Audio cache cleared successfully'
         });
     } catch (error) {

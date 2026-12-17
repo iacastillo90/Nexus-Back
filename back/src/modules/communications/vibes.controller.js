@@ -1,5 +1,5 @@
 const vibesService = require('./vibes.service');
-const logger = require('../../utils/logger');
+const { ForbiddenError } = require('../../utils/errors');
 
 class VibesController {
     /**
@@ -49,6 +49,28 @@ class VibesController {
         }
     }
 }
+
+/** GET /vibes/user/:userId — solo las propias vibras (`me` o el propio id). */
+VibesController.prototype.getUserVibes = async function getUserVibes(req, res, next) {
+    try {
+        const { userId } = req.params;
+        if (userId !== 'me' && userId !== req.user.id) {
+            throw new ForbiddenError('Solo puedes ver tus propias vibras.');
+        }
+        res.json({ success: true, data: await vibesService.getVibesForApp(req.user.id) });
+    } catch (error) {
+        next(error);
+    }
+};
+
+/** GET /vibes/community-pulse — promedio de emociones de la última semana. */
+VibesController.prototype.getCommunityPulse = async function getCommunityPulse(req, res, next) {
+    try {
+        res.json({ success: true, data: await vibesService.getCommunityPulse() });
+    } catch (error) {
+        next(error);
+    }
+};
 
 module.exports = new VibesController();
 

@@ -54,7 +54,7 @@ class ChallengeController {
      */
     async createChallenge(req, res, next) {
         try {
-            // Admin only check should be in middleware, assuming it's passed
+            // Solo administración (requireRole en la ruta); el cuerpo ya viene validado.
             const challenge = await challengeService.createChallenge(req.body);
             res.status(201).json({
                 success: true,

@@ -1,50 +1,27 @@
-const searchService = require('./search.service');
-const postRepository = require('../../repositories/post.repository');
-const logger = require('../../utils/logger');
-
 /**
- * Busca posts semánticamente.
+ * Búsqueda: GET /search y GET /search/trending-tags. Respuestas { success, data }.
  */
-async function searchPosts(req, res, next) {
+const discovery = require('./discovery.service');
+const { readPage } = require('../../utils/pagination');
+
+async function search(req, res, next) {
     try {
-        const { q, limit } = req.query;
-
-        if (!q) {
-            return res.status(400).json({ error: 'Query parameter "q" is required' });
-        }
-
-        const maxLimit = parseInt(limit) || 10;
-
-        // 1. Obtener IDs de Redis (búsqueda vectorial)
-        const postIds = await searchService.search(q, maxLimit);
-
-        if (postIds.length === 0) {
-            return res.status(200).json({ data: [] });
-        }
-
-        // 2. Hidratar posts desde MySQL
-        // Nota: Esto no garantiza el orden por relevancia. 
-        // Si queremos mantener el orden, tendríamos que reordenar en memoria.
-        // Para MVP, devolvemos los posts encontrados.
-
-        const posts = await postRepository.findAllByIds(postIds);
-
-        // Filtrar nulos (si algún post se borró de DB pero quedó en Redis)
-        const validPosts = posts.filter(p => p !== null);
-
-        res.status(200).json({
-            data: validPosts,
-            meta: {
-                total: validPosts.length,
-                query: q
-            }
-        });
-    } catch (error) {
-        next(error);
+        const { q, type } = req.query;
+        const { limit, offset } = readPage(req.query);
+        const data = await discovery.search(req.user.id, { q, type: type || 'all', limit, offset });
+        res.json({ success: true, data, meta: { query: q, type: type || 'all', limit, offset } });
+    } catch (err) {
+        next(err);
     }
 }
 
-module.exports = {
-    searchPosts
-};
+async function trendingTags(req, res, next) {
+    try {
+        const limit = Math.min(parseInt(req.query.limit, 10) || 10, 30);
+        res.json({ success: true, data: await discovery.trendingTags(limit) });
+    } catch (err) {
+        next(err);
+    }
+}
 
+module.exports = { search, trendingTags };

@@ -95,10 +95,10 @@ describe('Graph Integration', () => {
             .get('/api/v1/graph/network')
             .expect(200);
 
-        expect(res.body.nodes).toBeInstanceOf(Array);
-        expect(res.body.edges).toBeInstanceOf(Array);
-        expect(res.body.metadata).toBeDefined();
-        expect(res.body.metadata.totalNodes).toBeGreaterThan(0);
+        expect(res.body.data.nodes).toBeInstanceOf(Array);
+        expect(res.body.data.edges).toBeInstanceOf(Array);
+        expect(res.body.data.metadata).toBeDefined();
+        expect(res.body.data.metadata.totalNodes).toBeGreaterThan(0);
     });
 
     it('should get user neighborhood', async () => {
@@ -106,9 +106,9 @@ describe('Graph Integration', () => {
             .get(`/api/v1/graph/user/${user1Id}/neighborhood?depth=2`)
             .expect(200);
 
-        expect(res.body.nodes).toBeInstanceOf(Array);
-        expect(res.body.edges).toBeInstanceOf(Array);
-        expect(res.body.metadata.centerNode).toBe(user1Id);
+        expect(res.body.data.nodes).toBeInstanceOf(Array);
+        expect(res.body.data.edges).toBeInstanceOf(Array);
+        expect(res.body.data.metadata.centerNode).toBe(user1Id);
     });
 
     it('should get influential users', async () => {

@@ -1,105 +1,63 @@
+/**
+ * Verificación pública de contenido: cualquiera puede comprobar si algo
+ * se publicó de verdad en Nexus, por su ADN, su id o el QR del certificado.
+ */
 const contentDNAService = require('./contentDNA.service');
+const view = require('./verification.view');
+const { NotFoundError, ValidationError } = require('../../utils/errors');
 const logger = require('../../utils/logger');
 
-/**
- * Handler: GET /api/verify/:dnaHash
- * Verifies content authenticity by its DNA Hash.
- * 
- * Public endpoint (no auth required) so anyone can verify
- * if content is original to Nexus.
- * 
- * Request:
- * - Params: :dnaHash (64 hex chars)
- * 
- * Response:
- * - 200: { success: true, isValid: true, metadata: {...} }
- * - 404: { success: false, isValid: false, message: 'Content not found' }
- * - 400: { success: false, error: 'Invalid hash format' }
- * 
- * @param {Request} req - Express request
- * @param {Response} res - Express response
- * @param {NextFunction} next - Express next
- */
+function send(res, result) {
+    // 404 cuando no se encuentra, pero con la misma forma para que la app lo muestre.
+    res.status(result.status === 'verified' ? 200 : 404).json({ success: result.status === 'verified', data: result, ...result });
+}
+
+/** GET /verify/:ref — ref es el ADN (64 hex) o el id de la publicación. */
 async function verifyContent(req, res, next) {
     try {
-        const { dnaHash } = req.params;
-
-        logger.info('[VerificationController] Verifying content', {
-            dnaHash: dnaHash.substring(0, 16) + '...',
-            ip: req.ip
-        });
-
-        const result = await contentDNAService.verifyContentDNA(dnaHash);
-
-        if (!result.isValid) {
-            return res.status(404).json({
-                success: false,
-                isValid: false,
-                message: 'This content is not verified in Nexus. It may be fake or modified.'
-            });
+        const { ref } = req.params;
+        if (!view.isDna(ref) && !view.isPostId(ref)) {
+            throw new ValidationError('Usa el código de verificación o el id de la publicación.');
         }
-
-        res.json({
-            success: true,
-            isValid: true,
-            metadata: result.metadata,
-            verifiedAt: new Date()
-        });
-
+        send(res, await view.verify(ref));
     } catch (error) {
         next(error);
     }
 }
 
-/**
- * Handler: POST /api/verify/media
- * Checks if a media file already exists in Nexus.
- * 
- * Useful to detect content theft before posting.
- * 
- * Request:
- * - Body: multipart/form-data with field 'media' (file)
- * - Headers: Authorization (requires auth)
- * 
- * Response:
- * - 200: { isDuplicate: false }
- * - 200: { isDuplicate: true, matches: [...] }
- * 
- * @param {Request} req - Express request with file
- * @param {Response} res - Express response
- * @param {NextFunction} next - Express next
- */
+/** POST /verify/qr — lo que leyó el escáner. */
+async function verifyQr(req, res, next) {
+    try {
+        const dna = view.dnaFromQr(req.body && req.body.qrData);
+        if (!dna) throw new ValidationError('Este QR no es un certificado de Nexus.');
+        send(res, await view.verify(dna));
+    } catch (error) {
+        next(error);
+    }
+}
+
+/** GET /verify/:ref/dna — el ADN para mostrar en el certificado. */
+async function getDna(req, res, next) {
+    try {
+        const dna = await view.dnaOf(req.params.ref);
+        if (!dna) throw new NotFoundError('Esta publicación no tiene certificado.');
+        res.json({ success: true, data: { dna }, dna });
+    } catch (error) {
+        next(error);
+    }
+}
+
+/** POST /verify/media — ¿este archivo ya se publicó en Nexus? */
 async function checkMediaDuplicate(req, res, next) {
     try {
-        if (!req.file) {
-            return res.status(400).json({
-                success: false,
-                error: 'No media file provided'
-            });
-        }
-
-        const mediaPath = req.file.path;
-
-        logger.info('[VerificationController] Checking media duplicate', {
-            userId: req.user.id,
-            size: req.file.size
-        });
-
-        const result = await contentDNAService.detectDuplicateMedia(mediaPath);
-
-        res.json({
-            success: true,
-            isDuplicate: result.isDuplicate,
-            ...(result.isDuplicate && { originalDna: result.originalDna })
-        });
-
+        if (!req.file) throw new ValidationError('Adjunta el archivo a revisar en el campo "media".');
+        logger.info('[VerificationController] Checking media duplicate', { userId: req.user.id, size: req.file.size });
+        const result = await contentDNAService.detectDuplicateMedia(req.file.path);
+        const data = { isDuplicate: result.isDuplicate, ...(result.isDuplicate && { originalDna: result.originalDna }) };
+        res.json({ success: true, data, ...data });
     } catch (error) {
         next(error);
     }
 }
 
-module.exports = {
-    verifyContent,
-    checkMediaDuplicate
-};
-
+module.exports = { verifyContent, verifyQr, getDna, checkMediaDuplicate };

@@ -38,6 +38,8 @@ describe('Search Integration', () => {
 
         // Clean up data (hard delete to avoid unique constraint issues with soft-deleted rows)
         // Order matters due to FK constraints
+        const { Block } = require('../../src/models');
+        await Block.destroy({ where: {}, force: true });
         await Like.destroy({ where: {}, truncate: false, force: true });
         await Comment.destroy({ where: {}, truncate: false, force: true });
         await Post.destroy({ where: {}, truncate: false, force: true });
@@ -113,13 +115,74 @@ describe('Search Integration', () => {
         });
 
         const res = await request(app)
-            .get('/api/v1/search?q=test')
+            .get('/api/v1/search?q=test&type=post')
             .set('Authorization', `Bearer ${token}`)
             .expect(200);
 
-        expect(res.body.data).toHaveLength(1);
-        expect(res.body.data[0].id).toBe(post.id);
+        // El resultado semántico va primero; después, las coincidencias de texto.
+        expect(res.body.data[0]).toMatchObject({ id: post.id, type: 'post', title: 'Result post', subtitle: '@searchuser' });
+        expect(res.body.data.map((r) => r.title)).toContain('Semantic search test post');
         expect(mockRedis.ft.search).toHaveBeenCalled();
+    });
+
+    it('still finds posts by text when the semantic index fails', async () => {
+        embeddingService.generateEmbedding.mockRejectedValue(new Error('provider down'));
+        const res = await request(app)
+            .get('/api/v1/search?q=Semantic&type=post')
+            .set('Authorization', `Bearer ${token}`)
+            .expect(200);
+        expect(res.body.data.map((r) => r.title)).toEqual(['Semantic search test post']);
+    });
+
+    it('finds people and hides blocked accounts', async () => {
+        const { User, Role, Block } = require('../../src/models');
+        const role = await Role.findOne({ where: { name: 'user' } });
+        const make = (username, extra = {}) => User.create({
+            username, email: `${username}@example.com`, passwordHash: 'x', roleId: role.id, ...extra,
+        });
+        const luna = await make('luna_star', { firstName: 'Luna', lastName: 'Rojas' });
+        const blocked = await make('luna_blocked');
+        await make('luna_off', { isActive: false });
+        await Block.create({ blockerId: userId, blockedId: blocked.id });
+
+        const res = await request(app)
+            .get('/api/v1/search?q=luna&type=user')
+            .set('Authorization', `Bearer ${token}`)
+            .expect(200);
+        expect(res.body.data).toEqual([
+            { id: luna.id, type: 'user', title: 'Luna Rojas', subtitle: '@luna_star', imageUrl: null,
+              metadata: { username: 'luna_star', isVerified: false } },
+        ]);
+    });
+
+    it('searches tags and lists trending ones', async () => {
+        embeddingService.generateEmbedding.mockResolvedValue(null);
+        const { Post } = require('../../src/models');
+        await Post.create({ userId, content: 'Noche de #arte y #Musica' });
+        await Post.create({ userId, content: 'Más #arte en la plaza' });
+        await Post.create({ userId, content: 'Sin etiquetas' });
+
+        const tags = await request(app)
+            .get('/api/v1/search?q=%23ar')
+            .set('Authorization', `Bearer ${token}`)
+            .expect(200);
+        expect(tags.body.data).toEqual([
+            { id: 'tag:arte', type: 'tag', title: '#arte', subtitle: '2 publicaciones', imageUrl: null,
+              metadata: { tag: 'arte', count: 2 } },
+        ]);
+
+        const trending = await request(app)
+            .get('/api/v1/search/trending-tags')
+            .set('Authorization', `Bearer ${token}`)
+            .expect(200);
+        expect(trending.body.data.map((t) => t.title)).toEqual(['#arte', '#musica']);
+    });
+
+    it('rejects an empty query', async () => {
+        await request(app)
+            .get('/api/v1/search?q=%20')
+            .set('Authorization', `Bearer ${token}`)
+            .expect(400);
     });
 });
 
