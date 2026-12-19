@@ -104,4 +104,36 @@ async function destroy(userId, publicId, kind) {
     return { deleted: data.result === 'ok' };
 }
 
-module.exports = { createUploadSignature, destroy, isOwnMediaUrl, sign, userFolder };
+/**
+ * Borra todo lo que el usuario subió (imágenes, videos y audios), para
+ * cuando elimina su cuenta. Sin Cloudinary configurado no hace nada.
+ * @param {string} userId
+ * @returns {Promise<number>} Archivos borrados.
+ */
+async function purgeUserMedia(userId) {
+    const { cloudName, apiKey, apiSecret } = config.media;
+    if (!cloudName || !apiKey || !apiSecret) return 0;
+    const auth = `Basic ${Buffer.from(`${apiKey}:${apiSecret}`).toString('base64')}`;
+    const prefix = `${userFolder(userId)}/`;
+    let deleted = 0;
+
+    // Cloudinary borra hasta 1000 por llamada y avisa con `partial` si quedan.
+    for (const resourceType of ['image', 'video']) {
+        for (let round = 0; round < 20; round += 1) {
+            const url = `https://api.cloudinary.com/v1_1/${cloudName}/resources/${resourceType}/upload`
+                + `?prefix=${encodeURIComponent(prefix)}`;
+            const res = await fetch(url, {
+                method: 'DELETE',
+                headers: { Authorization: auth },
+                signal: AbortSignal.timeout(15000),
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new ExternalAPIError('No se pudieron borrar los archivos del usuario.');
+            deleted += Object.values(data.deleted || {}).filter((v) => v === 'deleted').length;
+            if (!data.partial) break;
+        }
+    }
+    return deleted;
+}
+
+module.exports = { createUploadSignature, destroy, isOwnMediaUrl, sign, userFolder, purgeUserMedia };

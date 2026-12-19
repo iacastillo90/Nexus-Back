@@ -6,6 +6,7 @@ const bcrypt = require('bcrypt');
 const userRepository = require('../../repositories/userRepository');
 const roleRepository = require('../../repositories/roleRepository');
 const tokenService = require('../auth/token.service');
+const accountCleanup = require('../../services/accountCleanup.service');
 const logger = require('../../utils/logger');
 const {
     ConflictError,
@@ -236,12 +237,17 @@ async function resendVerification(userId) {
 }
 
 /**
- * Elimina (borrado lógico) un usuario y cierra sus sesiones.
+ * Elimina al usuario y todos sus datos: en la base (las tablas borran en
+ * cascada), sus sesiones y lo guardado en servicios externos.
  * @returns {Promise<number>} Filas eliminadas.
  */
 async function deleteUser(userId) {
+    const plan = await accountCleanup.collect(userId);
     const deleted = await userRepository.deleteUser(userId);
-    if (deleted > 0) await tokenService.revokeAllForUser(userId);
+    if (deleted > 0) {
+        await tokenService.revokeAllForUser(userId);
+        await accountCleanup.run(plan);
+    }
     return deleted;
 }
 

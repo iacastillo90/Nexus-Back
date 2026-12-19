@@ -11,6 +11,7 @@ import '../../../../app/theme/app_typography.dart';
 import '../../../../app/theme/app_dimensions.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../domain/entities/post_entity.dart';
+import '../../domain/entities/post_visibility.dart';
 import 'karma_ring_avatar.dart';
 import 'media_viewer.dart';
 
@@ -166,11 +167,27 @@ class PostCard extends StatelessWidget {
                           ],
                         ),
                         const SizedBox(height: 2),
-                        Text(
-                          post.timeAgo,
-                          style: AppTypography.bodySmall.copyWith(
-                            color: AppColors.textTertiary,
-                          ),
+                        Row(
+                          children: [
+                            Text(
+                              post.timeAgo,
+                              style: AppTypography.bodySmall.copyWith(
+                                color: AppColors.textTertiary,
+                              ),
+                            ),
+                            if (post.visibility != PostVisibility.public.value) ...[
+                              const SizedBox(width: 6),
+                              Tooltip(
+                                message: PostVisibility.fromValue(post.visibility).description,
+                                child: Icon(
+                                  PostVisibility.fromValue(post.visibility).icon,
+                                  size: 14,
+                                  color: AppColors.textTertiary,
+                                  semanticLabel: PostVisibility.fromValue(post.visibility).description,
+                                ),
+                              ),
+                            ],
+                          ],
                         ),
                       ],
                     ),

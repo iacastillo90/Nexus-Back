@@ -10,6 +10,7 @@ class SettingsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final isAdmin = ref.watch(currentUserProvider)?.role == 'admin';
     return Scaffold(
       backgroundColor: AppColors.voidBlack,
       appBar: AppBar(
@@ -60,6 +61,19 @@ class SettingsScreen extends ConsumerWidget {
             title: 'Notificaciones',
             onTap: () => context.push('/notifications'),
           ),
+
+          if (isAdmin) ...[
+            const SizedBox(height: 24),
+            _buildSectionHeader('ADMINISTRACIÓN'),
+            _buildSettingsTile(
+              context,
+              icon: Icons.shield_outlined,
+              title: 'Moderación',
+              subtitle: 'Reportes de publicaciones y cuentas',
+              iconColor: AppColors.warningPulse,
+              onTap: () => context.push('/profile/settings/moderation'),
+            ),
+          ],
 
           const SizedBox(height: 48),
 

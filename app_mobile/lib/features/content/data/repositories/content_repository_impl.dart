@@ -44,6 +44,7 @@ class ContentRepositoryImpl implements ContentRepository {
         mediaUrls: request.mediaUrls,
         mediaType: request.mediaType,
         realityLayer: request.realityLayer,
+        visibility: request.visibility,
         latitude: request.latitude,
         longitude: request.longitude,
         locationName: request.locationName,

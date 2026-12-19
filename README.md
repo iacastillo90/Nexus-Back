@@ -47,6 +47,11 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3000/api/v1 --dart-define
 
 Más detalles en `app_mobile/README.md`.
 
+## Arquitectura
+
+Ver [Docs/ARCHITECTURE.md](Docs/ARCHITECTURE.md): módulos, reglas de
+visibilidad, moderación, límites y baja de cuenta.
+
 ## Producción
 
 Ver [DEPLOY.md](DEPLOY.md).

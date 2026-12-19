@@ -3,6 +3,7 @@ const vibesService = require('../communications/vibes.service');
 const cacheService = require('../../services/cache.service');
 const logger = require('../../utils/logger');
 const { Op } = require('sequelize');
+const { visibleWhere } = require('./visibility');
 
 class FeedService {
     /**
@@ -33,7 +34,7 @@ class FeedService {
                     createdAt: {
                         [Op.gte]: new Date(Date.now() - 24 * 60 * 60 * 1000) // Last 24h
                     },
-                    visibility: 'PUBLIC'
+                    ...visibleWhere(userId),
                 },
                 include: [
                     { model: User, as: 'author', attributes: ['id', 'username', 'avatarUrl', 'karmaPoints'] },

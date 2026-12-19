@@ -10,10 +10,12 @@ const { NotFoundError, ForbiddenError, ValidationError } = require('../../utils/
 const notifications = require('../notifications/notification.service');
 const { presentPosts, presentComments, presentPost, authorInclude } = require('./presenter');
 const { hideBlocked } = require('./moderation.service');
+const { visibleWhere, canView } = require('../content/visibility');
 
-async function findPost(postId) {
+/** La publicación, si existe y `viewerId` puede verla. */
+async function findPost(postId, viewerId) {
     const post = await Post.findByPk(postId, { attributes: ['id', 'userId', 'visibility'] });
-    if (!post) throw new NotFoundError('Publicación no encontrada.');
+    if (!post || !(await canView(post, viewerId))) throw new NotFoundError('Publicación no encontrada.');
     return post;
 }
 
@@ -28,7 +30,7 @@ async function isBlocked(a, b) {
 // ---------- Publicaciones ----------
 
 async function likePost(userId, postId) {
-    const post = await findPost(postId);
+    const post = await findPost(postId, userId);
     if (await isBlocked(userId, post.userId)) throw new ForbiddenError('No puedes interactuar con esta cuenta.');
     const [, created] = await Like.findOrCreate({ where: { userId, postId } });
     if (created) await notifications.notify({ recipientId: post.userId, senderId: userId, type: 'like', postId });
@@ -36,13 +38,13 @@ async function likePost(userId, postId) {
 }
 
 async function unlikePost(userId, postId) {
-    await findPost(postId);
+    await findPost(postId, userId);
     await Like.destroy({ where: { userId, postId } });
     return { liked: false, likesCount: await Like.count({ where: { postId } }) };
 }
 
 async function bookmarkPost(userId, postId) {
-    await findPost(postId);
+    await findPost(postId, userId);
     await Bookmark.findOrCreate({ where: { userId, postId } });
     return { bookmarked: true };
 }
@@ -56,7 +58,9 @@ async function listBookmarks(userId, { limit, offset }) {
     const rows = await Bookmark.findAll({
         where: { userId }, order: [['createdAt', 'DESC']], limit, offset, attributes: ['postId'],
     });
-    const posts = await Post.findAll({ where: { id: rows.map((r) => r.postId) }, include: [authorInclude()] });
+    const posts = await Post.findAll({
+        where: { id: rows.map((r) => r.postId), ...visibleWhere(userId) }, include: [authorInclude()],
+    });
     const byId = new Map(posts.map((p) => [p.id, p]));
     const ordered = rows.map((r) => byId.get(r.postId)).filter(Boolean);
     return presentPosts(await hideBlocked(userId, ordered), userId);
@@ -65,7 +69,7 @@ async function listBookmarks(userId, { limit, offset }) {
 // ---------- Comentarios ----------
 
 async function listComments(viewerId, postId, { limit, offset }) {
-    await findPost(postId);
+    await findPost(postId, viewerId);
     const rows = await Comment.findAll({
         where: { postId }, include: [authorInclude()], order: [['createdAt', 'ASC']], limit, offset,
     });
@@ -73,7 +77,7 @@ async function listComments(viewerId, postId, { limit, offset }) {
 }
 
 async function addComment(userId, postId, content) {
-    const post = await findPost(postId);
+    const post = await findPost(postId, userId);
     if (await isBlocked(userId, post.userId)) throw new ForbiddenError('No puedes interactuar con esta cuenta.');
     const comment = await Comment.create({ userId, postId, content });
     await notifications.notify({ recipientId: post.userId, senderId: userId, type: 'comment', postId });
@@ -81,15 +85,19 @@ async function addComment(userId, postId, content) {
     return (await presentComments([full], userId))[0];
 }
 
-async function findComment(commentId) {
-    const comment = await Comment.findByPk(commentId, { include: [{ model: Post, as: 'post', attributes: ['id', 'userId'] }] });
-    if (!comment) throw new NotFoundError('Comentario no encontrado.');
+async function findComment(commentId, viewerId, { asAdmin = false } = {}) {
+    const comment = await Comment.findByPk(commentId, {
+        include: [{ model: Post, as: 'post', attributes: ['id', 'userId', 'visibility'] }],
+    });
+    if (!comment || (!asAdmin && comment.post && !(await canView(comment.post, viewerId)))) {
+        throw new NotFoundError('Comentario no encontrado.');
+    }
     return comment;
 }
 
 /** Lo borra su autor, el dueño de la publicación o un admin. */
 async function deleteComment(user, commentId) {
-    const comment = await findComment(commentId);
+    const comment = await findComment(commentId, user.id, { asAdmin: user.role === 'admin' });
     const canDelete = comment.userId === user.id
         || (comment.post && comment.post.userId === user.id)
         || user.role === 'admin';
@@ -98,7 +106,7 @@ async function deleteComment(user, commentId) {
 }
 
 async function likeComment(userId, commentId) {
-    const comment = await findComment(commentId);
+    const comment = await findComment(commentId, userId);
     const [, created] = await CommentLike.findOrCreate({ where: { userId, commentId } });
     if (created) {
         await notifications.notify({ recipientId: comment.userId, senderId: userId, type: 'comment_like', postId: comment.postId });
@@ -107,7 +115,7 @@ async function likeComment(userId, commentId) {
 }
 
 async function unlikeComment(userId, commentId) {
-    await findComment(commentId);
+    await findComment(commentId, userId);
     await CommentLike.destroy({ where: { userId, commentId } });
     return { liked: false, likesCount: await CommentLike.count({ where: { commentId } }) };
 }
@@ -162,7 +170,7 @@ async function getProfile(userId, viewerId, karma) {
         Profile.findOne({ where: { userId } }),
         Follow.count({ where: { followingId: userId } }),
         Follow.count({ where: { followerId: userId } }),
-        Post.count({ where: { userId } }),
+        Post.count({ where: { userId, ...visibleWhere(viewerId) } }),
         isSelf ? Promise.resolve(0) : Follow.count({ where: { followerId: viewerId, followingId: userId } }),
     ]);
 
@@ -209,7 +217,7 @@ async function listUserPosts(userId, viewerId, { limit, offset }) {
     await findActiveUser(userId);
     if (userId !== viewerId && await isBlocked(userId, viewerId)) throw new NotFoundError('Usuario no encontrado.');
     const posts = await Post.findAll({
-        where: { userId }, include: [authorInclude()], order: [['createdAt', 'DESC']], limit, offset,
+        where: { userId, ...visibleWhere(viewerId) }, include: [authorInclude()], order: [['createdAt', 'DESC']], limit, offset,
     });
     return presentPosts(posts, viewerId);
 }

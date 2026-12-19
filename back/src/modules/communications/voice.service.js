@@ -48,6 +48,7 @@ class VoiceService {
 
             logger.info(`[VoiceService] Cloning voice "${name}" for user ${userId}`);
             const voiceId = await provider.addVoice(name, samplePaths);
+            const previousVoiceId = profile ? profile.elevenLabsVoiceId : null;
 
             if (profile) {
                 profile.elevenLabsVoiceId = voiceId;
@@ -61,6 +62,12 @@ class VoiceService {
                     status: 'ready',
                     samples: samplePaths.map((p) => path.basename(p))
                 });
+            }
+
+            // La voz anterior queda sin uso: se borra para no dejarla en ElevenLabs.
+            if (previousVoiceId && previousVoiceId !== voiceId) {
+                provider.deleteVoice(previousVoiceId).catch((err) =>
+                    logger.warn(`[VoiceService] No se pudo borrar la voz anterior: ${err.message}`));
             }
 
             return profile;

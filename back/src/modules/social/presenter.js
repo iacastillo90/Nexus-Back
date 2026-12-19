@@ -63,6 +63,7 @@ async function presentPosts(posts, viewerId) {
             isLiked: liked.has(p.id),
             isBookmarked: saved.has(p.id),
             contentDNA: p.contentDna || null,
+            visibility: p.visibility || 'PUBLIC',
             realityLayer: p.realityLayer || null,
             locationName: p.locationName || null,
             location: coords ? { lat: coords[1], lng: coords[0] } : null,

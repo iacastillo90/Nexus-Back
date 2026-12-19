@@ -19,6 +19,7 @@ const location = z.object({
 });
 
 const LAYERS = ['art', 'science', 'social', 'tech', 'underground'];
+const VISIBILITY = z.enum(['PUBLIC', 'FOLLOWERS', 'PRIVATE']);
 
 const createPostSchema = z.object({
     body: z.object({
@@ -26,6 +27,7 @@ const createPostSchema = z.object({
         mediaUrl: mediaUrl.optional().nullable(),
         mediaUrls: z.array(mediaUrl).max(10).optional().nullable(),
         realityLayer: z.enum(LAYERS).optional().nullable(),
+        visibility: VISIBILITY.optional(),
         locationName: z.string().trim().max(120).optional().nullable(),
         location: location.optional().nullable(),
         arMetadata: z.record(z.string(), z.unknown())
@@ -49,6 +51,7 @@ const createGeoPostSchema = z.object({
     body: z.object({
         content: z.string().trim().min(1).max(5000),
         realityLayer: z.enum(LAYERS),
+        visibility: VISIBILITY.optional(),
         latitude: z.number().min(-90).max(90),
         longitude: z.number().min(-180).max(180),
         locationName: z.string().trim().max(120).optional().nullable(),

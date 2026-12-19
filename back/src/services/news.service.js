@@ -83,7 +83,8 @@ class NewsService {
 
         const posts = await Post.findAll({
             where: {
-                createdAt: { [Op.gte]: yesterday }
+                createdAt: { [Op.gte]: yesterday },
+                visibility: 'PUBLIC',
             },
             attributes: ['content', 'sentiment'],
             limit: 100

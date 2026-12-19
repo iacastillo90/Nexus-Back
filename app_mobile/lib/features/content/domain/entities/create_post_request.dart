@@ -10,6 +10,8 @@ abstract class CreatePostRequest with _$CreatePostRequest {
     List<String>? mediaUrls,
     String? mediaType,
     String? realityLayer, // 'physical', 'digital', 'hybrid'
+    /// Quién la ve: PUBLIC, FOLLOWERS o PRIVATE.
+    @Default('PUBLIC') String visibility,
     double? latitude,
     double? longitude,
     String? locationName,

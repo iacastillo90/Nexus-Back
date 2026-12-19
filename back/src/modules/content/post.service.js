@@ -4,6 +4,7 @@ const searchService = require('../search/search.service');
 const contentDNAService = require('../verification/contentDNA.service');
 const logger = require('../../utils/logger');
 const { ValidationError } = require('../../utils/errors');
+const { visibleWhere } = require('./visibility');
 
 /**
  * Crea un nuevo post e invalida cachés.
@@ -18,7 +19,7 @@ const { ValidationError } = require('../../utils/errors');
  * @returns {Promise<Object>} Post creado
  */
 async function createPost(authorId, content, mediaUrl = null, location = null, arMetadata = null, mediaPath = null, options = {}) {
-    const { checkDuplicate = true, mediaUrls = null, realityLayer = null, locationName = null } = options;
+    const { checkDuplicate = true, mediaUrls = null, realityLayer = null, locationName = null, visibility = 'PUBLIC' } = options;
     try {
         if (!content) {
             throw new ValidationError('Content is required');
@@ -56,7 +57,7 @@ async function createPost(authorId, content, mediaUrl = null, location = null, a
             userId: authorId,
             content,
             mediaUrls: mediaUrls && mediaUrls.length ? mediaUrls : (mediaUrl ? [mediaUrl] : null),
-            visibility: 'PUBLIC',
+            visibility,
             realityLayer,
             locationName,
             geolocation,
@@ -76,20 +77,23 @@ async function createPost(authorId, content, mediaUrl = null, location = null, a
         );
 
         // 5. Emitir evento en tiempo real para feed live
-        try {
-            const { getIO } = require('../../config/socket');
-            const io = getIO();
-            io.to('feed').emit('feed:new_post', {
-                id: post.id,
-                content: post.content,
-                authorId: authorId,
-                createdAt: post.createdAt,
-                contentDna: contentDNA.dnaHash
-            });
-            logger.debug(`[PostService] Emitted feed:new_post for post ${post.id}`);
-        } catch (socketError) {
-            // Socket.IO no inicializado - no es crítico
-            logger.debug(`[PostService] Could not emit feed event: ${socketError.message}`);
+        // Solo las públicas se anuncian a todos los conectados.
+        if (visibility === 'PUBLIC') {
+            try {
+                const { getIO } = require('../../config/socket');
+                const io = getIO();
+                io.to('feed').emit('feed:new_post', {
+                    id: post.id,
+                    content: post.content,
+                    authorId: authorId,
+                    createdAt: post.createdAt,
+                    contentDna: contentDNA.dnaHash
+                });
+                logger.debug(`[PostService] Emitted feed:new_post for post ${post.id}`);
+            } catch (socketError) {
+                // Socket.IO no inicializado - no es crítico
+                logger.debug(`[PostService] Could not emit feed event: ${socketError.message}`);
+            }
         }
 
         // 6. Trigger Sentiment Analysis (Fire & Forget)
@@ -151,9 +155,9 @@ async function createPost(authorId, content, mediaUrl = null, location = null, a
  * @param {number} limit - Posts por página
  * @returns {Promise<Object[]>} Lista de posts
  */
-async function getFeed(limit = 20, offset = 0) {
+async function getFeed(limit = 20, offset = 0, viewerId = null) {
     try {
-        return await postRepository.findAllPaginated(limit, offset);
+        return await postRepository.findAllPaginated(limit, offset, visibleWhere(viewerId));
     } catch (error) {
         logger.error(`[PostService] Error fetching feed: ${error.message}`);
         throw error;
@@ -167,7 +171,7 @@ async function getFeed(limit = 20, offset = 0) {
  * @param {number} radiusInMeters - Radio en metros
  * @returns {Promise<Object[]>} Posts cercanos
  */
-async function getPostsByLocation(lat, lng, radiusInMeters = 1000, { layer = null, limit = 100 } = {}) {
+async function getPostsByLocation(lat, lng, radiusInMeters = 1000, { layer = null, limit = 100, viewerId = null } = {}) {
     const { Post, User, sequelize } = require('../../models');
     const { Op } = require('sequelize');
 
@@ -187,6 +191,7 @@ async function getPostsByLocation(lat, lng, radiusInMeters = 1000, { layer = nul
             ...box,
             sequelize.where(distance, { [Op.lte]: radiusInMeters }),
             ...(layer && layer !== 'all' ? [{ realityLayer: layer }] : []),
+            visibleWhere(viewerId),
         ],
     };
 

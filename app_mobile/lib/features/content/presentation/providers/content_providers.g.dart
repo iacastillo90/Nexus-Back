@@ -203,7 +203,7 @@ final class CreatePostControllerProvider
 }
 
 String _$createPostControllerHash() =>
-    r'b93b0126f5ef970e1d672b22b222bf3f568ee87a';
+    r'bb44488095d3f8826e3d0af7b4225d784f38f3d5';
 
 /// Create post controller provider
 

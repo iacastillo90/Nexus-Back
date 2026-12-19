@@ -122,6 +122,7 @@ class CreatePostController extends _$CreatePostController {
   Future<PostEntity?> createPost({
     required String content,
     String? realityLayer,
+    String visibility = 'PUBLIC',
     double? latitude,
     double? longitude,
     String? locationName,
@@ -135,6 +136,7 @@ class CreatePostController extends _$CreatePostController {
           ? state.uploadedMedia.first.type
           : null,
       realityLayer: realityLayer,
+      visibility: visibility,
       latitude: latitude,
       longitude: longitude,
       locationName: locationName,
