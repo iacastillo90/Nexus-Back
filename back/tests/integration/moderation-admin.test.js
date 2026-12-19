@@ -34,6 +34,11 @@ describe('Panel de moderación', () => {
         await api('post', `/reports/users/${users.hugo.id}/reactivate`, 'gil').expect(403);
     });
 
+    it('lets moderators use the panel too', async () => {
+        const token = signTestToken({ id: users.gil.id, username: 'gil', role: 'moderator' });
+        await request(app).get('/api/v1/reports').set({ Authorization: `Bearer ${token}` }).expect(200);
+    });
+
     it('lists pending reports with their context and dismisses one', async () => {
         const postId = await postBy('hugo', 'Una publicación dudosa');
         const r1 = await api('post', '/reports', 'gil').send({ postId, reason: 'spam', details: 'Repite enlaces' }).expect(201);
@@ -76,12 +81,14 @@ describe('Panel de moderación', () => {
         await api('get', `/posts/${postId}`, 'gil').expect(404);
         const feed = await api('get', '/feed?limit=50', 'gil').expect(200);
         expect(feed.body.data.map((p) => p.id)).not.toContain(postId);
-        // Su autor la sigue viendo mientras su sesión dure.
-        await api('get', `/posts/${postId}`, 'ines').expect(200);
+        // Su sesión se corta al instante, aunque el token no haya vencido.
+        const cut = await api('get', `/posts/${postId}`, 'ines').expect(401);
+        expect(cut.body.error).toMatch(/revoked/);
 
         await api('post', `/reports/users/${users.ines.id}/reactivate`, 'mod').expect(200);
         expect((await User.findByPk(users.ines.id)).isActive).toBe(true);
         await api('get', `/posts/${postId}`, 'gil').expect(200);
+        await api('get', `/posts/${postId}`, 'ines').expect(200);
     });
 
     it('does not let an admin suspend their own account', async () => {

@@ -246,6 +246,7 @@ async function deleteUser(userId) {
     const deleted = await userRepository.deleteUser(userId);
     if (deleted > 0) {
         await tokenService.revokeAllForUser(userId);
+        await require('../auth/accessBlock').block(userId);
         await accountCleanup.run(plan);
     }
     return deleted;

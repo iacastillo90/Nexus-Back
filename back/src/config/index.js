@@ -2,7 +2,7 @@ const { Sequelize } = require('sequelize');
 const logger = require('../utils/logger');
 require('dotenv').config();
 
-const { cleanEnv, str, port, num, url } = require('envalid');
+const { cleanEnv, str, port, num, url, bool } = require('envalid');
 
 // Variables obligatorias en producción. En desarrollo y tests, `devDefault`
 // permite arrancar sin servicios externos configurados.
@@ -60,9 +60,21 @@ const env = cleanEnv(process.env, {
   AUTH_RATE_LIMIT_MAX: num({ default: 20 }),
   // Firma las huellas de contenido (Content DNA). Obligatorio en producción.
   CONTENT_DNA_SECRET: str({ devDefault: 'dev-only-content-dna-secret' }),
+  // Páginas legales (/legal/*): quién opera el servicio y cómo contactarlo.
+  LEGAL_NAME: str({ default: 'Nexus' }),
+  SUPPORT_EMAIL: str({ default: '' }),
+  LEGAL_MIN_AGE: num({ default: 16 }),
+  // Mientras sea false, las páginas legales muestran que son un borrador.
+  LEGAL_REVIEWED: bool({ default: false }),
+  // Días que se guardan las copias de la base (igual que KEEP_DAYS en deploy/backup.sh).
+  BACKUP_KEEP_DAYS: num({ default: 14 }),
   AUDIO_CACHE_DIR: str({ default: '' }),
   UPLOAD_DIR: str({ default: '' }),
 });
+
+if (env.SUPPORT_EMAIL && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(env.SUPPORT_EMAIL)) {
+  throw new Error('SUPPORT_EMAIL no es un correo válido.');
+}
 
 if (env.NODE_ENV === 'production' && env.JWT_SECRET.length < 32) {
   throw new Error('JWT_SECRET debe tener al menos 32 caracteres en producción.');
@@ -103,6 +115,13 @@ const config = {
     openaiTextModel: env.OPENAI_TEXT_MODEL,
     provider: env.AI_PROVIDER,
     audioProvider: env.AI_AUDIO_PROVIDER,
+  },
+  legal: {
+    name: env.LEGAL_NAME,
+    supportEmail: env.SUPPORT_EMAIL,
+    minAge: env.LEGAL_MIN_AGE,
+    reviewed: env.LEGAL_REVIEWED,
+    backupDays: env.BACKUP_KEEP_DAYS,
   },
   mobile: {
     appId: env.MOBILE_APP_ID,

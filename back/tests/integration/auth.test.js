@@ -221,6 +221,8 @@ describe('Auth and user security', () => {
                 .set('Authorization', `Bearer ${login.body.token}`)
                 .expect(200);
             await request(app).post('/api/v1/auth/refresh').send({ refreshToken: login.body.refreshToken }).expect(401);
+            // El token de acceso deja de valer al instante, aunque no haya vencido.
+            await request(app).get('/api/v1/users/me/profile').set('Authorization', `Bearer ${login.body.token}`).expect(401);
             // Se borra de verdad, con sus publicaciones, y el correo queda libre.
             expect(await User.unscoped().findByPk(bobSession.user.id, { paranoid: false })).toBeNull();
             expect(await Post.count({ where: { userId: bobSession.user.id }, paranoid: false })).toBe(0);

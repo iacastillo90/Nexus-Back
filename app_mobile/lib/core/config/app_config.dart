@@ -44,15 +44,27 @@ class AppConfig {
   static const String securityEmail =
       String.fromEnvironment('SECURITY_EMAIL', defaultValue: 'security@nexus.app');
 
-  /// Páginas legales que la persona acepta al crear su cuenta. Se definen al
-  /// compilar (TERMS_URL, PRIVACY_URL); si faltan, el registro las menciona
-  /// sin enlace.
-  static const String termsUrl = String.fromEnvironment('TERMS_URL');
-
   /// Dominio público (el APP_PUBLIC_URL del servidor). Los enlaces
   /// compartidos apuntan aquí; vacío, se comparte solo el texto.
   static const String publicUrl = String.fromEnvironment('PUBLIC_URL');
-  static const String privacyUrl = String.fromEnvironment('PRIVACY_URL');
+
+  static const String _termsUrl = String.fromEnvironment('TERMS_URL');
+  static const String _privacyUrl = String.fromEnvironment('PRIVACY_URL');
+
+  /// Páginas legales. Por defecto, las que publica el servidor en PUBLIC_URL;
+  /// TERMS_URL y PRIVACY_URL las cambian por otras. Sin ninguna de las dos,
+  /// quedan vacías y el registro las menciona sin enlace.
+  static String get termsUrl => _termsUrl.isNotEmpty ? _termsUrl : _legal('terms');
+  static String get privacyUrl => _privacyUrl.isNotEmpty ? _privacyUrl : _legal('privacy');
+
+  /// Página pública para pedir el borrado de la cuenta (la pide Google Play).
+  static String get deleteAccountUrl => _legal('delete-account');
+
+  static String _legal(String page) {
+    if (publicUrl.isEmpty) return '';
+    final base = publicUrl.endsWith('/') ? publicUrl.substring(0, publicUrl.length - 1) : publicUrl;
+    return '$base/legal/$page';
+  }
 
   /// Timeouts de red.
   static const Duration connectTimeout = Duration(seconds: 15);
