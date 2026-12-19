@@ -21,6 +21,7 @@ router.post('/verify-email', authLimiter, validate(v.tokenBodySchema), authContr
 
 // Con sesión
 router.get('/me', authenticate, authController.me);
+router.post('/accept-terms', authenticate, validate(v.acceptTermsSchema), authController.acceptTerms);
 router.post('/logout', validate(v.logoutSchema), authController.logout);
 router.post('/logout-all', authenticate, authController.logoutAll);
 router.post('/change-password', authenticate, authLimiter, validate(v.changePasswordSchema), authController.changePassword);

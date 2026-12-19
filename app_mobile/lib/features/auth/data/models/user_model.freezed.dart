@@ -28,7 +28,9 @@ mixin _$UserModel {
  String get echoPlan;/// Configuración del gemelo digital.
  Map<String, dynamic>? get echoConfig;/// Foto de perfil.
  String? get avatarUrl;/// Rol ('user' o 'admin').
- String get role;/// Puntos de karma.
+ String get role;/// false si los términos cambiaron desde que los aceptó: hay que pedirlos de nuevo.
+ bool get termsAccepted;/// Versión vigente de los términos, la que se envía al aceptarlos.
+ String? get termsVersionCurrent;/// Puntos de karma.
  int get karmaPoints;/// Fecha de creación.
  DateTime get createdAt;/// Fecha de última actualización.
  DateTime? get updatedAt;
@@ -45,20 +47,20 @@ $UserModelCopyWith<UserModel> get copyWith => _$UserModelCopyWithImpl<UserModel>
 @override
 bool operator ==(Object other) {
   final _this = this as UserModel;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is UserModel&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.username, _this.username) || other.username == _this.username)&&(identical(other.email, _this.email) || other.email == _this.email)&&(identical(other.firstName, _this.firstName) || other.firstName == _this.firstName)&&(identical(other.lastName, _this.lastName) || other.lastName == _this.lastName)&&(identical(other.isActive, _this.isActive) || other.isActive == _this.isActive)&&(identical(other.isVerified, _this.isVerified) || other.isVerified == _this.isVerified)&&(identical(other.echoEnabled, _this.echoEnabled) || other.echoEnabled == _this.echoEnabled)&&(identical(other.echoPlan, _this.echoPlan) || other.echoPlan == _this.echoPlan)&&const DeepCollectionEquality().equals(other.echoConfig, _this.echoConfig)&&(identical(other.avatarUrl, _this.avatarUrl) || other.avatarUrl == _this.avatarUrl)&&(identical(other.role, _this.role) || other.role == _this.role)&&(identical(other.karmaPoints, _this.karmaPoints) || other.karmaPoints == _this.karmaPoints)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is UserModel&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.username, _this.username) || other.username == _this.username)&&(identical(other.email, _this.email) || other.email == _this.email)&&(identical(other.firstName, _this.firstName) || other.firstName == _this.firstName)&&(identical(other.lastName, _this.lastName) || other.lastName == _this.lastName)&&(identical(other.isActive, _this.isActive) || other.isActive == _this.isActive)&&(identical(other.isVerified, _this.isVerified) || other.isVerified == _this.isVerified)&&(identical(other.echoEnabled, _this.echoEnabled) || other.echoEnabled == _this.echoEnabled)&&(identical(other.echoPlan, _this.echoPlan) || other.echoPlan == _this.echoPlan)&&const DeepCollectionEquality().equals(other.echoConfig, _this.echoConfig)&&(identical(other.avatarUrl, _this.avatarUrl) || other.avatarUrl == _this.avatarUrl)&&(identical(other.role, _this.role) || other.role == _this.role)&&(identical(other.termsAccepted, _this.termsAccepted) || other.termsAccepted == _this.termsAccepted)&&(identical(other.termsVersionCurrent, _this.termsVersionCurrent) || other.termsVersionCurrent == _this.termsVersionCurrent)&&(identical(other.karmaPoints, _this.karmaPoints) || other.karmaPoints == _this.karmaPoints)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as UserModel;
-  return Object.hash(runtimeType,_this.id,_this.username,_this.email,_this.firstName,_this.lastName,_this.isActive,_this.isVerified,_this.echoEnabled,_this.echoPlan,const DeepCollectionEquality().hash(_this.echoConfig),_this.avatarUrl,_this.role,_this.karmaPoints,_this.createdAt,_this.updatedAt);
+  return Object.hash(runtimeType,_this.id,_this.username,_this.email,_this.firstName,_this.lastName,_this.isActive,_this.isVerified,_this.echoEnabled,_this.echoPlan,const DeepCollectionEquality().hash(_this.echoConfig),_this.avatarUrl,_this.role,_this.termsAccepted,_this.termsVersionCurrent,_this.karmaPoints,_this.createdAt,_this.updatedAt);
 }
 
 @override
 String toString() {
   final _this = this as UserModel;
-  return 'UserModel(id: ${_this.id}, username: ${_this.username}, email: ${_this.email}, firstName: ${_this.firstName}, lastName: ${_this.lastName}, isActive: ${_this.isActive}, isVerified: ${_this.isVerified}, echoEnabled: ${_this.echoEnabled}, echoPlan: ${_this.echoPlan}, echoConfig: ${_this.echoConfig}, avatarUrl: ${_this.avatarUrl}, role: ${_this.role}, karmaPoints: ${_this.karmaPoints}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt})';
+  return 'UserModel(id: ${_this.id}, username: ${_this.username}, email: ${_this.email}, firstName: ${_this.firstName}, lastName: ${_this.lastName}, isActive: ${_this.isActive}, isVerified: ${_this.isVerified}, echoEnabled: ${_this.echoEnabled}, echoPlan: ${_this.echoPlan}, echoConfig: ${_this.echoConfig}, avatarUrl: ${_this.avatarUrl}, role: ${_this.role}, termsAccepted: ${_this.termsAccepted}, termsVersionCurrent: ${_this.termsVersionCurrent}, karmaPoints: ${_this.karmaPoints}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt})';
 }
 
 
@@ -69,7 +71,7 @@ abstract mixin class $UserModelCopyWith<$Res>  {
   factory $UserModelCopyWith(UserModel value, $Res Function(UserModel) _then) = _$UserModelCopyWithImpl;
 @useResult
 $Res call({
- String id, String username, String email, String? firstName, String? lastName, bool isActive, bool isVerified, bool echoEnabled, String echoPlan, Map<String, dynamic>? echoConfig, String? avatarUrl, String role, int karmaPoints, DateTime createdAt, DateTime? updatedAt
+ String id, String username, String email, String? firstName, String? lastName, bool isActive, bool isVerified, bool echoEnabled, String echoPlan, Map<String, dynamic>? echoConfig, String? avatarUrl, String role, bool termsAccepted, String? termsVersionCurrent, int karmaPoints, DateTime createdAt, DateTime? updatedAt
 });
 
 
@@ -86,7 +88,7 @@ class _$UserModelCopyWithImpl<$Res>
 
 /// Create a copy of UserModel
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? username = null,Object? email = null,Object? firstName = freezed,Object? lastName = freezed,Object? isActive = null,Object? isVerified = null,Object? echoEnabled = null,Object? echoPlan = null,Object? echoConfig = freezed,Object? avatarUrl = freezed,Object? role = null,Object? karmaPoints = null,Object? createdAt = null,Object? updatedAt = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? username = null,Object? email = null,Object? firstName = freezed,Object? lastName = freezed,Object? isActive = null,Object? isVerified = null,Object? echoEnabled = null,Object? echoPlan = null,Object? echoConfig = freezed,Object? avatarUrl = freezed,Object? role = null,Object? termsAccepted = null,Object? termsVersionCurrent = freezed,Object? karmaPoints = null,Object? createdAt = null,Object? updatedAt = freezed,}) {
   return _then(UserModel(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,username: null == username ? _self.username : username // ignore: cast_nullable_to_non_nullable
@@ -100,7 +102,9 @@ as bool,echoPlan: null == echoPlan ? _self.echoPlan : echoPlan // ignore: cast_n
 as String,echoConfig: freezed == echoConfig ? _self.echoConfig : echoConfig // ignore: cast_nullable_to_non_nullable
 as Map<String, dynamic>?,avatarUrl: freezed == avatarUrl ? _self.avatarUrl : avatarUrl // ignore: cast_nullable_to_non_nullable
 as String?,role: null == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
-as String,karmaPoints: null == karmaPoints ? _self.karmaPoints : karmaPoints // ignore: cast_nullable_to_non_nullable
+as String,termsAccepted: null == termsAccepted ? _self.termsAccepted : termsAccepted // ignore: cast_nullable_to_non_nullable
+as bool,termsVersionCurrent: freezed == termsVersionCurrent ? _self.termsVersionCurrent : termsVersionCurrent // ignore: cast_nullable_to_non_nullable
+as String?,karmaPoints: null == karmaPoints ? _self.karmaPoints : karmaPoints // ignore: cast_nullable_to_non_nullable
 as int,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,updatedAt: freezed == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,
@@ -188,10 +192,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String username,  String email,  String? firstName,  String? lastName,  bool isActive,  bool isVerified,  bool echoEnabled,  String echoPlan,  Map<String, dynamic>? echoConfig,  String? avatarUrl,  String role,  int karmaPoints,  DateTime createdAt,  DateTime? updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String username,  String email,  String? firstName,  String? lastName,  bool isActive,  bool isVerified,  bool echoEnabled,  String echoPlan,  Map<String, dynamic>? echoConfig,  String? avatarUrl,  String role,  bool termsAccepted,  String? termsVersionCurrent,  int karmaPoints,  DateTime createdAt,  DateTime? updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _UserModel() when $default != null:
-return $default(_that.id,_that.username,_that.email,_that.firstName,_that.lastName,_that.isActive,_that.isVerified,_that.echoEnabled,_that.echoPlan,_that.echoConfig,_that.avatarUrl,_that.role,_that.karmaPoints,_that.createdAt,_that.updatedAt);case _:
+return $default(_that.id,_that.username,_that.email,_that.firstName,_that.lastName,_that.isActive,_that.isVerified,_that.echoEnabled,_that.echoPlan,_that.echoConfig,_that.avatarUrl,_that.role,_that.termsAccepted,_that.termsVersionCurrent,_that.karmaPoints,_that.createdAt,_that.updatedAt);case _:
   return orElse();
 
 }
@@ -209,10 +213,10 @@ return $default(_that.id,_that.username,_that.email,_that.firstName,_that.lastNa
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String username,  String email,  String? firstName,  String? lastName,  bool isActive,  bool isVerified,  bool echoEnabled,  String echoPlan,  Map<String, dynamic>? echoConfig,  String? avatarUrl,  String role,  int karmaPoints,  DateTime createdAt,  DateTime? updatedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String username,  String email,  String? firstName,  String? lastName,  bool isActive,  bool isVerified,  bool echoEnabled,  String echoPlan,  Map<String, dynamic>? echoConfig,  String? avatarUrl,  String role,  bool termsAccepted,  String? termsVersionCurrent,  int karmaPoints,  DateTime createdAt,  DateTime? updatedAt)  $default,) {final _that = this;
 switch (_that) {
 case _UserModel():
-return $default(_that.id,_that.username,_that.email,_that.firstName,_that.lastName,_that.isActive,_that.isVerified,_that.echoEnabled,_that.echoPlan,_that.echoConfig,_that.avatarUrl,_that.role,_that.karmaPoints,_that.createdAt,_that.updatedAt);case _:
+return $default(_that.id,_that.username,_that.email,_that.firstName,_that.lastName,_that.isActive,_that.isVerified,_that.echoEnabled,_that.echoPlan,_that.echoConfig,_that.avatarUrl,_that.role,_that.termsAccepted,_that.termsVersionCurrent,_that.karmaPoints,_that.createdAt,_that.updatedAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -229,10 +233,10 @@ return $default(_that.id,_that.username,_that.email,_that.firstName,_that.lastNa
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String username,  String email,  String? firstName,  String? lastName,  bool isActive,  bool isVerified,  bool echoEnabled,  String echoPlan,  Map<String, dynamic>? echoConfig,  String? avatarUrl,  String role,  int karmaPoints,  DateTime createdAt,  DateTime? updatedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String username,  String email,  String? firstName,  String? lastName,  bool isActive,  bool isVerified,  bool echoEnabled,  String echoPlan,  Map<String, dynamic>? echoConfig,  String? avatarUrl,  String role,  bool termsAccepted,  String? termsVersionCurrent,  int karmaPoints,  DateTime createdAt,  DateTime? updatedAt)?  $default,) {final _that = this;
 switch (_that) {
 case _UserModel() when $default != null:
-return $default(_that.id,_that.username,_that.email,_that.firstName,_that.lastName,_that.isActive,_that.isVerified,_that.echoEnabled,_that.echoPlan,_that.echoConfig,_that.avatarUrl,_that.role,_that.karmaPoints,_that.createdAt,_that.updatedAt);case _:
+return $default(_that.id,_that.username,_that.email,_that.firstName,_that.lastName,_that.isActive,_that.isVerified,_that.echoEnabled,_that.echoPlan,_that.echoConfig,_that.avatarUrl,_that.role,_that.termsAccepted,_that.termsVersionCurrent,_that.karmaPoints,_that.createdAt,_that.updatedAt);case _:
   return null;
 
 }
@@ -244,7 +248,7 @@ return $default(_that.id,_that.username,_that.email,_that.firstName,_that.lastNa
 @JsonSerializable()
 
 class _UserModel extends UserModel {
-  const _UserModel({required this.id, required this.username, required this.email, this.firstName, this.lastName, this.isActive = true, this.isVerified = false, this.echoEnabled = false, this.echoPlan = 'free',  Map<String, dynamic>? echoConfig, this.avatarUrl, this.role = 'user', this.karmaPoints = 0, required this.createdAt, this.updatedAt}): _echoConfig = echoConfig,super._();
+  const _UserModel({required this.id, required this.username, required this.email, this.firstName, this.lastName, this.isActive = true, this.isVerified = false, this.echoEnabled = false, this.echoPlan = 'free',  Map<String, dynamic>? echoConfig, this.avatarUrl, this.role = 'user', this.termsAccepted = true, this.termsVersionCurrent, this.karmaPoints = 0, required this.createdAt, this.updatedAt}): _echoConfig = echoConfig,super._();
   factory _UserModel.fromJson(Map<String, dynamic> json) => _$UserModelFromJson(json);
 
 /// ID único (UUID).
@@ -280,6 +284,10 @@ class _UserModel extends UserModel {
 @override final  String? avatarUrl;
 /// Rol ('user' o 'admin').
 @override@JsonKey() final  String role;
+/// false si los términos cambiaron desde que los aceptó: hay que pedirlos de nuevo.
+@override@JsonKey() final  bool termsAccepted;
+/// Versión vigente de los términos, la que se envía al aceptarlos.
+@override final  String? termsVersionCurrent;
 /// Puntos de karma.
 @override@JsonKey() final  int karmaPoints;
 /// Fecha de creación.
@@ -300,18 +308,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _UserModel&&(identical(other.id, id) || other.id == id)&&(identical(other.username, username) || other.username == username)&&(identical(other.email, email) || other.email == email)&&(identical(other.firstName, firstName) || other.firstName == firstName)&&(identical(other.lastName, lastName) || other.lastName == lastName)&&(identical(other.isActive, isActive) || other.isActive == isActive)&&(identical(other.isVerified, isVerified) || other.isVerified == isVerified)&&(identical(other.echoEnabled, echoEnabled) || other.echoEnabled == echoEnabled)&&(identical(other.echoPlan, echoPlan) || other.echoPlan == echoPlan)&&const DeepCollectionEquality().equals(other.echoConfig, _echoConfig)&&(identical(other.avatarUrl, avatarUrl) || other.avatarUrl == avatarUrl)&&(identical(other.role, role) || other.role == role)&&(identical(other.karmaPoints, karmaPoints) || other.karmaPoints == karmaPoints)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _UserModel&&(identical(other.id, id) || other.id == id)&&(identical(other.username, username) || other.username == username)&&(identical(other.email, email) || other.email == email)&&(identical(other.firstName, firstName) || other.firstName == firstName)&&(identical(other.lastName, lastName) || other.lastName == lastName)&&(identical(other.isActive, isActive) || other.isActive == isActive)&&(identical(other.isVerified, isVerified) || other.isVerified == isVerified)&&(identical(other.echoEnabled, echoEnabled) || other.echoEnabled == echoEnabled)&&(identical(other.echoPlan, echoPlan) || other.echoPlan == echoPlan)&&const DeepCollectionEquality().equals(other.echoConfig, _echoConfig)&&(identical(other.avatarUrl, avatarUrl) || other.avatarUrl == avatarUrl)&&(identical(other.role, role) || other.role == role)&&(identical(other.termsAccepted, termsAccepted) || other.termsAccepted == termsAccepted)&&(identical(other.termsVersionCurrent, termsVersionCurrent) || other.termsVersionCurrent == termsVersionCurrent)&&(identical(other.karmaPoints, karmaPoints) || other.karmaPoints == karmaPoints)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,username,email,firstName,lastName,isActive,isVerified,echoEnabled,echoPlan,const DeepCollectionEquality().hash(_echoConfig),avatarUrl,role,karmaPoints,createdAt,updatedAt);
+    return Object.hash(runtimeType,id,username,email,firstName,lastName,isActive,isVerified,echoEnabled,echoPlan,const DeepCollectionEquality().hash(_echoConfig),avatarUrl,role,termsAccepted,termsVersionCurrent,karmaPoints,createdAt,updatedAt);
 }
 
 @override
 String toString() {
-    return 'UserModel(id: $id, username: $username, email: $email, firstName: $firstName, lastName: $lastName, isActive: $isActive, isVerified: $isVerified, echoEnabled: $echoEnabled, echoPlan: $echoPlan, echoConfig: $echoConfig, avatarUrl: $avatarUrl, role: $role, karmaPoints: $karmaPoints, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'UserModel(id: $id, username: $username, email: $email, firstName: $firstName, lastName: $lastName, isActive: $isActive, isVerified: $isVerified, echoEnabled: $echoEnabled, echoPlan: $echoPlan, echoConfig: $echoConfig, avatarUrl: $avatarUrl, role: $role, termsAccepted: $termsAccepted, termsVersionCurrent: $termsVersionCurrent, karmaPoints: $karmaPoints, createdAt: $createdAt, updatedAt: $updatedAt)';
 }
 
 
@@ -322,7 +330,7 @@ abstract mixin class _$UserModelCopyWith<$Res> implements $UserModelCopyWith<$Re
   factory _$UserModelCopyWith(_UserModel value, $Res Function(_UserModel) _then) = __$UserModelCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String username, String email, String? firstName, String? lastName, bool isActive, bool isVerified, bool echoEnabled, String echoPlan, Map<String, dynamic>? echoConfig, String? avatarUrl, String role, int karmaPoints, DateTime createdAt, DateTime? updatedAt
+ String id, String username, String email, String? firstName, String? lastName, bool isActive, bool isVerified, bool echoEnabled, String echoPlan, Map<String, dynamic>? echoConfig, String? avatarUrl, String role, bool termsAccepted, String? termsVersionCurrent, int karmaPoints, DateTime createdAt, DateTime? updatedAt
 });
 
 
@@ -339,7 +347,7 @@ class __$UserModelCopyWithImpl<$Res>
 
 /// Create a copy of UserModel
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? username = null,Object? email = null,Object? firstName = freezed,Object? lastName = freezed,Object? isActive = null,Object? isVerified = null,Object? echoEnabled = null,Object? echoPlan = null,Object? echoConfig = freezed,Object? avatarUrl = freezed,Object? role = null,Object? karmaPoints = null,Object? createdAt = null,Object? updatedAt = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? username = null,Object? email = null,Object? firstName = freezed,Object? lastName = freezed,Object? isActive = null,Object? isVerified = null,Object? echoEnabled = null,Object? echoPlan = null,Object? echoConfig = freezed,Object? avatarUrl = freezed,Object? role = null,Object? termsAccepted = null,Object? termsVersionCurrent = freezed,Object? karmaPoints = null,Object? createdAt = null,Object? updatedAt = freezed,}) {
   return _then(_UserModel(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,username: null == username ? _self.username : username // ignore: cast_nullable_to_non_nullable
@@ -353,7 +361,9 @@ as bool,echoPlan: null == echoPlan ? _self.echoPlan : echoPlan // ignore: cast_n
 as String,echoConfig: freezed == echoConfig ? _self._echoConfig : echoConfig // ignore: cast_nullable_to_non_nullable
 as Map<String, dynamic>?,avatarUrl: freezed == avatarUrl ? _self.avatarUrl : avatarUrl // ignore: cast_nullable_to_non_nullable
 as String?,role: null == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
-as String,karmaPoints: null == karmaPoints ? _self.karmaPoints : karmaPoints // ignore: cast_nullable_to_non_nullable
+as String,termsAccepted: null == termsAccepted ? _self.termsAccepted : termsAccepted // ignore: cast_nullable_to_non_nullable
+as bool,termsVersionCurrent: freezed == termsVersionCurrent ? _self.termsVersionCurrent : termsVersionCurrent // ignore: cast_nullable_to_non_nullable
+as String?,karmaPoints: null == karmaPoints ? _self.karmaPoints : karmaPoints // ignore: cast_nullable_to_non_nullable
 as int,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,updatedAt: freezed == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,

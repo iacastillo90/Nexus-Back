@@ -2,6 +2,7 @@ const request = require('supertest');
 const app = require('../../src/app');
 const { User, RefreshToken } = require('../../src/models');
 const tokenService = require('../../src/modules/auth/token.service');
+const { TERMS_VERSION } = require('../../src/modules/legal/legal.version');
 
 jest.mock('../../src/modules/auth/mailer.service', () => ({
     sendVerificationEmail: jest.fn().mockResolvedValue(true),
@@ -10,8 +11,8 @@ jest.mock('../../src/modules/auth/mailer.service', () => ({
 const mailer = require('../../src/modules/auth/mailer.service');
 
 const unique = Date.now();
-const alice = { email: `alice_${unique}@example.com`, username: `alice_${unique}`, password: 'Correct-horse-1' };
-const bob = { email: `bob_${unique}@example.com`, username: `bob_${unique}`, password: 'Battery-staple-2' };
+const alice = { email: `alice_${unique}@example.com`, username: `alice_${unique}`, password: 'Correct-horse-1', acceptTerms: true };
+const bob = { email: `bob_${unique}@example.com`, username: `bob_${unique}`, password: 'Battery-staple-2', acceptTerms: true };
 
 describe('Auth and user security', () => {
     let aliceSession;
@@ -50,6 +51,31 @@ describe('Auth and user security', () => {
             const stored = await User.findByPk(res.body.user.id);
             expect(stored.isPremium).toBe(false);
             await stored.destroy({ force: true });
+        });
+
+        it('requires accepting the terms and keeps the proof', async () => {
+            const noTerms = { email: `nt_${unique}@example.com`, username: `nt_${unique}`, password: 'Correct-horse-9' };
+            const refused = await request(app).post('/api/v1/auth/register').send(noTerms).expect(400);
+            expect(JSON.stringify(refused.body)).toMatch(/términos/);
+            await request(app).post('/api/v1/auth/register').send({ ...noTerms, acceptTerms: 'yes' }).expect(400);
+
+            const stored = await User.findByPk(aliceSession.user.id);
+            expect(stored.termsVersion).toBe(TERMS_VERSION);
+            expect(stored.termsAcceptedAt).toBeInstanceOf(Date);
+            expect(aliceSession.user.termsAccepted).toBe(true);
+        });
+
+        it('asks again when the terms change and records the new acceptance', async () => {
+            const auth = { Authorization: `Bearer ${aliceSession.token}` };
+            await User.update({ termsVersion: '2000-01-01' }, { where: { id: aliceSession.user.id } });
+            const before = await request(app).get('/api/v1/auth/me').set(auth).expect(200);
+            expect(before.body.termsAccepted).toBe(false);
+
+            await request(app).post('/api/v1/auth/accept-terms').set(auth).send({ version: '2000-01-01' }).expect(400);
+            await request(app).post('/api/v1/auth/accept-terms').send({ version: TERMS_VERSION }).expect(401);
+            const after = await request(app).post('/api/v1/auth/accept-terms').set(auth).send({ version: TERMS_VERSION }).expect(200);
+            expect(after.body.termsAccepted).toBe(true);
+            expect((await User.findByPk(aliceSession.user.id)).termsVersion).toBe(TERMS_VERSION);
         });
 
         it('rejects a short password', async () => {

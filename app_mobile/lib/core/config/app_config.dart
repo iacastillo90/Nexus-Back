@@ -60,6 +60,15 @@ class AppConfig {
   /// Página pública para pedir el borrado de la cuenta (la pide Google Play).
   static String get deleteAccountUrl => _legal('delete-account');
 
+  /// Normas de la comunidad (las piden las tiendas para apps con contenido de usuarios).
+  static String get communityUrl => _legal('community');
+
+  /// Edad mínima para usar Nexus; igual que LEGAL_MIN_AGE en el servidor.
+  static const int minAge = int.fromEnvironment('MIN_AGE', defaultValue: 16);
+
+  /// Correo de contacto y soporte que se muestra en Ajustes (SUPPORT_EMAIL).
+  static const String supportEmail = String.fromEnvironment('SUPPORT_EMAIL');
+
   static String _legal(String page) {
     if (publicUrl.isEmpty) return '';
     final base = publicUrl.endsWith('/') ? publicUrl.substring(0, publicUrl.length - 1) : publicUrl;

@@ -81,6 +81,21 @@ describe('Voice Cloning Integration', () => {
             expect(empty.status).toBe(400);
         });
 
+        it('refuses to clone without the express consent for the voice', async () => {
+            const filePath = path.join('uploads/samples/', 'test_no_consent.mp3');
+            fs.writeFileSync(filePath, 'dummy content');
+            const res = await request(app)
+                .post('/api/v1/voice/clone')
+                .set('Authorization', `Bearer ${authToken}`)
+                .field('name', 'Sin permiso')
+                .attach('samples', filePath);
+            expect(res.status).toBe(400);
+            expect(res.body.message).toMatch(/autorizar/);
+            expect(mockProvider.addVoice).not.toHaveBeenCalled();
+            expect(await VoiceProfile.count({ where: { userId: user.id } })).toBe(0);
+            if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+        });
+
         it('should create a voice profile', async () => {
             // Create a dummy file
             const filePath = path.join('uploads/samples/', 'test_sample.mp3');
@@ -90,6 +105,7 @@ describe('Voice Cloning Integration', () => {
                 .post('/api/v1/voice/clone')
                 .set('Authorization', `Bearer ${authToken}`)
                 .field('name', 'My Test Voice')
+                .field('consent', 'true')
                 .attach('samples', filePath);
 
             expect(res.status).toBe(200);
@@ -107,9 +123,36 @@ describe('Voice Cloning Integration', () => {
             const profile = await VoiceProfile.findOne({ where: { userId: user.id } });
             expect(profile).toBeDefined();
             expect(profile.elevenLabsVoiceId).toBe('mock_elevenlabs_voice_id');
+            expect(profile.consentAt).toBeInstanceOf(Date);
 
             // Cleanup
             fs.unlinkSync(filePath);
+        });
+    });
+
+    describe('DELETE /api/v1/voice/profile', () => {
+        it('deletes the cloned voice here and in ElevenLabs', async () => {
+            const ElevenLabsProvider = require('../../src/services/ai/providers/elevenlabs.provider');
+            const spy = jest.spyOn(ElevenLabsProvider.prototype, 'deleteVoice').mockResolvedValue(true);
+            await VoiceProfile.findOrCreate({
+                where: { userId: user.id },
+                defaults: { elevenLabsVoiceId: 'voz-a-borrar', status: 'ready', consentAt: new Date() },
+            });
+
+            const res = await request(app)
+                .delete('/api/v1/voice/profile')
+                .set('Authorization', `Bearer ${authToken}`)
+                .expect(200);
+            expect(res.body.data.deleted).toBe(true);
+            expect(spy).toHaveBeenCalledWith(expect.any(String));
+            expect(await VoiceProfile.count({ where: { userId: user.id } })).toBe(0);
+
+            const again = await request(app)
+                .delete('/api/v1/voice/profile')
+                .set('Authorization', `Bearer ${authToken}`)
+                .expect(200);
+            expect(again.body.data.deleted).toBe(false);
+            spy.mockRestore();
         });
     });
 

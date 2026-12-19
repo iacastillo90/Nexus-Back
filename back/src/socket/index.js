@@ -13,18 +13,23 @@ function setupSocketHandlers(io) {
     // Middleware de autenticación
     io.use(authenticateSocket);
 
-    io.on('connection', async (socket) => {
+    // Los handlers se registran antes de cualquier await: un evento que el
+    // cliente envía apenas conecta (por ejemplo join:feed) no se pierde.
+    io.on('connection', (socket) => {
         logger.info(`[Socket.IO] User ${socket.username} connected (${socket.id})`);
-
-        // Marcar usuario como online
-        const cameOnline = await presenceService.setUserOnline(socket.userId, socket.id);
 
         // Unir al usuario a su sala personal (para notificaciones y mensajes)
         socket.join(`user:${socket.userId}`);
 
         // Chat en vivo
         chatRealtime.register(socket);
-        if (cameOnline) chatRealtime.announcePresence(socket.userId, true).catch(() => {});
+
+        // Marcar usuario como online, sin frenar el registro de handlers.
+        const online = presenceService.setUserOnline(socket.userId, socket.id)
+            .then((cameOnline) => {
+                if (cameOnline) chatRealtime.announcePresence(socket.userId, true).catch(() => {});
+            })
+            .catch((error) => logger.warn(`[Socket.IO] Presencia no disponible: ${error.message}`));
 
         // --- Event Handlers ---
 
@@ -64,8 +69,14 @@ function setupSocketHandlers(io) {
         // Desconexión
         socket.on('disconnect', async () => {
             logger.info(`[Socket.IO] User ${socket.username} disconnected (${socket.id})`);
-            const wentOffline = await presenceService.setUserOffline(socket.userId, socket.id);
-            if (wentOffline) chatRealtime.announcePresence(socket.userId, false).catch(() => {});
+            // Primero termina de marcarlo online, para no dejarlo online tras irse.
+            await online;
+            try {
+                const wentOffline = await presenceService.setUserOffline(socket.userId, socket.id);
+                if (wentOffline) chatRealtime.announcePresence(socket.userId, false).catch(() => {});
+            } catch (error) {
+                logger.warn(`[Socket.IO] Presencia no disponible: ${error.message}`);
+            }
         });
     });
 

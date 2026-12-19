@@ -134,7 +134,10 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen> {
           Text(
             'La suscripción se renueva sola al final de cada período, al mismo '
             'precio, hasta que la canceles. Puedes cancelarla cuando quieras en '
-            'los ajustes de tu cuenta de Google Play o del App Store.',
+            'los ajustes de tu cuenta de Google Play o del App Store, y sigue '
+            'activa hasta el final del período pagado. Como el servicio empieza '
+            'apenas pagas, la suscripción no tiene derecho a retracto (art. 3 bis, '
+            'Ley 19.496). Esto no afecta tus demás derechos ni los reembolsos de la tienda.',
             style: AppTypography.bodySmall.copyWith(color: AppColors.textTertiary),
           ),
           const SizedBox(height: AppDimensions.space8),

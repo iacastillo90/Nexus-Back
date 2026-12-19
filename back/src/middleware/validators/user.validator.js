@@ -26,7 +26,13 @@ const createUserSchema = z.object({
         password,
         firstName: name.optional(),
         lastName: name.optional(),
+        // Constancia de que aceptó los términos y la privacidad (y declara tener la edad mínima).
+        acceptTerms: z.literal(true, { error: 'Debes aceptar los términos y la política de privacidad.' }),
     }),
+});
+
+const acceptTermsSchema = z.object({
+    body: z.object({ version: z.string().trim().min(1).max(20) }),
 });
 
 const loginUserSchema = z.object({
@@ -112,6 +118,7 @@ module.exports = {
     userRefParamSchema,
     updateProfileSchema,
     createUserSchema,
+    acceptTermsSchema,
     loginUserSchema,
     updateUserSchema,
     userIdParamSchema,

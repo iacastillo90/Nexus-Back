@@ -54,6 +54,12 @@ abstract class UserEntity with _$UserEntity {
     /// Rol ('user' o 'admin').
     @Default('user') String role,
 
+    /// false si los términos cambiaron desde que los aceptó: hay que pedirlos de nuevo.
+    @Default(true) bool termsAccepted,
+
+    /// Versión vigente de los términos, la que se envía al aceptarlos.
+    String? termsVersionCurrent,
+
     /// Puntos de karma.
     @Default(0) int karmaPoints,
 

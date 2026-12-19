@@ -19,6 +19,8 @@ _UserModel _$UserModelFromJson(Map<String, dynamic> json) => _UserModel(
   echoConfig: json['echoConfig'] as Map<String, dynamic>?,
   avatarUrl: json['avatarUrl'] as String?,
   role: json['role'] as String? ?? 'user',
+  termsAccepted: json['termsAccepted'] as bool? ?? true,
+  termsVersionCurrent: json['termsVersionCurrent'] as String?,
   karmaPoints: (json['karmaPoints'] as num?)?.toInt() ?? 0,
   createdAt: DateTime.parse(json['createdAt'] as String),
   updatedAt: json['updatedAt'] == null
@@ -40,6 +42,8 @@ Map<String, dynamic> _$UserModelToJson(_UserModel instance) =>
       'echoConfig': instance.echoConfig,
       'avatarUrl': instance.avatarUrl,
       'role': instance.role,
+      'termsAccepted': instance.termsAccepted,
+      'termsVersionCurrent': instance.termsVersionCurrent,
       'karmaPoints': instance.karmaPoints,
       'createdAt': instance.createdAt.toIso8601String(),
       'updatedAt': instance.updatedAt?.toIso8601String(),

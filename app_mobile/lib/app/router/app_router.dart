@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/utils/time_format.dart';
 import '../../core/widgets/state_views.dart';
 import '../../features/auth/presentation/providers/auth_providers.dart';
+import '../../features/auth/domain/entities/user_entity.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/onboarding_screen.dart';
 import '../../features/auth/presentation/screens/register_screen.dart';
@@ -23,6 +24,7 @@ import '../../features/feed/presentation/screens/feed_screen.dart';
 import '../../features/feed/presentation/screens/post_detail_screen.dart';
 import '../../features/home/presentation/screens/explore_screen.dart';
 import '../../features/home/presentation/screens/main_screen.dart';
+import '../../features/legal/terms_update_screen.dart';
 import '../../features/moderation/admin_reports_screen.dart';
 import '../../features/moderation/blocked_users_screen.dart';
 import '../../features/notifications/presentation/screens/notifications_screen.dart';
@@ -66,7 +68,12 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       final signedIn = auth.value != null;
       final isPublic = _publicPaths.contains(location);
       if (!signedIn && !isPublic) return '/auth/login';
-      if (signedIn && location.startsWith('/auth')) return '/home';
+      // Términos nuevos: hay que aceptarlos antes de seguir.
+      final user = auth.value;
+      if (user is UserEntity && !user.termsAccepted) {
+        return location == '/legal/accept' ? null : '/legal/accept';
+      }
+      if (signedIn && (location.startsWith('/auth') || location == '/legal/accept')) return '/home';
       return null;
     },
     routes: [
@@ -74,6 +81,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingScreen()),
       GoRoute(path: '/auth/login', builder: (_, _) => const LoginScreen()),
       GoRoute(path: '/auth/register', builder: (_, _) => const RegisterScreen()),
+      GoRoute(path: '/legal/accept', builder: (_, _) => const TermsUpdateScreen()),
 
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => MainScreen(navigationShell: shell),

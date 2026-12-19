@@ -64,6 +64,8 @@ class AuthRemoteDataSource {
           'username': username,
           'email': email,
           'password': password,
+          // La pantalla de registro no deja seguir sin marcar la casilla.
+          'acceptTerms': true,
         },
       );
 
