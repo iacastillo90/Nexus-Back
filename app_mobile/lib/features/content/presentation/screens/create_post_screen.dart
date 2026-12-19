@@ -12,6 +12,7 @@ import '../../../reality_layers/presentation/providers/layer_providers.dart';
 import '../../../feed/domain/entities/post_visibility.dart';
 import '../providers/content_providers.dart';
 import '../widgets/media_preview_grid.dart';
+import '../../../ai/presentation/draft_check_sheet.dart';
 import '../widgets/upload_progress_indicator.dart';
 
 /// Nueva publicación: texto, fotos, capa opcional y ubicación opcional.
@@ -288,7 +289,20 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
                   'Guarda tu ubicación actual con la publicación.',
                 ),
               ),
-              const SizedBox(height: AppDimensions.space16),
+              ValueListenableBuilder<TextEditingValue>(
+                valueListenable: _contentController,
+                builder: (context, value, _) => Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: busy || value.text.trim().isEmpty
+                        ? null
+                        : () => showDraftCheck(context, value.text.trim()),
+                    icon: const Icon(Icons.auto_awesome),
+                    label: const Text('Revisar tono y alcance'),
+                  ),
+                ),
+              ),
+              const SizedBox(height: AppDimensions.space8),
               Row(
                 children: [
                   Expanded(

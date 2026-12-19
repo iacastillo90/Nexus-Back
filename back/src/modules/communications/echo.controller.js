@@ -10,9 +10,7 @@ async function predictReaction(req, res, next) {
         const { content } = req.body;
         const userId = req.user.id;
 
-        const prediction = await EchoService.predictPostReaction(userId, content, {
-            includeAdvice: true
-        });
+        const prediction = await EchoService.predictPostReaction(userId, content);
 
         logger.info('[EchoController] Prediction generated', { userId });
 

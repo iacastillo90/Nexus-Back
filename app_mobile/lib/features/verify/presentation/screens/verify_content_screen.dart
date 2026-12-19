@@ -8,6 +8,8 @@ import '../../domain/entities/verification_result_entity.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/theme/app_dimensions.dart';
+import 'package:image_picker/image_picker.dart';
+import '../../../ai/data/ai_datasource.dart';
 import '../providers/verify_providers.dart';
 
 /// Verifica una publicación escaneando su código QR o escribiendo su ADN.
@@ -51,6 +53,11 @@ class _VerifyContentScreenState extends ConsumerState<VerifyContentScreen> {
           ),
         ),
         actions: [
+          IconButton(
+            tooltip: 'Revisar una imagen',
+            icon: const Icon(Icons.image_search),
+            onPressed: _checkImage,
+          ),
           IconButton(
             tooltip: 'Escribir el código',
             icon: const Icon(Icons.keyboard),
@@ -120,6 +127,24 @@ class _VerifyContentScreenState extends ConsumerState<VerifyContentScreen> {
     controller.dispose();
     if (code == null || code.trim().isEmpty || !mounted) return;
     await ref.read(verificationResultProvider.notifier).verifyById(code);
+  }
+
+  /// Revisa si una imagen de la galería ya se publicó en Nexus.
+  Future<void> _checkImage() async {
+    final image = await ImagePicker().pickImage(source: ImageSource.gallery);
+    if (image == null || !mounted) return;
+    try {
+      final check = await ref.read(aiDataSourceProvider).checkMedia(image.path);
+      if (!mounted) return;
+      if (check.isDuplicate && check.originalDna != null) {
+        showMessage(context, 'Esta imagen ya se publicó en Nexus. Te mostramos el original.');
+        await ref.read(verificationResultProvider.notifier).verifyById(check.originalDna!);
+      } else {
+        showMessage(context, 'No encontramos esta imagen publicada en Nexus.');
+      }
+    } catch (e) {
+      if (mounted) showError(context, e);
+    }
   }
 
   Widget _buildScanner() {

@@ -20,7 +20,7 @@ jest.mock('../../src/services/quota.service', () => ({
 }));
 
 const app = require('../../src/app');
-const { User } = require('../../src/models');
+const { User, Post, Comment, Block } = require('../../src/models');
 
 describe('Echo Features Integration', () => {
     let user;
@@ -72,6 +72,55 @@ describe('Echo Features Integration', () => {
             expect(res.body.data.sentiment).toBe('positive');
         });
 
+    });
+
+    it('rejects an empty draft with a Spanish message', async () => {
+        const res = await request(app)
+            .post('/api/v1/echo/predict')
+            .set('Authorization', `Bearer ${authToken}`)
+            .send({ content: '   ' })
+            .expect(400);
+        expect(JSON.stringify(res.body)).toMatch(/Escribe el texto/);
+    });
+
+    describe('GET /api/v1/echo/summarize/:postId', () => {
+        let other;
+        let otherToken;
+        beforeAll(async () => {
+            other = await User.create({ username: `echo_o_${Date.now()}`, email: `echo_o_${Date.now()}@example.com`, passwordHash: 'x' });
+            otherToken = signTestToken({ id: other.id, username: other.username });
+        });
+        afterAll(async () => {
+            await User.destroy({ where: { id: other.id }, force: true });
+        });
+
+        it('summarizes visible comments and leaves out blocked accounts', async () => {
+            const post = await Post.create({ userId: user.id, content: 'Pregunta abierta', visibility: 'PUBLIC' });
+            await Comment.create({ postId: post.id, userId: user.id, content: 'Me encanta' });
+            await Comment.create({ postId: post.id, userId: other.id, content: 'No estoy de acuerdo' });
+            await Block.create({ blockerId: user.id, blockedId: other.id });
+            mockProvider.generateText.mockResolvedValueOnce(JSON.stringify({ summary: 'Gusta.', keyPoints: ['Le gusta'], sentiment: 'happy' }));
+
+            const res = await request(app)
+                .get(`/api/v1/echo/summarize/${post.id}`)
+                .set('Authorization', `Bearer ${authToken}`)
+                .expect(200);
+            expect(res.body.data).toMatchObject({ summary: 'Gusta.', sentiment: 'neutral', commentCount: 1 });
+            expect(mockProvider.generateText.mock.calls[0][1]).not.toMatch(/No estoy de acuerdo/);
+            await Block.destroy({ where: { blockerId: user.id } });
+        });
+
+        it('does not summarize a post the viewer cannot see', async () => {
+            const hidden = await Post.create({ userId: user.id, content: 'Solo yo', visibility: 'PRIVATE' });
+            await request(app)
+                .get(`/api/v1/echo/summarize/${hidden.id}`)
+                .set('Authorization', `Bearer ${otherToken}`)
+                .expect(404);
+            await request(app)
+                .get('/api/v1/echo/summarize/no-es-un-id')
+                .set('Authorization', `Bearer ${otherToken}`)
+                .expect(400);
+        });
     });
 
     describe('POST /api/v1/echo/auto-reply', () => {

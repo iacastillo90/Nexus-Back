@@ -34,6 +34,7 @@ import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/reality_layers/presentation/screens/ar_view_screen.dart';
 import '../../features/reality_layers/presentation/screens/nearby_screen.dart';
 import '../../features/feed/presentation/screens/post_list_screen.dart';
+import '../../features/ai/presentation/social_graph_screen.dart';
 import '../../features/challenges/presentation/screens/create_challenge_screen.dart';
 import '../../features/profile/presentation/screens/follow_list_screen.dart';
 import '../../features/search/presentation/screens/search_screen.dart';
@@ -170,6 +171,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
           ),
         ],
       ),
+      GoRoute(path: '/network', builder: (_, _) => const SocialGraphScreen()),
       GoRoute(
         path: '/saved',
         builder: (_, _) => const PostListScreen(source: PostListSource.saved),

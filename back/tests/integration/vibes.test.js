@@ -75,10 +75,10 @@ describe('Vibes Dashboard Integration', () => {
         }
     });
 
-    describe('GET /api/v1/vibes/dashboard', () => {
+    describe('GET /api/v1/vibes/user/:userId', () => {
         it('should return user vibe stats', async () => {
             const res = await request(app)
-                .get('/api/v1/vibes/dashboard')
+                .get(`/api/v1/vibes/user/${user.id}`)
                 .set('Authorization', `Bearer ${authToken}`);
 
             expect(res.status).toBe(200);

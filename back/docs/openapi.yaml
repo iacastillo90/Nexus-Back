@@ -1548,31 +1548,11 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
-  /vibes/dashboard:
-    get:
-      tags:
-        - Vibras
-      summary: Mis estadísticas de ánimo (forma anterior)
-      responses:
-        '200':
-          description: Correcto
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  success:
-                    type: boolean
-                  data: {}
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
   /vibes/community:
     get:
       tags:
         - Vibras
-      summary: Sentimiento de la comunidad (forma anterior)
+      summary: Tono de las publicaciones de la comunidad (positivas, neutras y negativas)
       responses:
         '200':
           description: Correcto

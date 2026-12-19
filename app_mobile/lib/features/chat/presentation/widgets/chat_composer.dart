@@ -10,7 +10,12 @@ class ChatComposer extends StatefulWidget {
     this.enabled = true,
     this.hint = 'Escribe un mensaje',
     this.maxLength = 4000,
+    this.controller,
   });
+
+  /// Para que la pantalla pueda escribir en la caja (por ejemplo, una
+  /// respuesta sugerida). Si no se pasa, la caja usa uno propio.
+  final TextEditingController? controller;
 
   /// Devuelve false si no se pudo enviar: el texto vuelve al campo.
   final Future<bool?> Function(String text) onSend;
@@ -24,12 +29,24 @@ class ChatComposer extends StatefulWidget {
 }
 
 class _ChatComposerState extends State<ChatComposer> {
-  final _controller = TextEditingController();
+  late final TextEditingController _controller = widget.controller ?? TextEditingController();
   bool _hasText = false;
 
   @override
+  void initState() {
+    super.initState();
+    _controller.addListener(_syncHasText);
+  }
+
+  void _syncHasText() {
+    final has = _controller.text.trim().isNotEmpty;
+    if (has != _hasText && mounted) setState(() => _hasText = has);
+  }
+
+  @override
   void dispose() {
-    _controller.dispose();
+    _controller.removeListener(_syncHasText);
+    if (widget.controller == null) _controller.dispose();
     super.dispose();
   }
 
