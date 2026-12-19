@@ -87,9 +87,14 @@ cuenta queda borrada igual y el fallo queda en el log.
 **Roles.** `user`, `moderator` y `admin`; una migración los crea. Para
 cambiar el rol de una cuenta: `npm run user:role -- <correo o usuario> admin`.
 
-**Páginas legales** (`modules/legal/legal.pages.js`). Términos, privacidad y
-cómo borrar la cuenta, en `/legal/*`. Son un borrador hasta que
-`LEGAL_REVIEWED=true`.
+**Páginas legales y consentimientos** (`modules/legal`). Términos, privacidad,
+normas de la comunidad y cómo borrar la cuenta, en `/legal/*`, escritos para
+la ley chilena (19.496, 19.628 y 21.719) y las tiendas. El registro exige
+`acceptTerms: true` y guarda qué versión se aceptó y cuándo; si
+`TERMS_VERSION` cambia, la sesión trae `termsAccepted: false` y la app pide
+aceptar la nueva (`POST /auth/accept-terms`). Clonar la voz, que es un dato
+biométrico, exige `consent=true` y guarda la fecha; `DELETE /voice/profile`
+la borra.
 
 **Errores.** Todas las respuestas de error tienen `message` en español y un
 `code` estable cuando la app tiene que reaccionar (por ejemplo, cuotas).

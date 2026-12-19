@@ -39,6 +39,16 @@ class VoiceController {
         }
     }
 
+    /** Borra la voz clonada del usuario, aquí y en ElevenLabs. */
+    async deleteProfile(req, res, next) {
+        try {
+            const deleted = await voiceService.deleteProfile(req.user.id);
+            res.json({ success: true, data: { deleted } });
+        } catch (error) {
+            next(error);
+        }
+    }
+
     /** Estado de la voz clonada del usuario, o null si aún no tiene. */
     async getProfile(req, res, next) {
         try {

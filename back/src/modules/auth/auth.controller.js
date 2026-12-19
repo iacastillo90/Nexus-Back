@@ -62,6 +62,15 @@ async function me(req, res, next) {
     }
 }
 
+/** POST /auth/accept-terms — acepta la versión vigente de los términos. */
+async function acceptTerms(req, res, next) {
+    try {
+        res.status(200).json(await userService.acceptTerms(req.user.id, req.body.version));
+    } catch (error) {
+        next(error);
+    }
+}
+
 async function changePassword(req, res, next) {
     try {
         await userService.changePassword(req.user.id, req.body);
@@ -110,6 +119,7 @@ async function resendVerification(req, res, next) {
 
 module.exports = {
     register,
+    acceptTerms,
     login,
     refresh,
     logout,

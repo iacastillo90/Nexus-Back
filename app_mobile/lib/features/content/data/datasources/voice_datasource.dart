@@ -42,10 +42,12 @@ class VoiceDataSource {
   }
 
   /// Sube las grabaciones (m4a) y crea o reemplaza la voz del usuario.
+  /// Solo se llama después de que la persona autorizó el uso de su voz.
   Future<VoiceProfileStatus> clone(List<String> samplePaths) async {
     try {
       final form = FormData.fromMap({
         'name': 'Mi voz',
+        'consent': 'true',
         'samples': [
           for (var i = 0; i < samplePaths.length; i++)
             await MultipartFile.fromFile(
@@ -65,6 +67,15 @@ class VoiceDataSource {
       );
       return VoiceProfileStatus.fromJson(
           Map<String, dynamic>.from(res.data as Map));
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
+  /// Borra la voz clonada del usuario (aquí y en ElevenLabs).
+  Future<void> deleteVoice() async {
+    try {
+      await dio.delete('/voice/profile');
     } on DioException catch (e) {
       throw ApiException.fromDio(e);
     }

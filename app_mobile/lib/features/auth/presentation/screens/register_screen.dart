@@ -285,7 +285,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       Expanded(
                         child: Text.rich(
                           TextSpan(
-                            text: 'Acepto los ',
+                            text: 'Tengo ${AppConfig.minAge} años o más y acepto los ',
                             style: AppTypography.bodySmall,
                             children: [
                               _link('Términos', AppConfig.termsUrl, _termsTap),

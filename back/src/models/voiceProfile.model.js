@@ -43,6 +43,12 @@ module.exports = (sequelize) => {
             defaultValue: 'pending',
             allowNull: false
         },
+        // Cuándo autorizó usar su voz (dato biométrico) para clonarla.
+        consentAt: {
+            type: DataTypes.DATE,
+            allowNull: true,
+            field: 'consent_at'
+        },
         samples: {
             type: DataTypes.JSON, // Array of URLs
             defaultValue: [],

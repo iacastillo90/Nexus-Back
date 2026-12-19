@@ -61,7 +61,10 @@ const env = cleanEnv(process.env, {
   // Firma las huellas de contenido (Content DNA). Obligatorio en producción.
   CONTENT_DNA_SECRET: str({ devDefault: 'dev-only-content-dna-secret' }),
   // Páginas legales (/legal/*): quién opera el servicio y cómo contactarlo.
-  LEGAL_NAME: str({ default: 'Nexus' }),
+  LEGAL_NAME: str({ default: '' }),
+  // RUT y domicilio del responsable (Ley 19.496 y Ley 19.628/21.719 piden identificarlo).
+  LEGAL_TAX_ID: str({ default: '' }),
+  LEGAL_ADDRESS: str({ default: '' }),
   SUPPORT_EMAIL: str({ default: '' }),
   LEGAL_MIN_AGE: num({ default: 16 }),
   // Mientras sea false, las páginas legales muestran que son un borrador.
@@ -118,6 +121,8 @@ const config = {
   },
   legal: {
     name: env.LEGAL_NAME,
+    taxId: env.LEGAL_TAX_ID,
+    address: env.LEGAL_ADDRESS,
     supportEmail: env.SUPPORT_EMAIL,
     minAge: env.LEGAL_MIN_AGE,
     reviewed: env.LEGAL_REVIEWED,

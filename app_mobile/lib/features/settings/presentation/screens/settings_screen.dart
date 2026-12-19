@@ -65,6 +65,18 @@ class SettingsScreen extends ConsumerWidget {
             onTap: () => context.push('/notifications'),
           ),
 
+          if (AppConfig.supportEmail.isNotEmpty) ...[
+            const SizedBox(height: 24),
+            _buildSectionHeader('AYUDA'),
+            _buildSettingsTile(
+              context,
+              icon: Icons.support_agent_outlined,
+              title: 'Contacto y soporte',
+              subtitle: 'Escríbenos para reportar un problema o ejercer tus derechos',
+              onTap: () => _open('mailto:${AppConfig.supportEmail}'),
+            ),
+          ],
+
           if (AppConfig.termsUrl.isNotEmpty || AppConfig.privacyUrl.isNotEmpty) ...[
             const SizedBox(height: 24),
             _buildSectionHeader('LEGAL'),
@@ -81,6 +93,13 @@ class SettingsScreen extends ConsumerWidget {
                 icon: Icons.privacy_tip_outlined,
                 title: 'Política de privacidad',
                 onTap: () => _open(AppConfig.privacyUrl),
+              ),
+            if (AppConfig.communityUrl.isNotEmpty)
+              _buildSettingsTile(
+                context,
+                icon: Icons.groups_outlined,
+                title: 'Normas de la comunidad',
+                onTap: () => _open(AppConfig.communityUrl),
               ),
           ],
 

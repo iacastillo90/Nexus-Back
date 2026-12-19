@@ -7,6 +7,7 @@ const userRepository = require('../../repositories/userRepository');
 const roleRepository = require('../../repositories/roleRepository');
 const tokenService = require('../auth/token.service');
 const accountCleanup = require('../../services/accountCleanup.service');
+const { TERMS_VERSION } = require('../legal/legal.version');
 const logger = require('../../utils/logger');
 const {
     ConflictError,
@@ -38,6 +39,9 @@ function toUserDTO(user, isSelf = false) {
     }
     if (isSelf) {
         dto.role = typeof data.role === 'string' ? data.role : data.role?.name || 'user';
+        // false: los términos cambiaron desde que los aceptó; la app los pide de nuevo.
+        dto.termsAccepted = data.termsVersion === TERMS_VERSION;
+        dto.termsVersionCurrent = TERMS_VERSION;
     }
     return dto;
 }
@@ -59,6 +63,7 @@ async function sendVerification(user) {
  * @throws {ConflictError} Si el email o username ya están en uso.
  */
 async function registerUser({ email, username, password, firstName, lastName }) {
+    // La validación ya exigió acceptTerms: true; aquí queda la constancia.
     const existingUser = await userRepository.findByEmailOrUsername({ email, username });
     if (existingUser) {
         const field = existingUser.email === email ? 'Email' : 'Username';
@@ -77,6 +82,8 @@ async function registerUser({ email, username, password, firstName, lastName }) 
         roleId: defaultRole.id,
         firstName: firstName || null,
         lastName: lastName || null,
+        termsVersion: TERMS_VERSION,
+        termsAcceptedAt: new Date(),
     });
 
     await sendVerification(created);
@@ -229,6 +236,19 @@ async function verifyEmail(token) {
     }
 }
 
+/**
+ * Registra que la persona aceptó la versión vigente de los términos.
+ * @param {string} version - La que la app mostró; debe ser la vigente.
+ */
+async function acceptTerms(userId, version) {
+    if (version !== TERMS_VERSION) {
+        throw new ValidationError('Los términos cambiaron. Vuelve a abrirlos y acéptalos de nuevo.');
+    }
+    const { User } = require('../../models');
+    await User.update({ termsVersion: TERMS_VERSION, termsAcceptedAt: new Date() }, { where: { id: userId } });
+    return getUserById(userId, { isSelf: true });
+}
+
 /** Reenvía la verificación al usuario con sesión. */
 async function resendVerification(userId) {
     const user = await userRepository.findById(userId);
@@ -264,4 +284,5 @@ module.exports = {
     verifyEmail,
     resendVerification,
     deleteUser,
+    acceptTerms,
 };

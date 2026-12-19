@@ -9,7 +9,7 @@ jest.mock('../../src/modules/auth/mailer.service', () => ({
 }));
 
 const unique = Date.now();
-const carla = { email: `carla_${unique}@example.com`, username: `carla_${unique}`, password: 'First-password-1' };
+const carla = { email: `carla_${unique}@example.com`, username: `carla_${unique}`, password: 'First-password-1', acceptTerms: true };
 
 describe('Email link pages', () => {
     let userId;

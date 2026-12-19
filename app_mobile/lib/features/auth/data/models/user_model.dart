@@ -53,6 +53,12 @@ abstract class UserModel with _$UserModel {
     /// Rol ('user' o 'admin').
     @Default('user') String role,
 
+    /// false si los términos cambiaron desde que los aceptó: hay que pedirlos de nuevo.
+    @Default(true) bool termsAccepted,
+
+    /// Versión vigente de los términos, la que se envía al aceptarlos.
+    String? termsVersionCurrent,
+
     /// Puntos de karma.
     @Default(0) int karmaPoints,
 
@@ -84,6 +90,8 @@ abstract class UserModel with _$UserModel {
       echoConfig: echoConfig,
       avatarUrl: avatarUrl,
       role: role,
+      termsAccepted: termsAccepted,
+      termsVersionCurrent: termsVersionCurrent,
       karmaPoints: karmaPoints,
       createdAt: createdAt,
       updatedAt: updatedAt,
@@ -105,6 +113,8 @@ abstract class UserModel with _$UserModel {
       echoConfig: entity.echoConfig,
       avatarUrl: entity.avatarUrl,
       role: entity.role,
+      termsAccepted: entity.termsAccepted,
+      termsVersionCurrent: entity.termsVersionCurrent,
       karmaPoints: entity.karmaPoints,
       createdAt: entity.createdAt,
       updatedAt: entity.updatedAt,

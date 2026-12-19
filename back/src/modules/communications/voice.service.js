@@ -35,6 +35,21 @@ class VoiceService {
         return VoiceProfile.findOne({ where: { userId } });
     }
 
+    /**
+     * Borra la voz clonada: primero en ElevenLabs, después el perfil.
+     * @returns {Promise<boolean>} true si había una voz.
+     */
+    async deleteProfile(userId) {
+        const profile = await VoiceProfile.findOne({ where: { userId } });
+        if (!profile) return false;
+        if (profile.elevenLabsVoiceId) {
+            const ElevenLabsProvider = require('../../services/ai/providers/elevenlabs.provider');
+            await new ElevenLabsProvider().deleteVoice(profile.elevenLabsVoiceId);
+        }
+        await profile.destroy();
+        return true;
+    }
+
     async createVoiceProfile(userId, name, samplePaths) {
         try {
             const user = await User.findByPk(userId);
@@ -54,10 +69,12 @@ class VoiceService {
                 profile.elevenLabsVoiceId = voiceId;
                 profile.samples = samplePaths.map((p) => path.basename(p));
                 profile.status = 'ready';
+                profile.consentAt = new Date();
                 await profile.save();
             } else {
                 profile = await VoiceProfile.create({
                     userId,
+                    consentAt: new Date(),
                     elevenLabsVoiceId: voiceId,
                     status: 'ready',
                     samples: samplePaths.map((p) => path.basename(p))

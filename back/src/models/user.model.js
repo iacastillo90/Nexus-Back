@@ -68,6 +68,17 @@ module.exports = (sequelize) => {
         type: DataTypes.DATE,
         allowNull: true,
       },
+      // Versión de los términos que aceptó y cuándo (prueba del consentimiento).
+      termsVersion: {
+        type: DataTypes.STRING(20),
+        allowNull: true,
+        field: 'terms_version',
+      },
+      termsAcceptedAt: {
+        type: DataTypes.DATE,
+        allowNull: true,
+        field: 'terms_accepted_at',
+      },
       emailVerifiedAt: {
         type: DataTypes.DATE,
         allowNull: true,

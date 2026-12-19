@@ -137,11 +137,21 @@ Ver `app_mobile/README.md`. Para producción compila con
 ```
 
 Con `PUBLIC_URL`, la app enlaza a las páginas legales del propio servidor:
-`/legal/terms`, `/legal/privacy` y `/legal/delete-account` (esta última es
-la que pide Google Play para el borrado de cuentas). `TERMS_URL` y
-`PRIVACY_URL` solo hacen falta si los textos viven en otro sitio. Son un
-borrador: revísalos con un abogado, completa `LEGAL_NAME` y `SUPPORT_EMAIL`
-en el `.env` y pon `LEGAL_REVIEWED=true`.
+`/legal/terms`, `/legal/privacy`, `/legal/community` y
+`/legal/delete-account` (esta última es la que pide Google Play para el
+borrado de cuentas). `TERMS_URL` y `PRIVACY_URL` solo hacen falta si los
+textos viven en otro sitio. Agrega también `"SUPPORT_EMAIL"` (contacto que
+la app muestra en Ajustes, lo piden las tiendas) y, si cambias la edad
+mínima, `"MIN_AGE"` igual a `LEGAL_MIN_AGE`.
+
+En el `.env` del servidor completa `LEGAL_NAME` (razón social),
+`LEGAL_TAX_ID` (RUT), `LEGAL_ADDRESS` (domicilio) y `SUPPORT_EMAIL`. Mientras
+falten, las páginas muestran "[… por completar]". Cuando estén completas y
+revisadas, pon `LEGAL_REVIEWED=true`.
+
+Si cambias un texto legal de forma relevante, sube `TERMS_VERSION` en
+`back/src/modules/legal/legal.version.js`: la app le pide a cada persona
+aceptar la versión nueva antes de seguir.
 
 El ícono es provisional (`app_mobile/assets/images`). Para cambiarlo,
 reemplaza `app_icon.png` (1024 × 1024), `app_icon_foreground.png` y

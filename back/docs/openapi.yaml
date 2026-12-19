@@ -164,6 +164,35 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
+  /auth/accept-terms:
+    post:
+      tags:
+        - Cuenta
+      summary: Aceptar la versión vigente de los términos
+      description: Si `termsAccepted` es false en la sesión, la app muestra los términos nuevos y llama aquí. La versión debe ser la vigente.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - version
+              properties:
+                version:
+                  type: string
+                  example: '2026-12-19'
+      responses:
+        '200':
+          description: Aceptados
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
   /auth/logout:
     post:
       tags:
@@ -1340,11 +1369,53 @@ paths:
                         format: date-time
         '401':
           $ref: '#/components/responses/Unauthorized'
+    delete:
+      tags:
+        - Voz e IA
+      summary: Borrar mi voz clonada (aquí y en ElevenLabs)
+      responses:
+        '200':
+          description: deleted es false si no había voz
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                  data:
+                    type: object
+                    properties:
+                      deleted:
+                        type: boolean
+        '401':
+          $ref: '#/components/responses/Unauthorized'
   /voice/clone:
     post:
       tags:
         - Voz e IA
       summary: Crear mi voz clonada (multipart, hasta 5 audios)
+      description: La voz es un dato biométrico. Sin el campo consent=true no se clona (400).
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - samples
+                - consent
+              properties:
+                samples:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+                name:
+                  type: string
+                consent:
+                  type: string
+                  enum: ['true']
       responses:
         '200':
           description: Correcto
@@ -3048,10 +3119,15 @@ components:
           type: string
         lastName:
           type: string
+        acceptTerms:
+          type: boolean
+          enum: [true]
+          description: Acepta los términos y la privacidad vigentes y declara tener la edad mínima
       required:
         - email
         - username
         - password
+        - acceptTerms
     LoginInput:
       type: object
       properties:
@@ -3149,6 +3225,12 @@ components:
         role:
           type: string
           description: Solo en la propia cuenta
+        termsAccepted:
+          type: boolean
+          description: Solo en la propia cuenta. false si los términos cambiaron desde que los aceptó
+        termsVersionCurrent:
+          type: string
+          description: Solo en la propia cuenta. Versión vigente, la que se envía a /auth/accept-terms
     UserUpdateInput:
       type: object
       properties:

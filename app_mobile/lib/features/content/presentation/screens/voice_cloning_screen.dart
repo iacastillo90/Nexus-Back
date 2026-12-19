@@ -39,6 +39,8 @@ class _VoiceCloningScreenState extends ConsumerState<VoiceCloningScreen> {
   bool _playingSample = false;
   bool _uploading = false;
   bool _speaking = false;
+  bool _consent = false;
+  bool _deleting = false;
   String? _samplePath;
   int _seconds = 0;
   Timer? _timer;
@@ -159,6 +161,39 @@ class _VoiceCloningScreenState extends ConsumerState<VoiceCloningScreen> {
       if (mounted) showError(context, e);
     } finally {
       if (mounted) setState(() => _uploading = false);
+    }
+  }
+
+  Future<void> _deleteVoice() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: AppColors.darkMatter,
+        title: const Text('¿Borrar tu voz?'),
+        content: const Text(
+          'Se borra tu voz clonada de Nexus y de nuestro proveedor de voz. '
+          'Para volver a usarla tendrás que grabarla de nuevo.',
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Cancelar')),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            style: TextButton.styleFrom(foregroundColor: AppColors.errorFlare),
+            child: const Text('Borrar'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    setState(() => _deleting = true);
+    try {
+      await ref.read(voiceDataSourceProvider).deleteVoice();
+      ref.invalidate(voiceProfileProvider);
+      if (mounted) showMessage(context, 'Borramos tu voz.');
+    } catch (e) {
+      if (mounted) showError(context, e);
+    } finally {
+      if (mounted) setState(() => _deleting = false);
     }
   }
 
@@ -309,11 +344,24 @@ class _VoiceCloningScreenState extends ConsumerState<VoiceCloningScreen> {
               color: _recording ? AppColors.errorFlare : AppColors.textTertiary,
             ),
           ),
-          const SizedBox(height: AppDimensions.space24),
+          const SizedBox(height: AppDimensions.space16),
+          // La voz es un dato biométrico: hace falta una autorización expresa.
+          CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            controlAffinity: ListTileControlAffinity.leading,
+            value: _consent,
+            onChanged: busy ? null : (v) => setState(() => _consent = v ?? false),
+            title: Text(
+              'Autorizo a Nexus a usar esta grabación de mi propia voz para crear '
+              'una voz sintética. La procesa ElevenLabs y puedo borrarla cuando quiera.',
+              style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
+            ),
+          ),
+          const SizedBox(height: AppDimensions.space8),
           NexusButton(
             text: ready ? 'Reemplazar mi voz' : 'Crear mi voz',
             isLoading: _uploading,
-            onPressed: _samplePath != null && !busy && _seconds >= _minSeconds
+            onPressed: _samplePath != null && !busy && _consent && _seconds >= _minSeconds
                 ? _upload
                 : null,
           ),
@@ -341,6 +389,19 @@ class _VoiceCloningScreenState extends ConsumerState<VoiceCloningScreen> {
               type: NexusButtonType.secondary,
               isLoading: _speaking,
               onPressed: _speaking || busy ? null : _speak,
+            ),
+            const SizedBox(height: AppDimensions.space8),
+            Text(
+              'Lo que escuchas es una voz generada con IA, no una grabación real.',
+              textAlign: TextAlign.center,
+              style: AppTypography.bodySmall.copyWith(color: AppColors.textTertiary),
+            ),
+            const SizedBox(height: AppDimensions.space24),
+            TextButton.icon(
+              onPressed: _deleting || busy ? null : _deleteVoice,
+              style: TextButton.styleFrom(foregroundColor: AppColors.errorFlare),
+              icon: const Icon(Icons.delete_outline),
+              label: const Text('Borrar mi voz'),
             ),
           ],
         ],
