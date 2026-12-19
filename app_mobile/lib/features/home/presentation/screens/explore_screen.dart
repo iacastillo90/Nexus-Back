@@ -11,6 +11,13 @@ class ExploreScreen extends StatelessWidget {
 
   static const _items = <_ExploreItem>[
     _ExploreItem(
+      icon: Icons.auto_awesome,
+      title: 'Para ti',
+      subtitle: 'Publicaciones del último día elegidas según tu tono',
+      route: '/for-you',
+      color: Color(0xFF7C4DFF),
+    ),
+    _ExploreItem(
       icon: Icons.near_me,
       title: 'Cerca de ti',
       subtitle: 'Publicaciones a tu alrededor, por capas y en realidad aumentada',

@@ -38,12 +38,26 @@ LayerRepository layerRepository(Ref ref) {
   );
 }
 
-/// Reality layers provider
+/// Capas que se muestran: el catálogo local (nombre, color e ícono),
+/// recortado a las que el servidor acepta hoy.
 @riverpod
 class RealityLayers extends _$RealityLayers {
   @override
   List<RealityLayerEntity> build() {
-    return ref.watch(layerDataSourceProvider).getLayers();
+    final local = ref.watch(layerDataSourceProvider).getLayers();
+    _syncWithServer(local);
+    return local;
+  }
+
+  Future<void> _syncWithServer(List<RealityLayerEntity> local) async {
+    try {
+      final res = await ref.read(networkDioProvider).get('/layers');
+      final ids = ((res.data as List?) ?? const []).map((e) => '$e').toSet();
+      if (ids.isEmpty || !ref.mounted) return;
+      state = local.where((l) => ids.contains(l.id)).toList();
+    } catch (_) {
+      // Sin red se usa el catálogo local.
+    }
   }
 }
 

@@ -41,7 +41,6 @@ const markRead = wrap(async (req, res) => {
     res.json({ success: true });
 });
 router.put('/:id/read', idParam, markRead);
-router.patch('/:id/read', idParam, markRead);
 
 router.delete('/:id', idParam, wrap(async (req, res) => {
     if (!(await service.remove(req.params.id, req.user.id))) throw new NotFoundError('Notificación no encontrada.');

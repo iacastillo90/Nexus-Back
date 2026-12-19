@@ -709,49 +709,6 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
-  /posts/nearby:
-    get:
-      tags:
-        - Publicaciones
-      summary: Publicaciones cercanas
-      parameters:
-        - $ref: '#/components/parameters/offset'
-        - $ref: '#/components/parameters/limit'
-        - name: lat
-          in: query
-          required: true
-          schema:
-            type: number
-        - name: lng
-          in: query
-          required: true
-          schema:
-            type: number
-        - name: radius
-          in: query
-          schema:
-            type: number
-            description: Metros
-      responses:
-        '200':
-          description: Correcto
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  success:
-                    type: boolean
-                  data:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/Post'
-                  meta:
-                    $ref: '#/components/schemas/PageMeta'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
   /posts/bookmarks:
     get:
       tags:
@@ -780,63 +737,6 @@ paths:
           $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
-  /posts/comments/{commentId}/like:
-    post:
-      tags:
-        - Comentarios
-      summary: Me gusta en un comentario
-      parameters:
-        - name: commentId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: Correcto
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  success:
-                    type: boolean
-                  data:
-                    $ref: '#/components/schemas/LikeState'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '404':
-          $ref: '#/components/responses/NotFound'
-    delete:
-      tags:
-        - Comentarios
-      summary: Quitar me gusta de un comentario
-      parameters:
-        - name: commentId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: Correcto
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  success:
-                    type: boolean
-                  data:
-                    $ref: '#/components/schemas/LikeState'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '404':
-          $ref: '#/components/responses/NotFound'
   /posts/{id}:
     get:
       tags:
@@ -1068,34 +968,6 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
-  /feed:
-    get:
-      tags:
-        - Publicaciones
-      summary: Muro
-      parameters:
-        - $ref: '#/components/parameters/offset'
-        - $ref: '#/components/parameters/limit'
-      responses:
-        '200':
-          description: Correcto
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  success:
-                    type: boolean
-                  data:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/Post'
-                  meta:
-                    $ref: '#/components/schemas/PageMeta'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
   /feed/neuro:
     get:
       tags:
@@ -1268,34 +1140,6 @@ paths:
           $ref: '#/components/responses/Unauthorized'
   /notifications/{id}/read:
     put:
-      tags:
-        - Notificaciones
-      summary: Marcar una como leída
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: Correcto
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  success:
-                    type: boolean
-                  data:
-                    $ref: '#/components/schemas/Notification'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '404':
-          $ref: '#/components/responses/NotFound'
-    patch:
       tags:
         - Notificaciones
       summary: Marcar una como leída
@@ -2046,41 +1890,6 @@ paths:
       tags:
         - Sueños
       summary: Aportar
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ContributionInput'
-      responses:
-        '201':
-          description: Correcto
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  success:
-                    type: boolean
-                  data:
-                    $ref: '#/components/schemas/DreamContribution'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '404':
-          $ref: '#/components/responses/NotFound'
-  /dreams/{id}/contribute:
-    post:
-      tags:
-        - Sueños
-      summary: Aportar (ruta anterior)
       parameters:
         - name: id
           in: path

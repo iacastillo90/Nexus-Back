@@ -87,33 +87,22 @@ function toGeo(p, distance) {
     };
 }
 
-async function nearby(req, res, { layer = null, geo = false } = {}) {
+async function nearby(req, res, layer) {
     const lat = Number(req.query.lat);
     const lng = Number(req.query.lng);
     const radius = Number(req.query.radius) || 1000;
     const posts = await hideBlocked(req.user.id, await postService.getPostsByLocation(lat, lng, radius, { layer, viewerId: req.user.id }));
     const presented = await presentPosts(posts, req.user.id);
-    const data = geo
-        ? presented.map((p, i) => toGeo(p, posts[i].get('distance')))
-        : presented.map((p, i) => ({ ...p, distance: Math.round(Number(posts[i].get('distance'))) }));
-    res.json({ success: true, data });
-}
-
-async function getPostsNearby(req, res, next) {
-    try {
-        await nearby(req, res);
-    } catch (error) {
-        next(error);
-    }
+    res.json({ success: true, data: presented.map((p, i) => toGeo(p, posts[i].get('distance'))) });
 }
 
 /** GET /layers/:layerId/posts/nearby */
 async function getLayerPostsNearby(req, res, next) {
     try {
-        await nearby(req, res, { layer: req.params.layerId, geo: true });
+        await nearby(req, res, req.params.layerId);
     } catch (error) {
         next(error);
     }
 }
 
-module.exports = { createPost, createGeoPost, getPost, deletePost, getPostsNearby, getLayerPostsNearby, toGeo };
+module.exports = { createPost, createGeoPost, getPost, deletePost, getLayerPostsNearby, toGeo };

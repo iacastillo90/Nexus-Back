@@ -4,7 +4,7 @@ const { presentPosts } = require('../social/presenter');
 const { readPage } = require('../../utils/pagination');
 const { hideBlocked } = require('../social/moderation.service');
 
-/** GET /posts/feed y /feed — recientes, con offset/limit o page/limit. */
+/** GET /posts/feed — recientes, con offset/limit o page/limit. */
 async function getFeed(req, res, next) {
     try {
         const { limit, offset } = readPage(req.query);

@@ -40,6 +40,27 @@ class FeedRemoteDataSource {
     }
   }
 
+  /// Una página de publicaciones de cualquier lista del servidor
+  /// (guardadas, "para ti"...), con el mismo formato que el feed.
+  Future<List<PostModel>> getPostList({
+    required String path,
+    required int offset,
+    required int limit,
+  }) async {
+    try {
+      final response = await dio.get(
+        path,
+        queryParameters: {'offset': offset, 'limit': limit},
+      );
+      final data = response.data;
+      final list = data is List ? data : (data is Map ? data['data'] : null);
+      if (list is! List) return [];
+      return list.map((json) => PostModel.fromJson(Map<String, dynamic>.from(json))).toList();
+    } on DioException catch (e) {
+      throw _handleDioError(e);
+    }
+  }
+
   /// 📰 **Obtener Feed**
   ///
   /// Recupera una lista paginada de posts.

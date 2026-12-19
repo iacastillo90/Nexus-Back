@@ -17,12 +17,9 @@ router.use(authenticate);
 router.post('/', validate(v.createPostSchema), postController.createPost);
 router.post('/geo', validate(v.createGeoPostSchema), postController.createGeoPost);
 router.get('/feed', validate(pageQuery), feedController.getFeed);
-router.get('/nearby', validate(v.nearbySchema), postController.getPostsNearby);
 router.get('/bookmarks', validate(pageQuery), social.listBookmarks);
 
 // Me gusta en comentarios (la app usa esta ruta y /comments/:id/like)
-router.post('/comments/:commentId/like', validate(v.commentIdSchema), social.likeComment);
-router.delete('/comments/:commentId/like', validate(v.commentIdSchema), social.unlikeComment);
 
 router.get('/:id', validate(v.postIdSchema), postController.getPost);
 router.delete('/:id', validate(v.postIdSchema), postController.deletePost);

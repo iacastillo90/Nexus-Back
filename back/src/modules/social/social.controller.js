@@ -48,10 +48,10 @@ module.exports = {
     follow: handle(async (req) => ({ data: await service.follow(me(req), req.params.userId) })),
     unfollow: handle(async (req) => ({ data: await service.unfollow(me(req), req.params.userId) })),
     followers: handle(async (req) => ({
-        data: await service.listFollows(targetUser(req), 'followers', readPage(req.query)),
+        data: await service.listFollows(targetUser(req), 'followers', readPage(req.query), me(req)),
     })),
     following: handle(async (req) => ({
-        data: await service.listFollows(targetUser(req), 'following', readPage(req.query)),
+        data: await service.listFollows(targetUser(req), 'following', readPage(req.query), me(req)),
     })),
 
     getProfile: handle(async (req) => {

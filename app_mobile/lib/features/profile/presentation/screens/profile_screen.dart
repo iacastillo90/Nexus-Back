@@ -48,6 +48,12 @@ class ProfileScreen extends ConsumerWidget {
         actions: [
           if (isMe)
             IconButton(
+              tooltip: 'Guardados',
+              icon: const Icon(Icons.bookmark_border),
+              onPressed: () => context.push('/saved'),
+            ),
+          if (isMe)
+            IconButton(
               tooltip: 'Ajustes',
               icon: const Icon(Icons.settings_outlined),
               onPressed: () => context.push('/profile/settings'),
@@ -137,6 +143,8 @@ class _ProfileBody extends ConsumerWidget {
               postsCount: profile.postsCount,
               followersCount: profile.followersCount,
               followingCount: profile.followingCount,
+              onFollowersTap: () => context.push('/u/${profile.id}/followers'),
+              onFollowingTap: () => context.push('/u/${profile.id}/following'),
             ),
           ),
           const SliverToBoxAdapter(child: Divider(height: 32, color: AppColors.carbonFiber)),

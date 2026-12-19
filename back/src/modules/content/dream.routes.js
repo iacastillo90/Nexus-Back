@@ -43,8 +43,6 @@ router.post('/contributions/:contributionId/like',
 router.get('/:id', validate(z.object({ params: idParams })), dreamController.getDream);
 router.get('/:id/contributions', validate(pageQuery.extend({ params: idParams })), dreamController.listContributions);
 router.post('/:id/contributions', validate(contributionSchema), dreamController.addContribution);
-/** Ruta anterior, se mantiene para clientes viejos. */
-router.post('/:id/contribute', validate(contributionSchema), dreamController.addContribution);
 router.post('/:id/like', validate(z.object({ params: idParams })), dreamController.likeDream);
 router.post('/:id/archive', validate(z.object({ params: idParams })), dreamController.archiveDream);
 

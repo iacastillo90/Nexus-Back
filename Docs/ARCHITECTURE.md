@@ -96,6 +96,13 @@ aceptar la nueva (`POST /auth/accept-terms`). Clonar la voz, que es un dato
 biométrico, exige `consent=true` y guarda la fecha; `DELETE /voice/profile`
 la borra.
 
+**Una ruta por función.** Cada endpoint de la API tiene su pantalla en la
+app, y no hay rutas duplicadas: se quitaron `GET /feed` (es `GET /posts/feed`),
+`GET /posts/nearby` (es `GET /layers/all/posts/nearby`), los "me gusta" de
+comentarios bajo `/posts/comments`, `PATCH /notifications/:id/read` y
+`POST /dreams/:id/contribute`. Las páginas web (`/legal`, verificar correo,
+restablecer contraseña) y el webhook de RevenueCat no son pantallas de la app.
+
 **Errores.** Todas las respuestas de error tienen `message` en español y un
 `code` estable cuando la app tiene que reaccionar (por ejemplo, cuotas).
 En producción no se envían trazas.
