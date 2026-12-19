@@ -9,6 +9,7 @@ import '../../../../core/widgets/widgets.dart';
 import '../../../feed/presentation/providers/feed_providers.dart';
 import '../../../reality_layers/data/datasources/layer_datasource.dart';
 import '../../../reality_layers/presentation/providers/layer_providers.dart';
+import '../../../feed/domain/entities/post_visibility.dart';
 import '../providers/content_providers.dart';
 import '../widgets/media_preview_grid.dart';
 import '../widgets/upload_progress_indicator.dart';
@@ -30,6 +31,7 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
   final _layers = LayerDataSource().getLayers();
 
   String? _layer;
+  PostVisibility _visibility = PostVisibility.public;
   bool _withLocation = false;
   bool _locating = false;
 
@@ -102,6 +104,7 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
         await ref.read(createPostControllerProvider.notifier).createPost(
               content: content,
               realityLayer: _layer,
+              visibility: _visibility.value,
               latitude: lat,
               longitude: lng,
             );
@@ -226,6 +229,30 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
                 UploadProgressIndicator(uploadProgress: state.uploadProgress),
                 const SizedBox(height: AppDimensions.space16),
               ],
+              Text(
+                'Quién la ve',
+                style: AppTypography.labelMedium.copyWith(
+                  color: AppColors.textSecondary,
+                ),
+              ),
+              const SizedBox(height: AppDimensions.space8),
+              Wrap(
+                spacing: AppDimensions.space8,
+                runSpacing: AppDimensions.space8,
+                children: [
+                  for (final option in PostVisibility.values)
+                    ChoiceChip(
+                      avatar: Icon(option.icon, size: 16),
+                      label: Text(option.label),
+                      tooltip: option.description,
+                      selected: _visibility == option,
+                      onSelected: busy
+                          ? null
+                          : (_) => setState(() => _visibility = option),
+                    ),
+                ],
+              ),
+              const SizedBox(height: AppDimensions.space16),
               Text(
                 'Capa (opcional)',
                 style: AppTypography.labelMedium.copyWith(

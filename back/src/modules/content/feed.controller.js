@@ -8,7 +8,7 @@ const { hideBlocked } = require('../social/moderation.service');
 async function getFeed(req, res, next) {
     try {
         const { limit, offset } = readPage(req.query);
-        const posts = await hideBlocked(req.user.id, await postService.getFeed(limit, offset));
+        const posts = await hideBlocked(req.user.id, await postService.getFeed(limit, offset, req.user.id));
         res.json({ success: true, data: await presentPosts(posts, req.user.id), meta: { limit, offset } });
     } catch (error) {
         next(error);

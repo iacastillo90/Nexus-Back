@@ -135,6 +135,26 @@ class ElevenLabsProvider extends AIProviderInterface {
             throw new ExternalAPIError('ElevenLabs Voice Cloning failed');
         }
     }
+
+    /**
+     * Borra una voz clonada. Si ya no existe, no es error.
+     * @param {string} voiceId
+     * @returns {Promise<boolean>} true si ElevenLabs la tenía y la borró.
+     */
+    async deleteVoice(voiceId) {
+        if (!voiceId) return false;
+        if (!this.apiKey) throw new ExternalAPIError('ElevenLabs no está configurado.');
+        try {
+            await axios.delete(`${this.baseUrl}/voices/${encodeURIComponent(voiceId)}`, {
+                headers: { 'xi-api-key': this.apiKey },
+                timeout: 10000,
+            });
+            return true;
+        } catch (error) {
+            if (error.response && error.response.status === 404) return false;
+            throw new ExternalAPIError('No se pudo borrar la voz en ElevenLabs.');
+        }
+    }
 }
 
 module.exports = ElevenLabsProvider;

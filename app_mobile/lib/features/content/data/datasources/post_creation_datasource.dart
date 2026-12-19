@@ -14,6 +14,7 @@ class PostCreationDataSource {
     List<String>? mediaUrls,
     String? mediaType,
     String? realityLayer,
+    String visibility = 'PUBLIC',
     double? latitude,
     double? longitude,
     String? locationName,
@@ -26,6 +27,7 @@ class PostCreationDataSource {
           'content': content,
           if (mediaUrls != null && mediaUrls.isNotEmpty) 'mediaUrls': mediaUrls,
           'realityLayer': ?realityLayer,
+          'visibility': visibility,
           if (latitude != null && longitude != null)
             'location': {'lat': latitude, 'lng': longitude},
           'locationName': ?locationName,

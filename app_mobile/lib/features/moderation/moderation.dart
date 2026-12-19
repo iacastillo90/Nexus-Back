@@ -33,6 +33,62 @@ class BlockedUser {
       );
 }
 
+/// Un reporte, como lo ve quien modera.
+class AdminReport {
+  const AdminReport({
+    required this.id,
+    required this.status,
+    required this.reason,
+    required this.createdAt,
+    required this.pendingReports,
+    this.details,
+    this.reporterUsername,
+    this.userId,
+    this.username,
+    this.userActive = true,
+    this.postId,
+    this.postContent,
+    this.postMedia = const [],
+  });
+
+  final String id;
+  final String status;
+  final String reason;
+  final String? details;
+  final DateTime createdAt;
+  final int pendingReports;
+  final String? reporterUsername;
+  final String? userId;
+  final String? username;
+  final bool userActive;
+  final String? postId;
+  final String? postContent;
+  final List<String> postMedia;
+
+  bool get isPost => postId != null;
+
+  factory AdminReport.fromJson(Map<String, dynamic> json) {
+    final reporter = json['reporter'] as Map?;
+    final user = json['user'] as Map?;
+    final post = json['post'] as Map?;
+    return AdminReport(
+      id: json['id'] as String,
+      status: (json['status'] as String?) ?? 'pending',
+      reason: (json['reason'] as String?) ?? 'other',
+      details: json['details'] as String?,
+      createdAt: DateTime.tryParse('${json['createdAt']}')?.toLocal() ?? DateTime.now(),
+      pendingReports: (json['pendingReports'] as num?)?.toInt() ?? 1,
+      reporterUsername: reporter?['username'] as String?,
+      userId: user?['id'] as String?,
+      username: user?['username'] as String?,
+      userActive: (user?['isActive'] as bool?) ?? true,
+      postId: post?['id'] as String?,
+      postContent: post?['content'] as String?,
+      postMedia: ((post?['mediaUrls'] as List?) ?? const []).map((e) => '$e').toList(),
+    );
+  }
+}
+
 final moderationDataSourceProvider = Provider<ModerationDataSource>(
   (ref) => ModerationDataSource(ref.watch(networkDioProvider)),
 );
@@ -70,6 +126,23 @@ class ModerationDataSource {
   Future<void> unblock(String userId) =>
       _call(() => _dio.delete('/users/$userId/block'));
 
+  /// Reportes para revisar (solo admins).
+  Future<List<AdminReport>> reports({String status = 'pending'}) => _call(() async {
+        final res = await _dio.get('/reports', queryParameters: {'status': status, 'limit': 50});
+        final list = res.data as List? ?? const [];
+        return list
+            .map((e) => AdminReport.fromJson(Map<String, dynamic>.from(e as Map)))
+            .toList();
+      });
+
+  /// Decide sobre un reporte: dismiss, remove_post o suspend_user.
+  Future<void> resolve(String reportId, String action) =>
+      _call(() => _dio.patch('/reports/$reportId', data: {'action': action}));
+
+  /// Reactiva una cuenta suspendida.
+  Future<void> reactivate(String userId) =>
+      _call(() => _dio.post('/reports/users/$userId/reactivate'));
+
   Future<List<BlockedUser>> blocked() => _call(() async {
         final res = await _dio.get('/users/me/blocks', queryParameters: {'limit': 100});
         final list = res.data as List? ?? const [];
@@ -78,6 +151,11 @@ class ModerationDataSource {
             .toList();
       });
 }
+
+/// Reportes pendientes, para el panel de moderación.
+final adminReportsProvider = FutureProvider.autoDispose.family<List<AdminReport>, String>(
+  (ref, status) => ref.watch(moderationDataSourceProvider).reports(status: status),
+);
 
 /// Cuentas bloqueadas, para la pantalla de ajustes.
 final blockedUsersProvider = FutureProvider.autoDispose<List<BlockedUser>>(

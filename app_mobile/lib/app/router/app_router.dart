@@ -23,6 +23,7 @@ import '../../features/feed/presentation/screens/feed_screen.dart';
 import '../../features/feed/presentation/screens/post_detail_screen.dart';
 import '../../features/home/presentation/screens/explore_screen.dart';
 import '../../features/home/presentation/screens/main_screen.dart';
+import '../../features/moderation/admin_reports_screen.dart';
 import '../../features/moderation/blocked_users_screen.dart';
 import '../../features/notifications/presentation/screens/notifications_screen.dart';
 import '../../features/profile/presentation/screens/edit_profile_screen.dart';
@@ -118,6 +119,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
                     GoRoute(
                       path: 'blocked',
                       builder: (_, _) => const BlockedUsersScreen(),
+                    ),
+                    GoRoute(
+                      path: 'moderation',
+                      builder: (_, _) => const AdminReportsScreen(),
                     ),
                   ],
                 ),

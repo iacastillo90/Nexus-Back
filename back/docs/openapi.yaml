@@ -2423,6 +2423,95 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+    get:
+      tags:
+        - Moderación
+      summary: Reportes para revisar (solo admins)
+      description: Los pendientes salen del más antiguo al más nuevo. pendingReports cuenta los reportes pendientes sobre la misma publicación o cuenta.
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, reviewed, resolved]
+            default: pending
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+      responses:
+        '200':
+          description: Lista de reportes con quién reportó, la cuenta y la publicación
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Solo admins
+  /reports/{reportId}:
+    patch:
+      tags:
+        - Moderación
+      summary: Decidir sobre un reporte (solo admins)
+      description: dismiss lo descarta; remove_post borra la publicación; suspend_user suspende la cuenta (no puede entrar y su contenido deja de verse).
+      parameters:
+        - name: reportId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - action
+              properties:
+                action:
+                  type: string
+                  enum: [dismiss, remove_post, suspend_user]
+      responses:
+        '200':
+          description: Reporte actualizado
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Solo admins
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /reports/users/{userId}/reactivate:
+    post:
+      tags:
+        - Moderación
+      summary: Reactivar una cuenta suspendida (solo admins)
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Cuenta activa otra vez
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          description: Solo admins
+        '404':
+          $ref: '#/components/responses/NotFound'
   /comments/{commentId}:
     delete:
       tags:
@@ -3248,6 +3337,14 @@ components:
           nullable: true
         contentDNA:
           type: string
+        visibility:
+          type: string
+          enum:
+            - PUBLIC
+            - FOLLOWERS
+            - PRIVATE
+          default: PUBLIC
+          description: PUBLIC la ve cualquiera; FOLLOWERS, quien te sigue; PRIVATE, solo tú
         realityLayer:
           type: string
           nullable: true
@@ -3306,6 +3403,14 @@ components:
             - social
             - tech
             - underground
+        visibility:
+          type: string
+          enum:
+            - PUBLIC
+            - FOLLOWERS
+            - PRIVATE
+          default: PUBLIC
+          description: PUBLIC la ve cualquiera; FOLLOWERS, quien te sigue; PRIVATE, solo tú
         locationName:
           type: string
           maxLength: 120
@@ -3336,6 +3441,14 @@ components:
           type: number
           minimum: -180
           maximum: 180
+        visibility:
+          type: string
+          enum:
+            - PUBLIC
+            - FOLLOWERS
+            - PRIVATE
+          default: PUBLIC
+          description: PUBLIC la ve cualquiera; FOLLOWERS, quien te sigue; PRIVATE, solo tú
         locationName:
           type: string
           maxLength: 120

@@ -64,6 +64,9 @@ abstract class PostModel with _$PostModel {
     /// Capa de realidad (Tech, Art, etc.).
     String? realityLayer,
 
+    /// Quién la ve: PUBLIC, FOLLOWERS o PRIVATE.
+    @Default('PUBLIC') String visibility,
+
     /// Metadatos flexibles.
     Map<String, dynamic>? metadata,
 
@@ -99,6 +102,7 @@ abstract class PostModel with _$PostModel {
       isBookmarked: isBookmarked,
       contentDNA: contentDNA,
       realityLayer: realityLayer,
+      visibility: visibility,
       metadata: metadata,
       createdAt: createdAt,
       updatedAt: updatedAt,

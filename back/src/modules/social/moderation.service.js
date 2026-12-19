@@ -6,6 +6,7 @@ const { Op } = require('sequelize');
 const { sequelize, Block, Follow, Report, Post, User } = require('../../models');
 const { NotFoundError, ValidationError } = require('../../utils/errors');
 const logger = require('../../utils/logger');
+const { canView } = require('../content/visibility');
 
 const REASONS = ['spam', 'harassment', 'hate', 'violence', 'sexual', 'self_harm', 'misinformation', 'other'];
 
@@ -94,8 +95,8 @@ async function report(reporterId, { postId = null, userId = null, reason, detail
     if (!REASONS.includes(reason)) throw new ValidationError('Motivo de reporte no válido.');
     let reportedUserId = userId;
     if (postId) {
-        const post = await Post.findByPk(postId, { attributes: ['id', 'userId'] });
-        if (!post) throw new NotFoundError('Publicación no encontrada.');
+        const post = await Post.findByPk(postId, { attributes: ['id', 'userId', 'visibility'] });
+        if (!post || !(await canView(post, reporterId))) throw new NotFoundError('Publicación no encontrada.');
         reportedUserId = post.userId;
     } else {
         await findUser(userId);
@@ -123,4 +124,130 @@ async function report(reporterId, { postId = null, userId = null, reason, detail
     return { id: created.id, status: created.status, created: true };
 }
 
-module.exports = { REASONS, blockedIds, hideBlocked, blockUser, unblockUser, listBlocked, report };
+// ---------- Panel de moderación (solo admins) ----------
+
+const STATUSES = ['pending', 'reviewed', 'resolved'];
+const ACTIONS = ['dismiss', 'remove_post', 'suspend_user'];
+const excerpt = (text, n = 280) => (text && text.length > n ? `${text.slice(0, n - 1)}…` : text || '');
+
+/** Cuántos reportes pendientes tiene cada publicación o cuenta. */
+async function pendingCounts(column, ids) {
+    if (!ids.length) return {};
+    const rows = await Report.findAll({
+        where: { status: 'pending', [column]: { [Op.in]: ids } },
+        attributes: [column, [sequelize.fn('COUNT', sequelize.col('id')), 'n']],
+        group: [column],
+        raw: true,
+    });
+    return Object.fromEntries(rows.map((r) => [r[column], Number(r.n)]));
+}
+
+/**
+ * Reportes para revisar, los más antiguos primero.
+ * @param {{ status?: string, limit: number, offset: number }} params
+ */
+async function listReports({ status = 'pending', limit, offset }) {
+    const rows = await Report.findAll({
+        where: { status },
+        include: [
+            { model: User, as: 'reporter', attributes: ['id', 'username'] },
+            { model: User, as: 'reportedUser', attributes: ['id', 'username', 'avatarUrl', 'isActive'] },
+            { model: Post, as: 'reportedPost', attributes: ['id', 'userId', 'content', 'mediaUrls', 'visibility', 'createdAt'] },
+        ],
+        order: [['createdAt', status === 'pending' ? 'ASC' : 'DESC']],
+        limit,
+        offset,
+    });
+    const postIds = rows.map((r) => r.reportedPostId).filter(Boolean);
+    const userIds = rows.map((r) => r.reportedUserId).filter(Boolean);
+    const [byPost, byUser] = await Promise.all([
+        pendingCounts('reportedPostId', postIds),
+        pendingCounts('reportedUserId', userIds),
+    ]);
+
+    return rows.map((r) => {
+        const [reason, ...rest] = String(r.reason).split(': ');
+        const post = r.reportedPost;
+        return {
+            id: r.id,
+            status: r.status,
+            reason,
+            details: rest.length ? rest.join(': ') : null,
+            createdAt: r.createdAt,
+            reporter: r.reporter ? { id: r.reporter.id, username: r.reporter.username } : null,
+            user: r.reportedUser ? {
+                id: r.reportedUser.id,
+                username: r.reportedUser.username,
+                avatarUrl: r.reportedUser.avatarUrl,
+                isActive: r.reportedUser.isActive,
+            } : null,
+            post: post ? {
+                id: post.id,
+                content: excerpt(post.content),
+                mediaUrls: Array.isArray(post.mediaUrls) ? post.mediaUrls : [],
+                visibility: post.visibility,
+                createdAt: post.createdAt,
+            } : null,
+            pendingReports: post ? (byPost[post.id] || 1) : (byUser[r.reportedUserId] || 1),
+        };
+    });
+}
+
+/** Suspende una cuenta: no puede entrar y su contenido deja de verse. */
+async function suspendUser(adminId, userId) {
+    if (adminId === userId) throw new ValidationError('No puedes suspender tu propia cuenta.');
+    const user = await User.findByPk(userId, { attributes: ['id', 'isActive'] });
+    if (!user) throw new NotFoundError('Usuario no encontrado.');
+    await user.update({ isActive: false });
+    await require('../auth/token.service').revokeAllForUser(userId);
+    await Report.update({ status: 'resolved' }, { where: { reportedUserId: userId, status: 'pending' } });
+    logger.warn(`[Moderation] Admin ${adminId} suspendió la cuenta ${userId}`);
+}
+
+/** Vuelve a activar una cuenta suspendida. */
+async function reactivateUser(adminId, userId) {
+    const user = await User.findByPk(userId, { attributes: ['id', 'isActive'] });
+    if (!user) throw new NotFoundError('Usuario no encontrado.');
+    await user.update({ isActive: true });
+    logger.warn(`[Moderation] Admin ${adminId} reactivó la cuenta ${userId}`);
+    return { id: user.id, isActive: true };
+}
+
+/**
+ * Decide sobre un reporte.
+ * - dismiss: no infringe las normas.
+ * - remove_post: borra la publicación (y con ella sus reportes).
+ * - suspend_user: suspende al autor o a la cuenta reportada.
+ */
+async function resolveReport(adminId, reportId, action) {
+    if (!ACTIONS.includes(action)) throw new ValidationError('Acción no válida.');
+    const found = await Report.findByPk(reportId);
+    if (!found) throw new NotFoundError('Reporte no encontrado.');
+
+    if (action === 'dismiss') {
+        await found.update({ status: 'reviewed' });
+        logger.info(`[Moderation] Admin ${adminId} descartó el reporte ${reportId}`);
+        return { id: found.id, status: 'reviewed', action };
+    }
+
+    if (action === 'remove_post') {
+        if (!found.reportedPostId) throw new ValidationError('Este reporte no es de una publicación.');
+        const post = await Post.findByPk(found.reportedPostId, { attributes: ['id', 'userId'] });
+        if (!post) throw new NotFoundError('La publicación ya no existe.');
+        await post.destroy();
+        await require('../communications/audio.service').deletePostAudio(post.id);
+        await require('../../services/cache.service').invalidate('posts:trending');
+        logger.warn(`[Moderation] Admin ${adminId} borró la publicación ${post.id} (reporte ${reportId})`);
+        return { id: found.id, status: 'resolved', action };
+    }
+
+    await suspendUser(adminId, found.reportedUserId);
+    await found.update({ status: 'resolved' });
+    return { id: found.id, status: 'resolved', action };
+}
+
+module.exports = {
+    REASONS, STATUSES, ACTIONS,
+    blockedIds, hideBlocked, blockUser, unblockUser, listBlocked, report,
+    listReports, resolveReport, suspendUser, reactivateUser,
+};

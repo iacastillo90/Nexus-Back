@@ -28,9 +28,10 @@ async function create(postData) {
  * @param {number} offset - Offset para paginación
  * @returns {Promise<Post[]>} Lista de posts con autor
  */
-async function findAllPaginated(limit = 20, offset = 0) {
+async function findAllPaginated(limit = 20, offset = 0, where = {}) {
     try {
         return await Post.findAll({
+            where,
             limit,
             offset,
             order: [['createdAt', 'DESC']],

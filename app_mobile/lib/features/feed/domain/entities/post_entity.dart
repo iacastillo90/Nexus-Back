@@ -71,6 +71,9 @@ abstract class PostEntity with _$PostEntity {
     /// - 'hybrid': Realidad Aumentada (AR) o contenido mixto.
     String? realityLayer,
 
+    /// Quién la ve: PUBLIC, FOLLOWERS o PRIVATE.
+    @Default('PUBLIC') String visibility,
+
     /// Metadatos adicionales flexibles (ej: ubicación, etiquetas IA).
     Map<String, dynamic>? metadata,
 

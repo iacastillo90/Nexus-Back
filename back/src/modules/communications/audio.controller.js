@@ -4,6 +4,9 @@ const logger = require('../../utils/logger');
 const fs = require('fs');
 const QuotaService = require('../../services/quota.service');
 const { currentPlan } = require('../../middleware/quota.middleware');
+const { Post } = require('../../models');
+const { NotFoundError } = require('../../utils/errors');
+const { canView } = require('../content/visibility');
 
 /**
  * Genera y streamea audio para un post.
@@ -20,6 +23,12 @@ async function streamPostAudio(req, res, next) {
                 error: 'Invalid voice',
                 availableVoices
             });
+        }
+
+        // Solo se escucha lo que el usuario puede ver.
+        const post = await Post.findByPk(postId, { attributes: ['id', 'userId', 'visibility'] });
+        if (!post || !(await canView(post, req.user.id))) {
+            throw new NotFoundError('Publicación no encontrada.');
         }
 
         // Escuchar un audio ya generado es libre; generarlo usa el proveedor

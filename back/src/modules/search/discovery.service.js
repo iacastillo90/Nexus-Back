@@ -6,6 +6,7 @@ const { Op } = require('sequelize');
 const { User, Post } = require('../../models');
 const { blockedIds } = require('../social/moderation.service');
 const searchService = require('./search.service');
+const { visibleWhere } = require('../content/visibility');
 const logger = require('../../utils/logger');
 
 const TYPES = ['all', 'user', 'post', 'tag'];
@@ -85,9 +86,14 @@ async function semanticIds(q, max) {
     }
 }
 
-async function searchPosts(q, { limit, offset }, excluded) {
+async function searchPosts(viewerId, q, { limit, offset }, excluded) {
     const author = { model: User, as: 'author', attributes: ['id', 'username'], where: { isActive: true } };
-    const authorFilter = excluded.length ? { userId: { [Op.notIn]: excluded } } : {};
+    const authorFilter = {
+        [Op.and]: [
+            ...(excluded.length ? [{ userId: { [Op.notIn]: excluded } }] : []),
+            visibleWhere(viewerId),
+        ],
+    };
     const want = offset + limit;
 
     // Primero lo semánticamente parecido (en su orden), luego coincidencias de texto.
@@ -114,7 +120,7 @@ async function searchPosts(q, { limit, offset }, excluded) {
 
 async function tagCounts(where, sample = TRENDING_SAMPLE) {
     const rows = await Post.findAll({
-        where,
+        where: { ...where, visibility: 'PUBLIC' },
         attributes: ['content'],
         order: [['createdAt', 'DESC']],
         limit: sample,
@@ -147,16 +153,16 @@ async function search(viewerId, { q, type = 'all', limit, offset }) {
     const excluded = await blockedIds(viewerId);
     if (type === 'user') return searchUsers(viewerId, query, { limit, offset }, excluded);
     if (type === 'tag') return searchTags(query, { limit, offset });
-    if (type === 'post') return searchPosts(query, { limit, offset }, excluded);
+    if (type === 'post') return searchPosts(viewerId, query, { limit, offset }, excluded);
     if (query.startsWith('#')) return searchTags(query, { limit, offset });
     // Las páginas siguientes de "Todo" solo traen más publicaciones.
-    if (offset > 0) return searchPosts(query, { limit, offset }, excluded);
+    if (offset > 0) return searchPosts(viewerId, query, { limit, offset }, excluded);
 
     // "Todo": en la primera página, algunas personas y etiquetas antes de las publicaciones.
     const [users, tags, posts] = await Promise.all([
         searchUsers(viewerId, query, { limit: 5, offset: 0 }, excluded),
         searchTags(query, { limit: 5, offset: 0 }),
-        searchPosts(query, { limit, offset }, excluded),
+        searchPosts(viewerId, query, { limit, offset }, excluded),
     ]);
     return [...users, ...tags, ...posts];
 }
