@@ -83,7 +83,7 @@ describe('Cache Integration', () => {
 
     it('does not cache the feed, because likes and counts are per user', async () => {
         const res = await request(app)
-            .get('/api/v1/feed')
+            .get('/api/v1/posts/feed')
             .set('Authorization', `Bearer ${token}`)
             .expect(200);
 

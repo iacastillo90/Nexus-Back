@@ -142,7 +142,13 @@ async function unfollow(followerId, followingId) {
     return { following: false };
 }
 
-async function listFollows(userId, direction, { limit, offset }) {
+/**
+ * Seguidores o seguidos de una cuenta, del más reciente al más antiguo.
+ * Quien mira no ve cuentas suspendidas ni las que bloqueó o lo bloquearon.
+ */
+async function listFollows(userId, direction, { limit, offset }, viewerId = userId) {
+    await findActiveUser(userId);
+    if (userId !== viewerId && await isBlocked(userId, viewerId)) throw new NotFoundError('Usuario no encontrado.');
     const where = direction === 'followers' ? { followingId: userId } : { followerId: userId };
     const key = direction === 'followers' ? 'followerId' : 'followingId';
     const rows = await Follow.findAll({ where, order: [['createdAt', 'DESC']], limit, offset, attributes: [key] });
@@ -150,7 +156,9 @@ async function listFollows(userId, direction, { limit, offset }) {
         where: { id: rows.map((r) => r[key]), isActive: true },
         attributes: ['id', 'username', 'avatarUrl', 'firstName', 'lastName'],
     });
-    return users.map((u) => u.toJSON());
+    const byId = new Map(users.map((u) => [u.id, u.toJSON()]));
+    const ordered = rows.map((r) => byId.get(r[key])).filter(Boolean);
+    return hideBlocked(viewerId, ordered, (u) => u.id);
 }
 
 // ---------- Perfiles ----------

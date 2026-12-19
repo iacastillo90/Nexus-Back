@@ -115,6 +115,34 @@ class ChallengesDataSource {
     }
   }
 
+  /// Crea un desafío (solo administración). El avance se cuenta con
+  /// publicaciones del tono elegido, o de cualquier tono si [tone] es null.
+  Future<void> create({
+    required String title,
+    String? description,
+    required String type,
+    String? tone,
+    required int count,
+    required int points,
+    String? badge,
+    required DateTime startDate,
+    required DateTime endDate,
+  }) async {
+    try {
+      await dio.post('/challenges', data: {
+        'title': title,
+        if (description != null && description.isNotEmpty) 'description': description,
+        'type': type,
+        'requirements': {'type': 'post_sentiment', 'value': ?tone, 'count': count},
+        'reward': {'points': points, if (badge != null && badge.isNotEmpty) 'badge': badge},
+        'startDate': startDate.toUtc().toIso8601String(),
+        'endDate': endDate.toUtc().toIso8601String(),
+      });
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
   Future<Challenge> join(String id) async {
     try {
       final res = await dio.post('/challenges/$id/join');

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../app/theme/app_dimensions.dart';
@@ -8,17 +10,25 @@ import '../../data/challenge.dart';
 import '../providers/challenges_providers.dart';
 
 /// Desafíos: metas con fecha que suman karma al completarlas.
-class ChallengesScreen extends StatelessWidget {
+class ChallengesScreen extends ConsumerWidget {
   const ChallengesScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return const DefaultTabController(
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isAdmin = ref.watch(currentUserProvider)?.role == 'admin';
+    return DefaultTabController(
       length: 2,
       child: Scaffold(
         backgroundColor: AppColors.voidBlack,
-        appBar: _ChallengesAppBar(),
-        body: TabBarView(
+        appBar: const _ChallengesAppBar(),
+        floatingActionButton: isAdmin
+            ? FloatingActionButton.extended(
+                onPressed: () => context.push('/challenges/new'),
+                icon: const Icon(Icons.add),
+                label: const Text('Nuevo desafío'),
+              )
+            : null,
+        body: const TabBarView(
           children: [
             _ChallengeList(mine: false),
             _ChallengeList(mine: true),

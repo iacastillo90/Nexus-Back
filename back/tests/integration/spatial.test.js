@@ -105,7 +105,7 @@ describe('Reality Layers Integration', () => {
                 });
 
             const res = await request(app)
-                .get('/api/v1/posts/nearby')
+                .get('/api/v1/layers/all/posts/nearby')
                 .query({ lat: 40.7580, lng: -73.9855, radius: 1000 }) // 1km radius
                 .set('Authorization', `Bearer ${authToken}`);
 

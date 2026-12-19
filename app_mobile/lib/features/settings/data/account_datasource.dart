@@ -59,6 +59,38 @@ class AccountDataSource {
     }
   }
 
+  /// Datos de la cuenta (nombre, usuario y correo) tal como están ahora.
+  Future<Map<String, dynamic>> fetchAccount(String userId) async {
+    try {
+      final res = await _dio.get('/users/$userId');
+      return Map<String, dynamic>.from(res.data as Map);
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
+  /// Cambia nombre, usuario o correo. El correo pide la contraseña actual,
+  /// y el servidor manda un enlace para verificar el nuevo.
+  Future<void> updateAccount(String userId, Map<String, Object?> changes) async {
+    try {
+      await _dio.put('/users/$userId', data: changes);
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
+  /// Pide otro correo de verificación. Devuelve el mensaje del servidor.
+  Future<String> resendVerification() async {
+    try {
+      final res = await _dio.post('/auth/resend-verification');
+      final data = res.data;
+      return (data is Map ? data['message'] as String? : null) ??
+          'Te enviamos un enlace nuevo a tu correo.';
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
   /// Da de baja la cuenta. El servidor la desactiva y cierra sus sesiones.
   Future<void> deleteAccount(String userId) async {
     try {

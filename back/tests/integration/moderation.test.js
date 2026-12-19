@@ -55,7 +55,7 @@ describe('Bloquear y reportar', () => {
 
         // Quien bloquea deja de ver las publicaciones…
         await api('get', `/posts/${postId}`, 'dani').expect(404);
-        const feed = await api('get', '/feed?limit=50', 'dani').expect(200);
+        const feed = await api('get', '/posts/feed?limit=50', 'dani').expect(200);
         expect(feed.body.data.map((p) => p.id)).not.toContain(postId);
         await api('get', `/users/${users.eli.id}/posts`, 'dani').expect(404);
         // …y la cuenta bloqueada no puede interactuar.

@@ -94,7 +94,7 @@ describe('Collective Dreaming Integration', () => {
             expect(first.body.data).toMatchObject({ dreamId, userId: user.id, order: 1, content: 'A flying fish appears.' });
 
             await request(app)
-                .post(`/api/v1/dreams/${dreamId}/contribute`)
+                .post(`/api/v1/dreams/${dreamId}/contributions`)
                 .set('Authorization', `Bearer ${authToken}`)
                 .send({ content: 'The sea turns into glass.' })
                 .expect(201);

@@ -7,6 +7,7 @@ import '../../../app/theme/app_colors.dart';
 import '../../../app/theme/app_dimensions.dart';
 import '../../../app/theme/app_typography.dart';
 import '../../../core/config/app_config.dart';
+import '../../../core/network/dio_provider.dart';
 import '../../../core/widgets/nexus_button.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../auth/presentation/providers/auth_providers.dart';
@@ -17,6 +18,22 @@ import '../services/revenuecat_service.dart';
 final premiumPackagesProvider = FutureProvider.autoDispose<List<Package>>((ref) async {
   final offerings = await RevenueCatService().getOfferings();
   return offerings?.current?.availablePackages ?? const [];
+});
+
+/// Estado de la suscripción según el servidor.
+class PremiumStatus {
+  const PremiumStatus({required this.isPremium, this.expiresAt});
+  final bool isPremium;
+  final DateTime? expiresAt;
+}
+
+final premiumStatusProvider = FutureProvider.autoDispose<PremiumStatus>((ref) async {
+  final res = await ref.watch(networkDioProvider).get('/payments/status');
+  final data = res.data is Map ? res.data as Map : const {};
+  return PremiumStatus(
+    isPremium: data['isPremium'] == true,
+    expiresAt: DateTime.tryParse('${data['expiresAt']}')?.toLocal(),
+  );
 });
 
 /// Qué incluye Nexus Premium y cómo suscribirse.
@@ -57,6 +74,7 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen> {
       if (user?.isPremium ?? false) break;
       await Future<void>.delayed(const Duration(seconds: 2));
     }
+    ref.invalidate(premiumStatusProvider);
     if (mounted && (ref.read(authControllerProvider).value?.isPremium ?? false)) {
       showMessage(context, 'Ya tienes Nexus Premium.');
     }
@@ -86,6 +104,8 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen> {
   Widget build(BuildContext context) {
     final isPremium = ref.watch(authControllerProvider).value?.isPremium ?? false;
     final packages = ref.watch(premiumPackagesProvider);
+    final status = ref.watch(premiumStatusProvider).value;
+    final loc = MaterialLocalizations.of(context);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Nexus Premium')),
@@ -96,6 +116,16 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen> {
             isPremium ? 'Ya tienes Premium' : 'Haz más con Nexus',
             style: AppTypography.headlineMedium,
           ),
+          if (status != null && status.isPremium)
+            Padding(
+              padding: const EdgeInsets.only(top: AppDimensions.space8),
+              child: Text(
+                status.expiresAt != null
+                    ? 'Activo hasta el ${loc.formatMediumDate(status.expiresAt!)}. Se renueva solo si no lo cancelas en la tienda.'
+                    : 'Activo.',
+                style: AppTypography.bodyMedium.copyWith(color: AppColors.karmaVerified),
+              ),
+            ),
           const SizedBox(height: AppDimensions.space16),
           for (final (icon, title, text) in _benefits)
             ListTile(

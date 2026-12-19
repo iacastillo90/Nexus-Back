@@ -154,6 +154,9 @@ class _AccountSecurityScreenState extends ConsumerState<AccountSecurityScreen> {
         child: ListView(
           padding: const EdgeInsets.all(AppDimensions.space16),
           children: [
+            _Section('CORREO'),
+            const EmailSection(),
+            const SizedBox(height: AppDimensions.space32),
             _Section('CAMBIAR CONTRASEÑA'),
             Form(
               key: _formKey,
@@ -311,6 +314,178 @@ class _AppLockTile extends ConsumerWidget {
       subtitle: const Text('Nexus te los pedirá cada vez que lo abras.'),
       value: enabled,
       onChanged: (v) => _toggle(context, ref, v),
+    );
+  }
+}
+
+/// Correo de la cuenta: si está verificado, reenviar el enlace y cambiarlo.
+class EmailSection extends ConsumerStatefulWidget {
+  const EmailSection({super.key});
+
+  @override
+  ConsumerState<EmailSection> createState() => _EmailSectionState();
+}
+
+class _EmailSectionState extends ConsumerState<EmailSection> {
+  bool _sending = false;
+
+  Future<void> _resend() async {
+    setState(() => _sending = true);
+    try {
+      final message = await ref.read(accountDataSourceProvider).resendVerification();
+      if (mounted) showMessage(context, message);
+    } catch (e) {
+      if (mounted) showError(context, e);
+    } finally {
+      if (mounted) setState(() => _sending = false);
+    }
+  }
+
+  Future<void> _change() async {
+    final user = ref.read(currentUserProvider);
+    if (user == null) return;
+    final changed = await showDialog<bool>(
+      context: context,
+      builder: (_) => _ChangeEmailDialog(userId: user.id, current: user.email),
+    );
+    if (changed == true && mounted) {
+      await ref.read(authControllerProvider.notifier).refreshUser();
+      if (mounted) {
+        showMessage(context, 'Correo actualizado. Te enviamos un enlace para verificarlo.');
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final user = ref.watch(currentUserProvider);
+    if (user == null) return const SizedBox.shrink();
+    final verified = user.isVerified;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: Icon(
+            verified ? Icons.mark_email_read_outlined : Icons.mark_email_unread_outlined,
+            color: verified ? AppColors.karmaVerified : AppColors.warningPulse,
+          ),
+          title: Text(user.email),
+          subtitle: Text(verified ? 'Verificado' : 'Sin verificar: revisa tu bandeja de entrada'),
+          trailing: TextButton(onPressed: _change, child: const Text('Cambiar')),
+        ),
+        if (!verified)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton.icon(
+              onPressed: _sending ? null : _resend,
+              icon: _sending
+                  ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Icon(Icons.send_outlined),
+              label: const Text('Reenviar enlace de verificación'),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _ChangeEmailDialog extends ConsumerStatefulWidget {
+  const _ChangeEmailDialog({required this.userId, required this.current});
+
+  final String userId;
+  final String current;
+
+  @override
+  ConsumerState<_ChangeEmailDialog> createState() => _ChangeEmailDialogState();
+}
+
+class _ChangeEmailDialogState extends ConsumerState<_ChangeEmailDialog> {
+  final _formKey = GlobalKey<FormState>();
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+  bool _saving = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _email.dispose();
+    _password.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (!_formKey.currentState!.validate()) return;
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    try {
+      await ref.read(accountDataSourceProvider).updateAccount(widget.userId, {
+        'email': _email.text.trim(),
+        'currentPassword': _password.text,
+      });
+      if (mounted) Navigator.of(context).pop(true);
+    } catch (e) {
+      if (mounted) setState(() => _error = friendlyError(e));
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Cambiar correo'),
+      content: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextFormField(
+              controller: _email,
+              keyboardType: TextInputType.emailAddress,
+              autofillHints: const [AutofillHints.email],
+              decoration: const InputDecoration(labelText: 'Correo nuevo'),
+              validator: (v) {
+                final value = (v ?? '').trim();
+                if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(value)) {
+                  return 'Escribe un correo válido';
+                }
+                if (value.toLowerCase() == widget.current.toLowerCase()) {
+                  return 'Es el mismo correo que ya tienes';
+                }
+                return null;
+              },
+            ),
+            const SizedBox(height: AppDimensions.space12),
+            TextFormField(
+              controller: _password,
+              obscureText: true,
+              autofillHints: const [AutofillHints.password],
+              decoration: const InputDecoration(labelText: 'Tu contraseña actual'),
+              validator: (v) => (v == null || v.isEmpty) ? 'Escribe tu contraseña' : null,
+              onFieldSubmitted: (_) => _save(),
+            ),
+            if (_error != null) ...[
+              const SizedBox(height: AppDimensions.space12),
+              Text(_error!, style: const TextStyle(color: AppColors.errorFlare)),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _saving ? null : () => Navigator.of(context).pop(false),
+          child: const Text('Cancelar'),
+        ),
+        FilledButton(
+          onPressed: _saving ? null : _save,
+          child: _saving
+              ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+              : const Text('Guardar'),
+        ),
+      ],
     );
   }
 }

@@ -12,7 +12,8 @@ class SettingsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final role = ref.watch(currentUserProvider)?.role;
+    final user = ref.watch(currentUserProvider);
+    final role = user?.role;
     final canModerate = role == 'admin' || role == 'moderator';
     return Scaffold(
       backgroundColor: AppColors.voidBlack,
@@ -25,11 +26,27 @@ class SettingsScreen extends ConsumerWidget {
         padding: const EdgeInsets.all(16),
         children: [
           _buildSectionHeader('CUENTA'),
+          if (user != null && !user.isVerified)
+            _buildSettingsTile(
+              context,
+              icon: Icons.mark_email_unread_outlined,
+              title: 'Verifica tu correo',
+              subtitle: 'Te enviamos un enlace a ${user.email}',
+              iconColor: AppColors.warningPulse,
+              onTap: () => context.push('/profile/settings/account'),
+            ),
           _buildSettingsTile(
             context,
             icon: Icons.person_outline,
             title: 'Editar perfil',
             onTap: () => context.push('/profile/edit'),
+          ),
+          _buildSettingsTile(
+            context,
+            icon: Icons.bookmark_border,
+            title: 'Guardados',
+            subtitle: 'Las publicaciones que guardaste',
+            onTap: () => context.push('/saved'),
           ),
           _buildSettingsTile(
             context,

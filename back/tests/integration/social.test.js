@@ -84,9 +84,9 @@ describe('Funciones sociales y chat', () => {
             await api('post', `/posts/${postId}/comments`, 'beto').send({ content: 'x'.repeat(501) }).expect(400);
         });
 
-        it('likes comments on both routes', async () => {
+        it('likes comments', async () => {
             await api('post', `/comments/${commentId}/like`, 'ana').expect(200);
-            const res = await api('post', `/posts/comments/${commentId}/like`, 'caro').expect(200);
+            const res = await api('post', `/comments/${commentId}/like`, 'caro').expect(200);
             expect(res.body.data.likesCount).toBe(2);
             await api('delete', `/comments/${commentId}/like`, 'caro').expect(200);
         });
@@ -140,6 +140,22 @@ describe('Funciones sociales y chat', () => {
             await api('post', `/users/${users.ana.id}/follow`, 'caro').expect(403);
             await api('post', `/posts/${postId}/like`, 'caro').expect(403);
             await Block.destroy({ where: { blockerId: users.ana.id } });
+        });
+
+        it('lists followers and hides blocked accounts', async () => {
+            await api('post', `/users/${users.ana.id}/follow`, 'caro').expect(200);
+            const both = await api('get', `/users/${users.ana.id}/followers`, 'ana').expect(200);
+            expect(both.body.data.map((u) => u.id).sort()).toEqual([users.caro.id, users.beto.id].sort());
+
+            const following = await api('get', `/users/${users.caro.id}/following`, 'beto').expect(200);
+            expect(following.body.data.map((u) => u.id)).toEqual([users.ana.id]);
+
+            await Block.create({ blockerId: users.beto.id, blockedId: users.caro.id });
+            const asBeto = await api('get', `/users/${users.ana.id}/followers`, 'beto').expect(200);
+            expect(asBeto.body.data.map((u) => u.id)).toEqual([users.beto.id]);
+            await api('get', `/users/${users.caro.id}/following`, 'beto').expect(404);
+            await Block.destroy({ where: { blockerId: users.beto.id } });
+            await api('delete', `/users/${users.ana.id}/follow`, 'caro').expect(200);
         });
     });
 

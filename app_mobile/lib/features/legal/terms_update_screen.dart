@@ -8,7 +8,6 @@ import '../../app/theme/app_typography.dart';
 import '../../core/config/app_config.dart';
 import '../../core/network/api_error.dart';
 import '../../core/network/dio_provider.dart';
-import '../../core/widgets/state_views.dart';
 import '../../core/widgets/widgets.dart';
 import '../auth/presentation/providers/auth_providers.dart';
 

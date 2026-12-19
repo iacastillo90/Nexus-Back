@@ -7,10 +7,12 @@ import '../../../../app/theme/app_dimensions.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../../core/widgets/nexus_network_image.dart';
 import '../../../../core/widgets/state_views.dart';
+import '../../../auth/presentation/providers/auth_providers.dart';
+import '../../../settings/data/account_datasource.dart';
 import '../../domain/entities/profile_entity.dart';
 import '../providers/profile_providers.dart';
 
-/// Editar bio, ubicación, sitio web, foto de perfil y portada.
+/// Editar nombre, usuario, bio, ubicación, sitio web, foto y portada.
 class EditProfileScreen extends ConsumerStatefulWidget {
   const EditProfileScreen({super.key});
 
@@ -23,6 +25,10 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   final _bio = TextEditingController();
   final _location = TextEditingController();
   final _website = TextEditingController();
+  final _firstName = TextEditingController();
+  final _lastName = TextEditingController();
+  final _username = TextEditingController();
+  Map<String, String> _account = const {};
   final _picker = ImagePicker();
   bool _filled = false;
   bool _saving = false;
@@ -30,7 +36,42 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   bool _uploadingCover = false;
 
   @override
+  void initState() {
+    super.initState();
+    _loadAccount();
+  }
+
+  /// Nombre y usuario se leen de la cuenta, no del perfil público.
+  Future<void> _loadAccount() async {
+    final me = ref.read(currentUserProvider);
+    if (me == null) return;
+    _username.text = me.username;
+    _firstName.text = me.firstName ?? '';
+    _lastName.text = me.lastName ?? '';
+    _account = {'username': me.username, 'firstName': me.firstName ?? '', 'lastName': me.lastName ?? ''};
+    try {
+      final data = await ref.read(accountDataSourceProvider).fetchAccount(me.id);
+      if (!mounted) return;
+      final fresh = {
+        'username': (data['username'] as String?) ?? me.username,
+        'firstName': (data['firstName'] as String?) ?? '',
+        'lastName': (data['lastName'] as String?) ?? '',
+      };
+      // Solo se pisa lo que la persona todavía no tocó.
+      if (_username.text == _account['username']) _username.text = fresh['username']!;
+      if (_firstName.text == _account['firstName']) _firstName.text = fresh['firstName']!;
+      if (_lastName.text == _account['lastName']) _lastName.text = fresh['lastName']!;
+      _account = fresh;
+    } catch (_) {
+      // Se queda con los datos de la sesión.
+    }
+  }
+
+  @override
   void dispose() {
+    _firstName.dispose();
+    _lastName.dispose();
+    _username.dispose();
     _bio.dispose();
     _location.dispose();
     _website.dispose();
@@ -67,6 +108,25 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _saving = true);
+    final me = ref.read(currentUserProvider);
+    final changes = <String, Object?>{
+      if (_username.text.trim() != _account['username']) 'username': _username.text.trim(),
+      if (_firstName.text.trim() != _account['firstName'])
+        'firstName': _firstName.text.trim().isEmpty ? null : _firstName.text.trim(),
+      if (_lastName.text.trim() != _account['lastName'])
+        'lastName': _lastName.text.trim().isEmpty ? null : _lastName.text.trim(),
+    };
+    if (me != null && changes.isNotEmpty) {
+      try {
+        await ref.read(accountDataSourceProvider).updateAccount(me.id, changes);
+        await ref.read(authControllerProvider.notifier).refreshUser();
+      } catch (e) {
+        if (!mounted) return;
+        setState(() => _saving = false);
+        showError(context, e);
+        return;
+      }
+    }
     final error = await ref.read(currentProfileProvider.notifier).updateProfile(
           bio: _bio.text.trim(),
           location: _location.text.trim(),
@@ -133,6 +193,46 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                   ),
                 ),
                 const SizedBox(height: AppDimensions.space24),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextFormField(
+                        controller: _firstName,
+                        maxLength: 50,
+                        textCapitalization: TextCapitalization.words,
+                        decoration: const InputDecoration(labelText: 'Nombre'),
+                      ),
+                    ),
+                    const SizedBox(width: AppDimensions.space12),
+                    Expanded(
+                      child: TextFormField(
+                        controller: _lastName,
+                        maxLength: 50,
+                        textCapitalization: TextCapitalization.words,
+                        decoration: const InputDecoration(labelText: 'Apellido'),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppDimensions.space12),
+                TextFormField(
+                  controller: _username,
+                  maxLength: 30,
+                  autocorrect: false,
+                  decoration: const InputDecoration(
+                    labelText: 'Nombre de usuario',
+                    prefixText: '@',
+                  ),
+                  validator: (value) {
+                    final v = (value ?? '').trim();
+                    if (v.length < 3) return 'Usa al menos 3 caracteres';
+                    if (!RegExp(r'^[a-zA-Z0-9_.]+$').hasMatch(v)) {
+                      return 'Solo letras, números, punto y guion bajo';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: AppDimensions.space12),
                 TextFormField(
                   controller: _bio,
                   maxLines: 4,

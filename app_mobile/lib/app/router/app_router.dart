@@ -33,6 +33,9 @@ import '../../features/profile/presentation/screens/karma_hub_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/reality_layers/presentation/screens/ar_view_screen.dart';
 import '../../features/reality_layers/presentation/screens/nearby_screen.dart';
+import '../../features/feed/presentation/screens/post_list_screen.dart';
+import '../../features/challenges/presentation/screens/create_challenge_screen.dart';
+import '../../features/profile/presentation/screens/follow_list_screen.dart';
 import '../../features/search/presentation/screens/search_screen.dart';
 import '../../features/settings/presentation/screens/account_security_screen.dart';
 import '../../features/monetization/presentation/premium_screen.dart';
@@ -150,6 +153,30 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         path: '/u/:userId',
         builder: (_, state) =>
             ProfileScreen(userId: state.pathParameters['userId']),
+        routes: [
+          GoRoute(
+            path: 'followers',
+            builder: (_, state) => FollowListScreen(
+              userId: state.pathParameters['userId']!,
+              direction: FollowDirection.followers,
+            ),
+          ),
+          GoRoute(
+            path: 'following',
+            builder: (_, state) => FollowListScreen(
+              userId: state.pathParameters['userId']!,
+              direction: FollowDirection.following,
+            ),
+          ),
+        ],
+      ),
+      GoRoute(
+        path: '/saved',
+        builder: (_, _) => const PostListScreen(source: PostListSource.saved),
+      ),
+      GoRoute(
+        path: '/for-you',
+        builder: (_, _) => const PostListScreen(source: PostListSource.forYou),
       ),
       GoRoute(
         path: '/karma/:userId',
@@ -181,7 +208,13 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         ],
       ),
       GoRoute(path: '/vibes', builder: (_, _) => const VibesDashboardScreen()),
-      GoRoute(path: '/challenges', builder: (_, _) => const ChallengesScreen()),
+      GoRoute(
+        path: '/challenges',
+        builder: (_, _) => const ChallengesScreen(),
+        routes: [
+          GoRoute(path: 'new', builder: (_, _) => const CreateChallengeScreen()),
+        ],
+      ),
       GoRoute(
         path: '/dreams',
         builder: (_, _) => const DreamsListScreen(),

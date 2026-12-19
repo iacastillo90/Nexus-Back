@@ -79,7 +79,7 @@ describe('Panel de moderación', () => {
         expect((await User.findByPk(users.ines.id)).isActive).toBe(false);
         expect((await Report.findByPk(r.body.data.id)).status).toBe('resolved');
         await api('get', `/posts/${postId}`, 'gil').expect(404);
-        const feed = await api('get', '/feed?limit=50', 'gil').expect(200);
+        const feed = await api('get', '/posts/feed?limit=50', 'gil').expect(200);
         expect(feed.body.data.map((p) => p.id)).not.toContain(postId);
         // Su sesión se corta al instante, aunque el token no haya vencido.
         const cut = await api('get', `/posts/${postId}`, 'ines').expect(401);

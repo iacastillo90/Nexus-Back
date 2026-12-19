@@ -207,15 +207,18 @@ final class LayerRepositoryProvider
 
 String _$layerRepositoryHash() => r'9ea293aa5a478f3151ea722269b354f590eada6d';
 
-/// Reality layers provider
+/// Capas que se muestran: el catálogo local (nombre, color e ícono),
+/// recortado a las que el servidor acepta hoy.
 
 @ProviderFor(RealityLayers)
 final realityLayersProvider = RealityLayersProvider._();
 
-/// Reality layers provider
+/// Capas que se muestran: el catálogo local (nombre, color e ícono),
+/// recortado a las que el servidor acepta hoy.
 final class RealityLayersProvider
     extends $NotifierProvider<RealityLayers, List<RealityLayerEntity>> {
-  /// Reality layers provider
+  /// Capas que se muestran: el catálogo local (nombre, color e ícono),
+  /// recortado a las que el servidor acepta hoy.
   RealityLayersProvider._()
     : super(
         from: null,
@@ -243,9 +246,10 @@ final class RealityLayersProvider
   }
 }
 
-String _$realityLayersHash() => r'4b483844c3e45fd64b69e44cd68311356cebd32d';
+String _$realityLayersHash() => r'90961299c16f102c52b55c5c380d3e68a3e847f7';
 
-/// Reality layers provider
+/// Capas que se muestran: el catálogo local (nombre, color e ícono),
+/// recortado a las que el servidor acepta hoy.
 
 abstract class _$RealityLayers extends $Notifier<List<RealityLayerEntity>> {
   List<RealityLayerEntity> build();

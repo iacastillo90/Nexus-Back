@@ -51,7 +51,7 @@ describe('Visibilidad de publicaciones', () => {
             for (const [visibility, id] of Object.entries(posts)) {
                 await api('get', `/posts/${id}`, who).expect(visible.includes(visibility) ? 200 : 404);
             }
-            const feed = await seenIn('/feed?limit=50', who);
+            const feed = await seenIn('/posts/feed?limit=50', who);
             const profile = await seenIn(`/users/${users.ana.id}/posts?limit=50`, who);
             for (const [visibility, id] of Object.entries(posts)) {
                 expect(feed.has(id)).toBe(visible.includes(visibility));
