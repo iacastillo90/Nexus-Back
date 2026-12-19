@@ -8,7 +8,7 @@ import '../../core/widgets/state_views.dart';
 import 'moderation.dart';
 
 /// Panel de moderación: reportes pendientes y qué hacer con cada uno.
-/// Solo se muestra a cuentas con rol admin; el servidor lo exige igual.
+/// Solo se muestra a moderadores y admins; el servidor lo exige igual.
 class AdminReportsScreen extends ConsumerStatefulWidget {
   const AdminReportsScreen({super.key});
 

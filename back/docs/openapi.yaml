@@ -2426,7 +2426,7 @@ paths:
     get:
       tags:
         - Moderación
-      summary: Reportes para revisar (solo admins)
+      summary: Reportes para revisar (moderadores y admins)
       description: Los pendientes salen del más antiguo al más nuevo. pendingReports cuenta los reportes pendientes sobre la misma publicación o cuenta.
       parameters:
         - name: status
@@ -2454,12 +2454,12 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Solo admins
+          description: Solo moderadores y admins
   /reports/{reportId}:
     patch:
       tags:
         - Moderación
-      summary: Decidir sobre un reporte (solo admins)
+      summary: Decidir sobre un reporte (moderadores y admins)
       description: dismiss lo descarta; remove_post borra la publicación; suspend_user suspende la cuenta (no puede entrar y su contenido deja de verse).
       parameters:
         - name: reportId
@@ -2488,14 +2488,14 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Solo admins
+          description: Solo moderadores y admins
         '404':
           $ref: '#/components/responses/NotFound'
   /reports/users/{userId}/reactivate:
     post:
       tags:
         - Moderación
-      summary: Reactivar una cuenta suspendida (solo admins)
+      summary: Reactivar una cuenta suspendida (moderadores y admins)
       parameters:
         - name: userId
           in: path
@@ -2509,7 +2509,7 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
-          description: Solo admins
+          description: Solo moderadores y admins
         '404':
           $ref: '#/components/responses/NotFound'
   /comments/{commentId}:

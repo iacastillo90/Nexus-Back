@@ -103,6 +103,17 @@ Prueba una restauración en otro equipo antes del lanzamiento.
 - Errores de la app: Firebase Crashlytics, cuando la app tenga los archivos de
   Firebase.
 
+## 6b. Moderadores
+
+Crea tu cuenta desde la app y dale el rol de admin (o `moderator` a quien
+revise reportes):
+
+```bash
+docker compose run --rm nexus-api npm run user:role -- tu-correo@dominio.com admin
+```
+
+Al volver a entrar, la app muestra Ajustes > Moderación.
+
 ## 7. Actualizar
 
 ```bash
@@ -121,11 +132,21 @@ Ver `app_mobile/README.md`. Para producción compila con
 {
   "API_BASE_URL": "https://nexus.tu-dominio.com/api/v1",
   "SOCKET_URL": "https://nexus.tu-dominio.com",
-  "PUBLIC_URL": "https://nexus.tu-dominio.com",
-  "TERMS_URL": "https://...",
-  "PRIVACY_URL": "https://..."
+  "PUBLIC_URL": "https://nexus.tu-dominio.com"
 }
 ```
+
+Con `PUBLIC_URL`, la app enlaza a las páginas legales del propio servidor:
+`/legal/terms`, `/legal/privacy` y `/legal/delete-account` (esta última es
+la que pide Google Play para el borrado de cuentas). `TERMS_URL` y
+`PRIVACY_URL` solo hacen falta si los textos viven en otro sitio. Son un
+borrador: revísalos con un abogado, completa `LEGAL_NAME` y `SUPPORT_EMAIL`
+en el `.env` y pon `LEGAL_REVIEWED=true`.
+
+El ícono es provisional (`app_mobile/assets/images`). Para cambiarlo,
+reemplaza `app_icon.png` (1024 × 1024), `app_icon_foreground.png` y
+`splash_logo.png` y corre `dart run flutter_launcher_icons` y
+`dart run flutter_native_splash:create` dentro de `app_mobile`.
 
 Y en `app_mobile/android/gradle.properties` cambia
 `nexus.deepLinkHost` por tu dominio.

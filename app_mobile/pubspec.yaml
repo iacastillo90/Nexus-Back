@@ -84,6 +84,8 @@ dev_dependencies:
 
   mocktail: ^1.0.4
   flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
+  flutter_native_splash: ^2.4.8
 
 flutter:
   uses-material-design: true
@@ -101,10 +103,15 @@ flutter:
       fonts:
         - asset: assets/fonts/Inter.ttf
 
+# Ícono provisional (assets/images). Para cambiarlo, reemplaza las imágenes y corre:
+#   dart run flutter_launcher_icons && dart run flutter_native_splash:create
 flutter_launcher_icons:
   android: "launcher_icon"
   ios: true
+  remove_alpha_ios: true
   image_path: "assets/images/app_icon.png"
+  adaptive_icon_background: "#050505"
+  adaptive_icon_foreground: "assets/images/app_icon_foreground.png"
   min_sdk_android: 24
 
 flutter_native_splash:

@@ -49,8 +49,9 @@ servicio en `back/src/modules/<módulo>`.
 
 **Sesiones.** Token de acceso de 15 minutos y token de renovación rotativo
 guardado con hash. Cambiar la contraseña, suspender una cuenta o borrarla
-revoca todas las sesiones. Un token de acceso ya emitido sigue valiendo
-hasta que vence.
+revoca todas las sesiones. Al suspender o borrar una cuenta, además, su
+token de acceso deja de valer al instante (`modules/auth/accessBlock.js`,
+en Redis) y se cierran sus sockets.
 
 **Visibilidad de publicaciones** (`modules/content/visibility.js`).
 `PUBLIC` la ve cualquiera con sesión, `FOLLOWERS` el autor y quienes lo
@@ -63,7 +64,8 @@ las públicas se anuncian por socket y entran en tendencias y etiquetas.
 las listas, y se cortan los seguimientos entre ambos.
 
 **Moderación.** Cualquiera reporta una publicación o una cuenta. Un admin
-ve los reportes en `/reports` (en la app: Ajustes > Moderación) y puede
+o un moderador ve los reportes en `/reports` (en la app: Ajustes >
+Moderación) y puede
 descartarlos, borrar la publicación o suspender la cuenta. Una cuenta
 suspendida no puede entrar ni renovar su sesión, y se puede reactivar.
 
@@ -81,6 +83,13 @@ usuario de verdad; todas las tablas que lo referencian borran en cascada.
 Después se borran sus archivos en Cloudinary, su voz en ElevenLabs y los
 audios en caché de sus publicaciones. Si un servicio externo falla, la
 cuenta queda borrada igual y el fallo queda en el log.
+
+**Roles.** `user`, `moderator` y `admin`; una migración los crea. Para
+cambiar el rol de una cuenta: `npm run user:role -- <correo o usuario> admin`.
+
+**Páginas legales** (`modules/legal/legal.pages.js`). Términos, privacidad y
+cómo borrar la cuenta, en `/legal/*`. Son un borrador hasta que
+`LEGAL_REVIEWED=true`.
 
 **Errores.** Todas las respuestas de error tienen `message` en español y un
 `code` estable cuando la app tiene que reaccionar (por ejemplo, cuotas).

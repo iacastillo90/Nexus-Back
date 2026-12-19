@@ -47,6 +47,7 @@ app.use('/api/v1', apiLimiter);
 // Páginas de los enlaces del correo (recuperar contraseña, verificar correo)
 app.use(require('./modules/auth/account.pages'));
 app.use(require('./modules/share/share.pages'));
+app.use(require('./modules/legal/legal.pages'));
 
 // --- Rutas de la Aplicación ---
 

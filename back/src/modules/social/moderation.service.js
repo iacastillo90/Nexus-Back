@@ -200,6 +200,7 @@ async function suspendUser(adminId, userId) {
     if (!user) throw new NotFoundError('Usuario no encontrado.');
     await user.update({ isActive: false });
     await require('../auth/token.service').revokeAllForUser(userId);
+    await require('../auth/accessBlock').block(userId);
     await Report.update({ status: 'resolved' }, { where: { reportedUserId: userId, status: 'pending' } });
     logger.warn(`[Moderation] Admin ${adminId} suspendió la cuenta ${userId}`);
 }
@@ -209,6 +210,7 @@ async function reactivateUser(adminId, userId) {
     const user = await User.findByPk(userId, { attributes: ['id', 'isActive'] });
     if (!user) throw new NotFoundError('Usuario no encontrado.');
     await user.update({ isActive: true });
+    await require('../auth/accessBlock').unblock(userId);
     logger.warn(`[Moderation] Admin ${adminId} reactivó la cuenta ${userId}`);
     return { id: user.id, isActive: true };
 }

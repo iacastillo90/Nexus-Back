@@ -51,7 +51,8 @@ const resolveSchema = z.object({
 
 const userParamSchema = z.object({ params: z.object({ userId: z.string().uuid() }) });
 
-const admin = requireRole('admin');
+// Moderadores y admins revisan reportes.
+const admin = requireRole('admin', 'moderator');
 
 router.get('/', admin, validate(listSchema), async (req, res, next) => {
     try {

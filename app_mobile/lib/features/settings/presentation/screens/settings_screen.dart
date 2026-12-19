@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
+import '../../../../core/config/app_config.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_typography.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
@@ -10,7 +12,8 @@ class SettingsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isAdmin = ref.watch(currentUserProvider)?.role == 'admin';
+    final role = ref.watch(currentUserProvider)?.role;
+    final canModerate = role == 'admin' || role == 'moderator';
     return Scaffold(
       backgroundColor: AppColors.voidBlack,
       appBar: AppBar(
@@ -62,7 +65,26 @@ class SettingsScreen extends ConsumerWidget {
             onTap: () => context.push('/notifications'),
           ),
 
-          if (isAdmin) ...[
+          if (AppConfig.termsUrl.isNotEmpty || AppConfig.privacyUrl.isNotEmpty) ...[
+            const SizedBox(height: 24),
+            _buildSectionHeader('LEGAL'),
+            if (AppConfig.termsUrl.isNotEmpty)
+              _buildSettingsTile(
+                context,
+                icon: Icons.description_outlined,
+                title: 'Términos de uso',
+                onTap: () => _open(AppConfig.termsUrl),
+              ),
+            if (AppConfig.privacyUrl.isNotEmpty)
+              _buildSettingsTile(
+                context,
+                icon: Icons.privacy_tip_outlined,
+                title: 'Política de privacidad',
+                onTap: () => _open(AppConfig.privacyUrl),
+              ),
+          ],
+
+          if (canModerate) ...[
             const SizedBox(height: 24),
             _buildSectionHeader('ADMINISTRACIÓN'),
             _buildSettingsTile(
@@ -110,6 +132,9 @@ class SettingsScreen extends ConsumerWidget {
       ),
     );
   }
+
+  static Future<void> _open(String url) =>
+      launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
 
   Widget _buildSectionHeader(String title) {
     return Padding(
