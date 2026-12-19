@@ -11,11 +11,6 @@ const router = express.Router();
 
 router.use(authMiddleware.authenticate);
 
-// GET /api/v1/vibes/dashboard - User's emotional dashboard
-router.get('/dashboard',
-    vibesController.getDashboard
-);
-
 // GET /api/v1/vibes/community - Global community trends
 router.get('/community',
     vibesController.getCommunityVibes

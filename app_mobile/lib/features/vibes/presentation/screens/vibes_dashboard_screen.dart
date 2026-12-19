@@ -9,6 +9,7 @@ import '../../../auth/presentation/providers/auth_providers.dart';
 import '../providers/vibes_providers.dart';
 import '../widgets/vibes_radar_chart.dart';
 import '../widgets/community_pulse_widget.dart';
+import '../widgets/community_tone_card.dart';
 import '../widgets/emotion_breakdown_card.dart';
 
 /// Vibras: tono emocional de tus publicaciones y pulso de la comunidad.
@@ -57,6 +58,7 @@ class VibesDashboardScreen extends ConsumerWidget {
       body: RefreshIndicator(
         onRefresh: () async {
           await ref.read(userVibesProvider(userId).notifier).refresh();
+          ref.invalidate(communityToneProvider);
           await ref.read(communityPulseProvider.notifier).refresh();
         },
         color: AppColors.nexusBlue,
@@ -137,6 +139,8 @@ class VibesDashboardScreen extends ConsumerWidget {
                 error: (error, _) => _buildErrorCard(error.toString()),
               ),
 
+              const SizedBox(height: AppDimensions.space16),
+              const CommunityToneCard(),
               const SizedBox(height: AppDimensions.space16),
 
               // Emotion Breakdown

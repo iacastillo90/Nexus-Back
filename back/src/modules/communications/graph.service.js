@@ -115,7 +115,7 @@ async function getInfluentialUsers(limit = 10) {
         const userIds = ranked.map(r => r.userId);
         const users = await User.findAll({
             where: { id: userIds },
-            attributes: ['id', 'username']
+            attributes: ['id', 'username', 'avatarUrl']
         });
 
         const userMap = {};
@@ -125,7 +125,8 @@ async function getInfluentialUsers(limit = 10) {
 
         return ranked.map(r => ({
             ...r,
-            username: userMap[r.userId]?.username || 'Unknown'
+            username: userMap[r.userId]?.username || 'Unknown',
+            avatarUrl: userMap[r.userId]?.avatarUrl || null,
         }));
     } catch (error) {
         logger.error(`[GraphService] Error getting influential users: ${error.message}`);

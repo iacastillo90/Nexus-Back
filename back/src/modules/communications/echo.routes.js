@@ -1,42 +1,47 @@
 /**
- * @fileoverview Routes for Echo (AI) features.
- * Handles predictions, auto-replies, and summarization.
+ * @fileoverview Echo: ayudas de IA sobre lo que uno publica y responde.
+ * Predice cómo puede recibirse un borrador, sugiere una respuesta con tu
+ * estilo y resume los comentarios de una publicación.
  * @module routes/echo
  */
 const express = require('express');
+const { z } = require('zod');
 const echoController = require('./echo.controller');
 const authMiddleware = require('../../middleware/auth');
+const validate = require('../../middleware/validator');
 const { cacheMiddleware } = require('../../middleware/cache');
-const { validateEchoRequest } = require('../../middleware/validators/echo.validator');
 const { checkQuota } = require('../../middleware/quota.middleware');
 
 const router = express.Router();
-
-// Todas las rutas requieren autenticación
 router.use(authMiddleware.authenticate);
 
-// POST /api/echo/predict - Predecir reacción (sin caché, siempre fresh)
-router.post('/predict',
-    validateEchoRequest,
-    checkQuota('ECHO_PREDICTIONS'),
-    echoController.predictReaction
-);
+const predictSchema = z.object({
+    body: z.object({ content: z.string().trim().min(1, 'Escribe el texto que quieres revisar.').max(5000, 'El texto es demasiado largo.') }),
+});
 
-// POST /api/echo/auto-reply - Generar respuesta automática
-router.post('/auto-reply',
-    validateEchoRequest,
-    checkQuota('AUTO_REPLY'),
-    echoController.autoReply
-);
+const autoReplySchema = z.object({
+    body: z.object({
+        senderId: z.string().uuid('Identificador no válido.'),
+        messageContent: z.string().trim().min(1, 'Falta el mensaje a responder.').max(1000, 'El mensaje es demasiado largo.'),
+    }),
+});
 
-// GET /api/echo/summarize/:postId - Resumir hilo (con caché 5 min)
+const summarizeSchema = z.object({
+    params: z.object({ postId: z.string().uuid('Identificador no válido.') }),
+});
+
+/** POST /api/v1/echo/predict — cómo puede recibirse un borrador. */
+router.post('/predict', validate(predictSchema), checkQuota('ECHO_PREDICTIONS'), echoController.predictReaction);
+
+/** POST /api/v1/echo/auto-reply — una respuesta sugerida con tu estilo (no se envía). */
+router.post('/auto-reply', validate(autoReplySchema), checkQuota('AUTO_REPLY'), echoController.autoReply);
+
+/** GET /api/v1/echo/summarize/:postId — resumen de los comentarios (caché 5 min por persona). */
 router.get('/summarize/:postId',
-    // No quota for reading summaries? Or maybe yes. Let's assume no for now or low cost.
-    // Actually, summarization uses tokens. Let's add quota.
-    checkQuota('ECHO_PREDICTIONS'), // Reusing prediction quota or add new one
+    validate(summarizeSchema),
+    checkQuota('ECHO_PREDICTIONS'),
     cacheMiddleware((req) => `echo:summary:${req.params.postId}:${req.user.id}`, 300),
     echoController.summarizeComments
 );
 
 module.exports = router;
-

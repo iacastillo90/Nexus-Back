@@ -25,6 +25,13 @@ class ExploreScreen extends StatelessWidget {
       color: AppColors.nexusBlue,
     ),
     _ExploreItem(
+      icon: Icons.hub_outlined,
+      title: 'Red',
+      subtitle: 'Quién influye más, tus conexiones y el mapa de comunidades',
+      route: '/network',
+      color: Color(0xFF00FF85),
+    ),
+    _ExploreItem(
       icon: Icons.cloud,
       title: 'Sueños',
       subtitle: 'Proyectos en grupo: crea uno o súmate',

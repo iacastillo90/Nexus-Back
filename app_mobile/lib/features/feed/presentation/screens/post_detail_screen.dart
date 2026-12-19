@@ -8,6 +8,11 @@ import '../../../../core/widgets/state_views.dart';
 import '../providers/feed_providers.dart';
 import '../widgets/post_card.dart';
 import '../widgets/comment_card.dart';
+import '../../../ai/presentation/post_ai_sheets.dart';
+import '../../../ai/data/ai_datasource.dart';
+import '../../../../core/utils/time_format.dart';
+import 'package:go_router/go_router.dart';
+import '../../../auth/presentation/providers/auth_providers.dart';
 
 /// Post detail screen with comments
 class PostDetailScreen extends ConsumerStatefulWidget {
@@ -75,6 +80,25 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
         .refresh();
   }
 
+  /// Busca el código de verificación en el servidor y abre el certificado.
+  Future<void> _openCertificate(String author, DateTime createdAt) async {
+    try {
+      final dna = await ref.read(aiDataSourceProvider).dnaOf(widget.postId);
+      if (!mounted) return;
+      if (dna == null || dna.isEmpty) {
+        showMessage(context, 'Esta publicación todavía no tiene certificado.');
+        return;
+      }
+      context.push('/verify/certificate', extra: {
+        'contentDNA': dna,
+        'authorUsername': author,
+        'timestamp': shortDate(createdAt),
+      });
+    } catch (e) {
+      if (mounted) showError(context, e);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(postDetailControllerProvider(widget.postId));
@@ -83,6 +107,24 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
       backgroundColor: AppColors.voidBlack,
       appBar: AppBar(
         title: const Text('Publicación'),
+        actions: [
+          if (state.post != null)
+            IconButton(
+              tooltip: 'Certificado de origen',
+              icon: const Icon(Icons.verified_outlined),
+              onPressed: () => _openCertificate(state.post!.username ?? '', state.post!.createdAt),
+            ),
+          if (state.post != null && state.post!.content.trim().isNotEmpty)
+            IconButton(
+              tooltip: 'Escuchar',
+              icon: const Icon(Icons.headphones_outlined),
+              onPressed: () => showListenSheet(
+                context,
+                postId: widget.postId,
+                isAuthor: ref.read(currentUserProvider)?.id == state.post!.userId,
+              ),
+            ),
+        ],
       ),
       body: Column(
         children: [
@@ -158,6 +200,13 @@ class _PostDetailScreenState extends ConsumerState<PostDetailScreen> {
                                         color: AppColors.textTertiary,
                                       ),
                                     ),
+                                    const Spacer(),
+                                    if (state.post!.commentsCount >= 2)
+                                      TextButton.icon(
+                                        onPressed: () => showCommentSummary(context, widget.postId),
+                                        icon: const Icon(Icons.summarize_outlined, size: 18),
+                                        label: const Text('Resumir'),
+                                      ),
                                   ],
                                 ),
                               ),

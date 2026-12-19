@@ -9,6 +9,7 @@ import '../../domain/entities/message_entity.dart';
 import '../providers/chat_providers.dart';
 import '../widgets/message_bubble.dart';
 import '../widgets/chat_composer.dart';
+import '../widgets/reply_assist.dart';
 
 /// Chat con otra persona ([userId] es el id de esa persona).
 class ChatRoomScreen extends ConsumerStatefulWidget {
@@ -22,6 +23,7 @@ class ChatRoomScreen extends ConsumerStatefulWidget {
 
 class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
   final _scroll = ScrollController();
+  final _composer = TextEditingController();
 
   @override
   void initState() {
@@ -36,6 +38,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
   @override
   void dispose() {
     _scroll.dispose();
+    _composer.dispose();
     super.dispose();
   }
 
@@ -136,7 +139,25 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
               },
             ),
           ),
+          if (me != null)
+            Builder(builder: (context) {
+              final list = messages.value ?? const [];
+              // La lista viene de la más nueva a la más vieja.
+              final last = list.isEmpty ? null : list.first;
+              if (last == null || last.senderId == me.id || last.content.trim().isEmpty) {
+                return const SizedBox.shrink();
+              }
+              return ReplyAssist(
+                senderId: widget.userId,
+                message: last.content,
+                onPick: (text) {
+                  _composer.text = text;
+                  _composer.selection = TextSelection.collapsed(offset: text.length);
+                },
+              );
+            }),
           ChatComposer(
+            controller: _composer,
             enabled: messages.hasValue,
             onSend: _send,
             onTyping: () => ref.read(chatMessagesProvider(widget.userId).notifier).startTyping(),
